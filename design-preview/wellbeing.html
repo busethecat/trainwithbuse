@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Check-in Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN PREVIEW — daily check-in, journal, goals, weekly review, breathe
+   Local file only (design-preview/ is excluded from the site build).
+   All screens render from the mock objects below (ME, JOURNAL), shaped like
+   the planned api_me_dashboard / api_journal responses. EN / DE / TR switch at the top.
+   ============================================================ */
+:root {
+  --gold: #C8A96E; --gold-light: #E6D5AA; --gold-deep: #A88B50;
+  --charcoal: #2D2A2E; --charcoal-2: #4A4548; --ink-soft: #6E6670;
+  --rose: #C1848B; --rose-dark: #9B6B6F; --blush: #E8B4B8;
+  --cream: #F0EBE4; --cream-2: #F6F1EB; --warm-white: #FFFAF7;
+  --line: rgba(45,42,46,.08); --line-2: rgba(45,42,46,.14);
+  --green: #5E7D4A; --sage: #8FA382; --sky: #8C9DB5;
+  --shadow: 0 1px 2px rgba(45,42,46,.04), 0 8px 24px rgba(45,42,46,.06);
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums; }
+body { font-family: 'Outfit', sans-serif; font-weight: 300; color: var(--charcoal); background: #E9E3DB; line-height: 1.5; }
+h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; font-weight: 500; }
+button, input, textarea { font-family: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ---------- preview chrome ---------- */
+.pv-top { position: sticky; top: 0; z-index: 50; background: rgba(45,42,46,.96); color: var(--cream); }
+.pv-top-inner { max-width: 1320px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 22px; overflow-x: auto; }
+.pv-brand { font-family: 'Cormorant Garamond', serif; letter-spacing: 4px; font-size: 18px; white-space: nowrap; }
+.pv-brand small { font-family: 'Outfit'; letter-spacing: 2px; font-size: 10px; color: var(--gold); margin-left: 10px; text-transform: uppercase; }
+.pv-nav { display: flex; gap: 16px; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+.pv-nav a { color: rgba(240,235,228,.7); text-decoration: none; }
+.pv-nav a:hover { color: var(--gold-light); }
+.pv-lang { margin-left: auto; display: flex; gap: 4px; }
+.pv-lang button { border: 1px solid rgba(240,235,228,.25); background: none; color: var(--cream); border-radius: 50px; padding: 5px 11px; font-size: 11px; letter-spacing: 1px; }
+.pv-lang button.on { background: var(--gold); border-color: var(--gold); color: var(--charcoal); }
+.pv-section { max-width: 1320px; margin: 0 auto; padding: 60px 24px 20px; }
+.pv-kicker { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--rose-dark); font-weight: 500; }
+.pv-h { font-size: 40px; margin: 6px 0 8px; }
+.pv-note { font-size: 14px; color: var(--charcoal-2); max-width: 800px; }
+.pv-note code, .spec code { font-size: 12px; background: rgba(45,42,46,.06); padding: 1px 6px; border-radius: 6px; }
+.pv-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; align-items: center; }
+.pv-controls span { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin-right: 4px; }
+.pv-pill { border: 1px solid var(--line-2); background: #fff; border-radius: 50px; padding: 7px 14px; font-size: 12px; color: var(--charcoal); }
+.pv-pill.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+.pv-row { display: flex; gap: 36px; align-items: flex-start; flex-wrap: wrap; margin-top: 26px; }
+.pv-caption { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; max-width: 390px; }
+.spec { background: var(--warm-white); border-radius: 22px; padding: 24px; box-shadow: var(--shadow); font-size: 13.5px; color: var(--charcoal-2); }
+.spec h3 { font-size: 22px; color: var(--charcoal); margin-bottom: 6px; }
+.spec table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.spec td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.spec td:first-child { width: 210px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--gold-deep); padding-right: 12px; }
+.spec ol, .spec ul { margin: 8px 0 0 20px; display: grid; gap: 6px; }
+.spec pre { font-size: 11.5px; background: #fff; border-radius: 12px; padding: 14px; overflow: auto; max-height: 460px; margin-top: 10px; color: var(--charcoal-2); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; margin-top: 26px; }
+
+/* ---------- frames ---------- */
+.phone { width: 390px; height: 844px; border-radius: 52px; padding: 12px; background: #1C1A1D; box-shadow: 0 30px 80px rgba(45,42,46,.35); flex: none; }
+.phone-screen { width: 100%; height: 100%; border-radius: 41px; overflow: hidden; background: var(--warm-white); position: relative; }
+.phone-scroll { height: 100%; overflow-y: auto; scrollbar-width: none; padding-bottom: 90px; }
+.phone-scroll::-webkit-scrollbar { display: none; }
+.desk { width: 100%; max-width: 1240px; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(45,42,46,.25); background: var(--warm-white); }
+.desk-bar { height: 34px; background: #EDE7E0; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+.desk-bar i { width: 11px; height: 11px; border-radius: 50%; background: #D9D1C8; display: block; }
+.desk-bar b { flex: 1; text-align: center; font-weight: 400; font-size: 11px; color: var(--ink-soft); }
+.desk-body { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 640px; }
+.side { background: var(--charcoal); color: var(--cream); padding: 28px 18px; display: flex; flex-direction: column; gap: 4px; }
+.side .logo { font-family: 'Cormorant Garamond'; letter-spacing: 5px; font-size: 19px; font-weight: 600; margin: 0 10px 28px; }
+.side a { display: flex; align-items: center; gap: 12px; color: rgba(240,235,228,.7); font-size: 13.5px; padding: 10px 12px; border-radius: 12px; }
+.side a.on { background: rgba(240,235,228,.08); color: var(--gold-light); }
+.side a.on svg { color: var(--gold); }
+.side .sep { height: 1px; background: rgba(240,235,228,.1); margin: 14px 8px; }
+.desk-main { padding: 28px 36px 40px; min-width: 0; }
+
+/* ---------- member UI ---------- */
+.top { display: flex; justify-content: space-between; align-items: center; padding: 50px 18px 6px; }
+.top .logo { font-family: 'Cormorant Garamond'; letter-spacing: 5px; font-size: 19px; font-weight: 600; }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; }
+.pad { padding: 0 16px; display: grid; gap: 14px; }
+.hello-date { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-deep); margin-top: 8px; }
+.hello h1 { font-size: 34px; line-height: 1.1; }
+.hello h1 em { color: var(--rose); font-style: italic; }
+.goal-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--charcoal-2); }
+.goal-line b { font-weight: 500; color: var(--charcoal); }
+.goal-line button { border: 0; background: none; color: var(--rose-dark); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.card { background: #fff; border-radius: 22px; box-shadow: var(--shadow); padding: 18px; }
+.card.dark { background: var(--charcoal); color: var(--cream); }
+.k { font-size: 10.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--ink-soft); }
+.card.dark .k { color: var(--gold-light); }
+.card h3 { font-size: 24px; line-height: 1.15; margin-top: 4px; }
+.muted { font-size: 12.5px; color: var(--ink-soft); }
+.btn { border: 0; border-radius: 50px; background: var(--charcoal); color: var(--cream); padding: 12px 20px; font-size: 11.5px; letter-spacing: 1.5px; text-transform: uppercase; }
+.btn:disabled { background: #B9B2AD; }
+.btn.ghost { background: none; border: 1px solid var(--line-2); color: var(--charcoal); }
+.btn.gold { background: var(--gold); color: var(--charcoal); }
+.btn.small { padding: 9px 14px; font-size: 10.5px; }
+.link { border: 0; background: none; color: var(--rose-dark); font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* breathe entry */
+.breathe-entry { display: flex; align-items: center; gap: 14px; }
+.breathe-dot { width: 46px; height: 46px; border-radius: 50%; flex: none; background: radial-gradient(circle at 40% 35%, var(--gold-light), var(--gold) 70%); box-shadow: 0 0 0 8px rgba(200,169,110,.14); animation: idle 6s ease-in-out infinite; }
+@keyframes idle { 50% { transform: scale(.86); box-shadow: 0 0 0 14px rgba(200,169,110,.06); } }
+@media (prefers-reduced-motion: reduce) { .breathe-dot { animation: none; } }
+.breathe-entry > div:nth-child(2) { flex: 1; min-width: 0; }
+.breathe-entry b { font-weight: 500; display: block; }
+.breathe-entry .go { flex: none; }
+.breathe-entry .go { margin-left: auto; }
+
+/* check-in */
+.ci-q { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ci-q:last-of-type { border-bottom: 0; }
+.ci-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
+.ci-head span { font-size: 12px; color: var(--gold-deep); }
+.ci-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.ci-scale button { border: 1px solid var(--line-2); background: #fff; border-radius: 12px; padding: 7px 2px 6px; display: grid; gap: 1px; justify-items: center; font-size: 14px; color: var(--charcoal); }
+.ci-scale button small { font-size: 9px; line-height: 1.15; color: var(--ink-soft); text-align: center; min-height: 20px; display: flex; align-items: center; }
+.ci-scale button.on { background: var(--charcoal); border-color: var(--charcoal); color: var(--cream); }
+.ci-scale button.on small { color: var(--gold-light); }
+.ci-hours { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--charcoal-2); }
+.ci-hours button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; }
+.ci-hours b { min-width: 52px; text-align: center; font-weight: 500; }
+.ci-note { width: 100%; border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; resize: none; min-height: 64px; margin-top: 8px; background: var(--warm-white); color: var(--charcoal); }
+.share { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--charcoal-2); margin-top: 8px; }
+.switch { width: 40px; height: 24px; border-radius: 24px; background: var(--line-2); position: relative; border: 0; flex: none; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s var(--ease); }
+.switch.on { background: var(--gold); }
+.switch.on::after { transform: translateX(16px); }
+.nudge { display: flex; gap: 12px; align-items: center; background: rgba(200,169,110,.12); border-radius: 14px; padding: 10px 12px; margin-top: 10px; font-size: 12.5px; }
+.nudge .breathe-dot { width: 28px; height: 28px; box-shadow: none; }
+.ci-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+/* logged chip */
+.chip { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 50px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 12.5px; border: 0; width: 100%; text-align: left; color: var(--charcoal); }
+.chip .tick { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
+.chip .vals { display: flex; gap: 8px; color: var(--ink-soft); flex-wrap: wrap; }
+.chip .vals b { color: var(--charcoal); font-weight: 500; }
+.chip .edit { margin-left: auto; color: var(--rose-dark); font-size: 11.5px; white-space: nowrap; }
+
+/* review */
+.review { background: linear-gradient(160deg, #2D2A2E, #3B3439); color: var(--cream); border-radius: 22px; padding: 20px; position: relative; overflow: hidden; }
+.review::after { content: ''; position: absolute; right: -50px; top: -50px; width: 170px; height: 170px; border-radius: 50%; border: 1px solid rgba(200,169,110,.25); box-shadow: 0 0 0 20px rgba(200,169,110,.05); }
+.review .k { color: var(--gold-light); }
+.review h3 { font-size: 26px; margin-top: 4px; }
+.rv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.rv { background: rgba(240,235,228,.06); border-radius: 14px; padding: 10px; }
+.rv small { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(240,235,228,.55); display: block; }
+.rv b { font-family: 'Cormorant Garamond'; font-size: 26px; font-weight: 500; }
+.rv i { font-style: normal; font-size: 11px; margin-left: 4px; }
+.up { color: #A9C49A; } .down { color: #E8B4B8; }
+.rv-line { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: rgba(240,235,228,.8); margin-top: 12px; align-items: center; }
+.rv-line img { width: 26px; height: 26px; vertical-align: middle; }
+.rv-actions { display: flex; gap: 8px; margin-top: 16px; position: relative; z-index: 1; }
+.rv-actions .btn.ghost { color: var(--cream); border-color: rgba(240,235,228,.3); }
+
+/* consent / setup sheets */
+.sheet { position: absolute; inset: 0; background: var(--warm-white); padding: 54px 22px 24px; display: flex; flex-direction: column; overflow-y: auto; }
+.sheet h2 { font-size: 32px; line-height: 1.1; margin-top: 10px; }
+.sheet p { font-size: 13.5px; color: var(--charcoal-2); margin-top: 10px; line-height: 1.6; }
+.sheet ul { margin: 10px 0 0 18px; font-size: 13px; color: var(--charcoal-2); display: grid; gap: 6px; }
+.consent-box { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line-2); border-radius: 16px; padding: 14px; margin-top: 16px; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.consent-box input { width: 20px; height: 20px; accent-color: var(--charcoal); flex: none; margin-top: 1px; }
+.sheet .actions { margin-top: auto; display: grid; gap: 8px; padding-top: 18px; }
+.steps { display: flex; gap: 6px; }
+.steps i { height: 4px; flex: 1; border-radius: 4px; background: var(--line-2); }
+.steps i.on { background: var(--gold); }
+.big-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+.big-choices button { border: 1px solid var(--line-2); background: #fff; border-radius: 18px; padding: 18px 0; font-family: 'Cormorant Garamond'; font-size: 30px; }
+.big-choices button.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+.focus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.focus button { border: 1px solid var(--line-2); background: #fff; border-radius: 16px; padding: 14px 12px; text-align: left; font-size: 13.5px; display: grid; gap: 4px; }
+.focus button svg { color: var(--gold-deep); }
+.focus button.on { border-color: var(--charcoal); box-shadow: inset 0 0 0 1px var(--charcoal); }
+.win { width: 100%; border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; font-size: 14px; margin-top: 16px; background: #fff; }
+
+/* breathe full screen */
+.breathe { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 30%, #3B3439, #2D2A2E 60%, #221F23); color: var(--cream); display: flex; flex-direction: column; align-items: center; padding: 54px 20px 26px; }
+.breathe .x { position: absolute; right: 18px; top: 50px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(240,235,228,.25); background: none; color: var(--cream); }
+.breathe .k { color: var(--gold-light); }
+.b-opts { display: grid; gap: 8px; width: 100%; margin-top: 18px; }
+.b-opt { border: 1px solid rgba(240,235,228,.18); background: rgba(240,235,228,.04); border-radius: 16px; padding: 12px 14px; text-align: left; color: var(--cream); }
+.b-opt.on { border-color: var(--gold); background: rgba(200,169,110,.1); }
+.b-opt b { font-weight: 500; font-size: 14px; }
+.b-opt small { display: block; font-size: 12px; color: rgba(240,235,228,.65); margin-top: 2px; }
+.b-mins { display: flex; gap: 6px; margin-top: 8px; }
+.b-mins button { border: 1px solid rgba(240,235,228,.25); background: none; color: var(--cream); border-radius: 50px; padding: 5px 12px; font-size: 12px; }
+.b-mins button.on { background: var(--gold); color: var(--charcoal); border-color: var(--gold); }
+.b-stage { flex: 1; display: grid; place-items: center; width: 100%; position: relative; }
+.b-ring { width: 250px; height: 250px; border-radius: 50%; border: 1px solid rgba(230,213,170,.18); display: grid; place-items: center; position: relative; }
+.b-circle { width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle at 42% 36%, rgba(230,213,170,.95), rgba(200,169,110,.85) 55%, rgba(155,107,111,.65)); box-shadow: 0 0 60px rgba(200,169,110,.35); transform: scale(.4); position: absolute; }
+.b-word { position: relative; font-family: 'Cormorant Garamond'; font-size: 30px; color: var(--charcoal); text-align: center; line-height: 1.1; }
+.b-word small { display: block; font-family: 'Outfit'; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(45,42,46,.65); margin-top: 4px; }
+.b-time { font-size: 13px; color: rgba(240,235,228,.7); margin-top: 10px; }
+.b-safe { font-size: 11.5px; color: rgba(240,235,228,.55); text-align: center; margin-top: 10px; }
+.b-src { font-size: 10.5px; color: rgba(240,235,228,.4); text-align: center; margin-top: 4px; }
+
+/* journal */
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 12px 0 4px; }
+.tabs button { flex: none; border: 1px solid var(--line-2); background: #fff; border-radius: 50px; padding: 7px 13px; font-size: 12px; color: var(--charcoal-2); }
+.tabs button.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+.trend svg { width: 100%; height: 120px; display: block; margin-top: 6px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-soft); margin-top: 4px; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.day { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.day:last-child { border-bottom: 0; }
+.day-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+.day-h b { font-weight: 500; }
+.day-h span { font-size: 11.5px; color: var(--ink-soft); }
+.minis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.mini { display: grid; gap: 3px; }
+.mini small { font-size: 9.5px; color: var(--ink-soft); letter-spacing: .3px; }
+.mini .dots { display: flex; gap: 2px; }
+.mini .dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.mini .dots i.f { background: var(--gold); }
+.mini.rev .dots i.f { background: var(--rose); }
+.jnote { margin-top: 8px; background: var(--cream-2); border-radius: 12px; padding: 9px 11px; font-size: 13px; color: var(--charcoal-2); }
+.jnote-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 11px; color: var(--ink-soft); }
+.jnote-foot .switch { width: 34px; height: 20px; }
+.jnote-foot .switch::after { width: 14px; height: 14px; }
+.jnote-foot .switch.on::after { transform: translateX(14px); }
+.tag { display: inline-block; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px; border-radius: 20px; background: rgba(140,157,181,.16); color: #5E6E86; margin-left: 6px; }
+.import { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: rgba(200,169,110,.12); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; }
+
+/* admin */
+.adm { font-size: 13px; }
+.adm table { width: 100%; border-collapse: collapse; }
+.adm th { text-align: left; font-weight: 400; font-size: 11px; color: var(--ink-soft); padding: 6px 8px 6px 0; }
+.adm td { padding: 8px 8px 8px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.adm .flag { color: #B0413E; font-weight: 600; }
+.wk { display: flex; gap: 3px; }
+.wk i { width: 14px; height: 14px; border-radius: 4px; background: var(--line); display: block; }
+.wk i.g { background: var(--sage); } .wk i.m { background: var(--gold-light); } .wk i.r { background: #D98B86; }
+.adm-card { background: #fff; border-radius: 18px; padding: 16px 18px; margin-bottom: 12px; border: 1px solid rgba(232,180,184,.2); }
+.adm-card.fl { box-shadow: inset 3px 0 0 #B0413E; }
+.pill-flag { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; background: #B0413E; color: #fff; padding: 2px 8px; border-radius: 20px; margin-left: 6px; }
+.shared-note { background: var(--cream-2); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; margin-top: 6px; }
+
+/* tab bar */
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: rgba(255,250,247,.94); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 10px 6px 26px; }
+.tabbar a { font-size: 10px; letter-spacing: .5px; color: var(--ink-soft); display: grid; justify-items: center; gap: 3px; }
+.tabbar a.on { color: var(--charcoal); } .tabbar a.on svg { color: var(--gold-deep); }
+
+/* profile data */
+.vlist { display: grid; }
+.vrow { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.vrow:last-child { border-bottom: 0; }
+.vrow small { display: block; font-size: 12px; color: var(--ink-soft); }
+.vrow .go { margin-left: auto; color: var(--ink-soft); }
+.danger { color: var(--rose-dark); }
+
+/* email */
+.mail { width: 560px; max-width: 100%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); font-family: Arial, sans-serif; }
+.mail-top { background: #2D2A2E; padding: 22px 30px; font-family: Georgia, serif; color: #FDF6F0; letter-spacing: 3px; font-size: 20px; }
+.mail-body { padding: 30px; }
+.mail-foot { padding: 14px 30px; border-top: 1px solid #F5EBE0; font-size: 11px; color: #9A9297; }
+</style>
+</head>
+<body>
+<header class="pv-top"><div class="pv-top-inner">
+  <div class="pv-brand">BUSE <small>Daily check-in · preview</small></div>
+  <nav class="pv-nav">
+    <a href="#today">Today</a><a href="#consent">Consent</a><a href="#goals">Goals</a><a href="#review">Weekly review</a>
+    <a href="#breathe">Breathe</a><a href="#journal">Journal</a><a href="#privacy">Privacy &amp; data</a><a href="#admin">Admin</a><a href="#data">Data &amp; API</a><a href="index.html">← v2 preview</a>
+  </nav>
+  <div class="pv-lang"><button data-l="en" class="on">EN</button><button data-l="de">DE</button><button data-l="tr">TR</button></div>
+</div></header>
+
+<!-- ═════════ 1. TODAY ═════════ -->
+<section class="pv-section" id="today">
+  <div class="pv-kicker">1 · Today</div>
+  <h2 class="pv-h">Daily check-in on Today</h2>
+  <p class="pv-note">The daily check-in replaces the weekly card. Under the greeting: the member's goal and focus, and a quiet <b>Breathe</b> entry. When stress is 4 or 5, the check-in itself offers a breathing session. After saving, the card collapses to a chip showing today's values; tapping it reopens the card until midnight Berlin time. On Mondays the weekly review sits at the top (section 4).</p>
+  <div class="pv-controls"><span>State</span>
+    <button class="pv-pill on" data-today="open">Check-in open</button>
+    <button class="pv-pill" data-today="stress">Stress 4 → breathe offer</button>
+    <button class="pv-pill" data-today="logged">Logged (chip)</button>
+    <button class="pv-pill" data-today="monday">Monday (review + check-in)</button>
+  </div>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · Today</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="todayPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
+    <div style="flex:1;min-width:640px"><div class="pv-caption">Desktop · Today (sidebar as shipped)</div><div class="desk"><div class="desk-bar"><i></i><i></i><i></i><b>trainwithbuse.com/dashboard.html#today</b></div><div class="desk-body"><aside class="side" data-side="today"></aside><div class="desk-main" id="todayDesk"></div></div></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 2. CONSENT ═════════ -->
+<section class="pv-section" id="consent">
+  <div class="pv-kicker">2 · Explicit consent (GDPR Art. 9)</div>
+  <h2 class="pv-h">First use: consent before the first check-in</h2>
+  <p class="pv-note">Shown the first time a member opens the check-in or the Journal. The box starts unticked and "Start check-in" stays disabled until it is ticked. "Not now" closes the screen; the rest of the dashboard works as before, and the check-in card becomes a single line ("Daily check-in · Set up"). The consent is stored with its date, version and language, and the member can withdraw it in Profile.</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · consent screen</div><div class="phone"><div class="phone-screen" id="consentPhone"></div></div></div>
+    <div><div class="pv-caption">Mobile · Today without consent</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="noConsentPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 3. GOALS ═════════ -->
+<section class="pv-section" id="goals">
+  <div class="pv-kicker">3 · Personal goals</div>
+  <h2 class="pv-h">Three-step setup on the first dashboard visit</h2>
+  <p class="pv-note">Replaces the bare 1–4 picker on the weekly-goal card. It opens once, on the first dashboard visit after release, for every member. Step 3 is optional ("Skip"). "Change goal" (in the weekly review and next to the goal line) reopens steps 1–2. Click through it:</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · goal setup (interactive)</div><div class="phone"><div class="phone-screen" id="goalPhone"></div></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 4. WEEKLY REVIEW ═════════ -->
+<section class="pv-section" id="review">
+  <div class="pv-kicker">4 · Weekly review</div>
+  <h2 class="pv-h">Monday: last week at a glance</h2>
+  <p class="pv-note">Top of Today on Monday, from the first visit of the day until the member taps "Keep my goal" or "Change goal". It also opens from Progress if missed. Averages compare with the week before; arrows show direction only and avoid good/bad judgement words (lower stress shows as ▼ in green). The same content goes out as a Monday email at 08:00 Berlin, with an opt-out link and its own switch in Email preferences.</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · review card</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="reviewPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
+    <div><div class="pv-caption">Monday email · weekly review</div><div class="mail" id="reviewMail"></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 5. BREATHE ═════════ -->
+<section class="pv-section" id="breathe">
+  <div class="pv-kicker">5 · Breathe</div>
+  <h2 class="pv-h">Full-screen, silent, three techniques</h2>
+  <p class="pv-note">Opens from Today and from the check-in when stress ≥ 4. No sound, no breath holds. The circle grows on the inhale and shrinks on the exhale, with one word for each phase. "Reduce motion" swaps the animation for a soft fade and the words. A finished session is logged as <code>activity_events</code> (source <code>breathing</code>) and does <b>not</b> count towards the weekly session goal. Try it (it runs for real; end it with ✕):</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · choose</div><div class="phone"><div class="phone-screen" id="breathePick"></div></div></div>
+    <div><div class="pv-caption">Mobile · session (live)</div><div class="phone"><div class="phone-screen" id="breatheRun"></div></div></div>
+    <div class="spec" style="max-width:380px"><h3>Timings</h3>
+      <table>
+        <tr><td>Cyclic sighing</td><td>Inhale 2.5 s (nose) · top-up inhale 1 s (nose) · exhale 6 s (mouth). ≈ 6 breaths/min. 1 / 3 / 5 min.</td></tr>
+        <tr><td>Resonance</td><td>In 5.5 s · out 5.5 s. ≈ 5.5 breaths/min. 3 / 5 min.</td></tr>
+        <tr><td>Long exhale</td><td>In 4 s · out 6 s. 6 breaths/min. 2 / 4 min.</td></tr>
+        <tr><td>Logged</td><td>Only when ≥ 80 % of the chosen time is done. <code>{ technique, seconds }</code> in metadata.</td></tr>
+        <tr><td>Wording</td><td>Neutral only: no health or treatment claims. One safety line: "Stop if you feel dizzy." Source line for cyclic sighing: Balban et al., Cell Reports Medicine (2023).</td></tr>
+      </table></div>
+  </div>
+</section>
+
+<!-- ═════════ 6. JOURNAL ═════════ -->
+<section class="pv-section" id="journal">
+  <div class="pv-kicker">6 · Journal (Progress → Journal)</div>
+  <h2 class="pv-h">One page: check-ins, notes, trends</h2>
+  <p class="pv-note">Replaces the "Notes &amp; body" tab: the tab is renamed <b>Journal</b>. Each day is one row, newest first: five small value bars, sleep hours and the notes from that day. Free notes can be added on any day without a check-in. Each note is private unless the member switches on "Share with Buse". Old weekly check-ins stay in the timeline, marked "weekly". The old notes page saved notes only in the browser; the first time the Journal opens on that device, it offers to import them (as private notes).</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · Journal</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="journalPhone"></div><nav class="tabbar" data-tabbar="progress"></nav></div></div></div>
+    <div style="flex:1;min-width:640px"><div class="pv-caption">Desktop · Journal</div><div class="desk"><div class="desk-bar"><i></i><i></i><i></i><b>trainwithbuse.com/dashboard.html#progress/journal</b></div><div class="desk-body"><aside class="side" data-side="progress"></aside><div class="desk-main" id="journalDesk"></div></div></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 7. PRIVACY ═════════ -->
+<section class="pv-section" id="privacy">
+  <div class="pv-kicker">7 · Privacy &amp; data (Profile)</div>
+  <h2 class="pv-h">Export, delete, withdraw</h2>
+  <p class="pv-note">A new card in Profile, above Help &amp; legal. Export downloads JSON or CSV containing every check-in, note and consent record. "Delete all check-in data" asks for confirmation, then removes daily check-ins, old weekly check-ins, journal notes and breathing logs. Withdrawing consent stops new check-ins and asks whether to also delete the data already stored.</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · Profile → Check-in data</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="privacyPhone"></div><nav class="tabbar" data-tabbar="me"></nav></div></div></div>
+    <div class="spec" style="max-width:560px"><h3>Who sees what</h3>
+      <table>
+        <tr><td>Member</td><td>Everything they logged: values, notes, trends, exports.</td></tr>
+        <tr><td>Buse (admin)</td><td>Numeric values per day, weekly averages and flags. <b>Only notes the member shared.</b> The admin view says how many notes are private but never shows them.</td></tr>
+        <tr><td>Monday digest</td><td>Flagged members only: weekly averages and the reason for the flag. No note text, not even shared notes (email is less protected).</td></tr>
+        <tr><td>Database</td><td>RLS: members read and write their own rows only. Buse reads through <code>admin_checkins()</code>, which removes private notes on the server. The service key is used only by the Worker.</td></tr>
+        <tr><td>Retention</td><td>Proposal: kept while the account exists, deleted with the account, and automatically after 24 months of no check-ins (to confirm with the lawyer).</td></tr>
+      </table></div>
+  </div>
+</section>
+
+<!-- ═════════ 8. ADMIN ═════════ -->
+<section class="pv-section" id="admin">
+  <div class="pv-kicker">8 · Admin → Check-ins (daily data)</div>
+  <h2 class="pv-h">What Buse sees</h2>
+  <p class="pv-note">Each member row shows the last 7 days as colour dots, this week's and last week's averages, the number of entries, and a flag. Expanding a row shows the daily rows and shared notes only. <b>Flag (proposal):</b> a week's average energy ≤ 2, stress ≥ 4 or soreness ≥ 4, two weeks in a row, with at least 3 check-ins in each of those weeks. The Monday digest uses the same rule.</p>
+  <div class="pv-row"><div style="flex:1;min-width:760px"><div class="desk" style="background:#FDF6F0"><div class="desk-bar"><i></i><i></i><i></i><b>trainwithbuse.com/admin.html#checkins</b></div><div style="padding:24px 28px" id="adminDesk"></div></div></div></div>
+</section>
+
+<!-- ═════════ 9. DATA & API ═════════ -->
+<section class="pv-section" id="data" style="padding-bottom:90px">
+  <div class="pv-kicker">9 · Data &amp; API (app-ready)</div>
+  <h2 class="pv-h">Tables, endpoints, readiness preparation</h2>
+  <div class="grid2">
+    <div class="spec"><h3>New tables</h3><table>
+      <tr><td>daily_checkins</td><td><code>user_id, day</code> (Berlin date, unique per member) · <code>sleep_quality, energy, stress, soreness, mood</code> smallint 1–5 · <code>sleep_hours</code> numeric(3,1) null · created/updated_at. Edits allowed only while <code>day</code> = today in Berlin (checked on the server). Numbers only; text goes into journal_notes.</td></tr>
+      <tr><td>journal_notes</td><td><code>id, user_id, day, text, shared_with_buse</code> (default false) · <code>source</code> checkin|free|imported · created/updated_at.</td></tr>
+      <tr><td>health_consents</td><td><code>user_id, purpose</code> ('checkin'), <code>version, lang, given_at, withdrawn_at</code>. Each consent and withdrawal is a new row (audit trail).</td></tr>
+      <tr><td>user_profiles +</td><td><code>focus</code> (strength|mobility|stress_recovery|consistency|energy|body_composition), <code>month_win</code> text, <code>goal_set_at</code>, <code>review_emails</code> bool default true, <code>review_seen_week</code>.</td></tr>
+      <tr><td>activity_events</td><td>source check gains <code>'breathing'</code>; <code>weekly_sessions()</code> already counts only class, coaching and Lab, so breathing never counts towards the goal.</td></tr>
+      <tr><td>checkins (old)</td><td>Kept read-only; shown in the Journal as "weekly". <code>motivation</code> appears as mood.</td></tr>
+    </table></div>
+    <div class="spec"><h3>Endpoints (Supabase RPC)</h3><table>
+      <tr><td>api_me_dashboard()</td><td>+ <code>checkin</code> {consent, today, editable_until} · <code>goal</code> {sessions, focus, month_win, needs_setup} · <code>weekly_review</code> (Mondays until seen) · <code>breathing</code> {minutes_this_week}.</td></tr>
+      <tr><td>save_daily_checkin(…)</td><td>Upsert for today in Berlin; refused without consent or after midnight. Returns the day.</td></tr>
+      <tr><td>set_checkin_consent(bool)</td><td>Gives or withdraws consent (new row).</td></tr>
+      <tr><td>api_journal(p_days)</td><td>Days with values and notes, 30-day trend series, the old weekly check-ins.</td></tr>
+      <tr><td>save_journal_note / set_note_shared / delete_journal_note</td><td>Own notes only.</td></tr>
+      <tr><td>export_my_checkin_data()</td><td>JSON. The page builds the CSV from it.</td></tr>
+      <tr><td>delete_my_checkin_data()</td><td>Daily and weekly check-ins, notes and breathing events.</td></tr>
+      <tr><td>set_member_goal(…) / review_done(action)</td><td>Goal setup; keep/change after the review.</td></tr>
+      <tr><td>log_breathing(technique, seconds)</td><td>Writes the activity event (server checks ≥ 30 s, ≤ 15 min).</td></tr>
+      <tr><td>admin_checkins() v2 · checkin_overview() v2</td><td>Daily data, weekly averages and flags; private notes removed on the server.</td></tr>
+      <tr><td>member-api</td><td>Monday 08:00: digest (new rule) + weekly review emails (outbox kind <code>email_weekly_review</code>, respects <code>review_emails</code>).</td></tr>
+    </table></div>
+    <div class="spec"><h3>Readiness — prepared, not built</h3>
+      <p>The check-in columns are designed to feed a later score. <code>sleep_quality</code>, <code>sleep_hours</code>, <code>energy</code>, <code>stress</code> and <code>soreness</code> are stored per day on one fixed 1–5 scale. A view <code>readiness_inputs</code> (user, day, values, the member's own 28-day mean and spread) will be added now, so the score can later be a single function that compares today with the member's own normal rather than a fixed scale. Nothing on screen yet, and no intensity suggestions.</p>
+      <h3 style="margin-top:16px">Mock response (excerpt)</h3><pre id="apiMock"></pre></div>
+    <div class="spec"><h3>Open decisions for your review</h3><ol>
+      <li><b>Flag rule</b> with daily data: weekly average energy ≤ 2, stress ≥ 4 or soreness ≥ 4, two weeks in a row, at least 3 entries a week. OK?</li>
+      <li><b>Retention:</b> 24 months after the last check-in, or until the account is deleted? (Will go to the lawyer either way.)</li>
+      <li><b>Old browser notes:</b> offer the one-time import into the Journal (private), or leave them in the browser?</li>
+      <li><b>Review email default:</b> on with an opt-out link (as you wrote), or opt-in?</li>
+      <li><b>Withdrawing consent:</b> ask "also delete my data?" (proposal), or always delete?</li>
+      <li><b>Goal setup for existing members:</b> show once to everyone after release (proposal), or only new members?</li>
+      <li><b>Digest and shared notes:</b> keep note text out of the email (proposal) and show it only in admin?</li>
+    </ol></div>
+  </div>
+</section>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// Copy (EN / DE / TR) — the texts that will go into the site
+// ─────────────────────────────────────────────────────────────
+const T = {
+  en: {
+    nav: { today: "Today", classes: "Classes & Coaching", classesShort: "Classes", progress: "Progress", inbox: "Inbox", memberships: "My memberships", profile: "Profile", me: "Me" },
+    date: "Monday · 18 January", greet: "Good morning", goalLine: (n, f) => `Your goal: <b>${n} sessions</b> · focus: <b>${f}</b>`, edit: "Change",
+    breatheK: "Breathe", breatheT: "A few calm minutes", breatheS: "1–5 min · no sound",
+    ciK: "Daily check-in", ciTitle: "How are you today?", ciPurpose: "Helps Buse adapt your training. Your notes stay private unless you share them.",
+    q: { sleep_quality: "How did you sleep?", energy: "Energy", stress: "Stress", soreness: "Muscle soreness", mood: "Mood & motivation" },
+    scale: {
+      sleep_quality: ["Very poor", "Poor", "OK", "Good", "Great"],
+      energy: ["Drained", "Low", "OK", "Good", "Full"],
+      stress: ["Calm", "Low", "Some", "High", "Very high"],
+      soreness: ["None", "Light", "Some", "Sore", "Very sore"],
+      mood: ["Low", "Meh", "OK", "Good", "Great"],
+    },
+    hours: "Hours of sleep (optional)", hoursUnit: "h", notePh: "Anything your body is telling you today?", share: "Share this note with Buse",
+    nudge: "Stress feels high today. A few slow breaths?", nudgeBtn: "Breathe", save: "Save", saveNote: "Takes about 20 seconds",
+    logged: "Today logged", tapEdit: "Edit until midnight", short: { sleep_quality: "Sleep", energy: "Energy", stress: "Stress", soreness: "Sore", mood: "Mood" },
+    noConsent: "Daily check-in", noConsentS: "Track sleep, energy and stress in 20 seconds a day.", setUp: "Set up",
+    consentK: "Daily check-in", consentH: "Before you start", consentP1: "Your answers about sleep, energy, stress, soreness and mood, and any notes you write, can say something about your health. That is why we ask for your explicit consent first.",
+    consentList: ["We use them only to show you your own patterns and so Buse can adapt your training.", "Buse sees your numbers. Your notes stay private unless you share a note.", "Export or delete everything at any time in Profile, and withdraw this consent there."],
+    consentBox: "I agree that Train With Buse stores and uses my check-in data (including health data) for these purposes (Art. 9(2)(a) GDPR).", policy: "Privacy policy", start: "Start check-in", notNow: "Not now",
+    setupK: "Your goals", step: (i) => `Step ${i} of 3`, s1H: "How many sessions a week?", s1P: "Any session counts: a live class, a Lab lesson or a coaching session.",
+    s2H: "What is your main focus?", s2P: "It shapes what we show you. You can change it any time.", s3H: "What would make this month a win?", s3P: "Optional. One line, just for you.", s3Ph: "e.g. three classes a week, even the busy ones",
+    focus: { strength: "Strength", mobility: "Mobility", stress_recovery: "Stress & recovery", consistency: "Consistency", energy: "Energy", body_composition: "Body composition" },
+    next: "Next", back: "Back", finish: "Save my goals", skip: "Skip", done: "Your goals are saved.",
+    rvK: "Your week in review", rvRange: "11–17 January", rvGoal: (d, g) => `${d} of ${g} sessions`, rvMet: "Goal met", rvBelow: "Below goal",
+    rvSleep: "Sleep", rvEnergy: "Energy", rvStress: "Stress", rvBest: (d) => `Best day: ${d}`, rvEntries: (n) => `${n} journal ${n === 1 ? "entry" : "entries"}`, rvBadges: "Badge earned",
+    keep: "Keep my goal", change: "Change goal", vsLast: "vs. the week before",
+    mailSubj: "Your week in review · 11–17 January", mailHi: (n) => `Good morning, ${n}.`, mailP: "Here is your last week at a glance.", mailBtn: "Open my dashboard →", mailWhy: "You get this email every Monday.", mailOff: "Turn off weekly review emails",
+    bK: "Breathe", bH: "Choose a rhythm", bTech: {
+      sigh: ["Cyclic sighing", "Two breaths in through the nose, one long breath out through the mouth."],
+      resonance: ["Resonance breathing", "In and out at an even, slow pace: 5.5 seconds each."],
+      long: ["Long exhale", "In for 4 seconds, out for 6."] },
+    min: "min", bStart: "Start", bIn: "Breathe in", bIn2: "In again", bOut: "Breathe out", bNose: "through the nose", bMouth: "through the mouth", bLeft: (m, s) => `${m}:${String(s).padStart(2, "0")} left`,
+    bSafe: "Stop if you feel dizzy. Breathe normally between sessions.", bSrc: "Cyclic sighing: Balban et al., Cell Reports Medicine (2023).", bDone: "Well done.", bDoneS: (m) => `${m} min logged · does not count towards your session goal`, bClose: "Close",
+    jTitle: "Progress", jTabs: ["Badges", "Completed lessons", "Journal", "Share report"], trendK: "Last 30 days · 3-day average", lSleep: "Sleep", lEnergy: "Energy", lStress: "Stress",
+    addNote: "+ Add a note", weekly: "weekly", private: "Private", sharedLbl: "Shared with Buse", importP: (n) => `${n} notes from the old notes page are saved in this browser.`, importBtn: "Import as private",
+    pK: "Check-in data", pConsent: (d) => `Consent given on ${d}`, pWithdraw: "Withdraw consent", pExportJ: "Export (JSON)", pExportC: "Export (CSV)", pDelete: "Delete all check-in data", pDeleteS: "Daily and weekly check-ins, journal notes, breathing log",
+    pEmails: "Weekly review email", pEmailsS: "Mondays, last week at a glance",
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  },
+  de: {
+    nav: { today: "Heute", classes: "Classes & Coaching", classesShort: "Classes", progress: "Fortschritt", inbox: "Postfach", memberships: "Meine Mitgliedschaften", profile: "Profil", me: "Ich" },
+    date: "Montag · 18. Januar", greet: "Guten Morgen", goalLine: (n, f) => `Dein Ziel: <b>${n} Einheiten</b> · Fokus: <b>${f}</b>`, edit: "Ändern",
+    breatheK: "Atmen", breatheT: "Ein paar ruhige Minuten", breatheS: "1–5 Min. · ohne Ton",
+    ciK: "Täglicher Check-in", ciTitle: "Wie geht es dir heute?", ciPurpose: "Hilft Buse, dein Training anzupassen. Deine Notizen bleiben privat, außer du teilst sie.",
+    q: { sleep_quality: "Wie hast du geschlafen?", energy: "Energie", stress: "Stress", soreness: "Muskelkater", mood: "Stimmung & Motivation" },
+    scale: {
+      sleep_quality: ["Sehr schlecht", "Schlecht", "Okay", "Gut", "Sehr gut"],
+      energy: ["Leer", "Niedrig", "Okay", "Gut", "Voll"],
+      stress: ["Ruhig", "Gering", "Etwas", "Hoch", "Sehr hoch"],
+      soreness: ["Keiner", "Leicht", "Etwas", "Deutlich", "Stark"],
+      mood: ["Gedrückt", "Mäßig", "Okay", "Gut", "Super"],
+    },
+    hours: "Stunden Schlaf (optional)", hoursUnit: "Std.", notePh: "Was sagt dir dein Körper heute?", share: "Diese Notiz mit Buse teilen",
+    nudge: "Dein Stress ist heute hoch. Ein paar ruhige Atemzüge?", nudgeBtn: "Atmen", save: "Speichern", saveNote: "Dauert etwa 20 Sekunden",
+    logged: "Heute eingetragen", tapEdit: "Bis Mitternacht änderbar", short: { sleep_quality: "Schlaf", energy: "Energie", stress: "Stress", soreness: "Kater", mood: "Stimmung" },
+    noConsent: "Täglicher Check-in", noConsentS: "Schlaf, Energie und Stress in 20 Sekunden am Tag festhalten.", setUp: "Einrichten",
+    consentK: "Täglicher Check-in", consentH: "Bevor du startest", consentP1: "Deine Angaben zu Schlaf, Energie, Stress, Muskelkater und Stimmung und deine Notizen können etwas über deine Gesundheit aussagen. Deshalb fragen wir vorher ausdrücklich nach deiner Einwilligung.",
+    consentList: ["Wir nutzen sie nur, um dir deine eigenen Muster zu zeigen und damit Buse dein Training anpassen kann.", "Buse sieht deine Werte. Deine Notizen bleiben privat, außer du teilst eine Notiz.", "Im Profil kannst du jederzeit alles exportieren oder löschen und diese Einwilligung widerrufen."],
+    consentBox: "Ich willige ein, dass Train With Buse meine Check-in-Daten (einschließlich Gesundheitsdaten) zu diesen Zwecken speichert und nutzt (Art. 9 Abs. 2 lit. a DSGVO).", policy: "Datenschutzerklärung", start: "Check-in starten", notNow: "Später",
+    setupK: "Deine Ziele", step: (i) => `Schritt ${i} von 3`, s1H: "Wie viele Einheiten pro Woche?", s1P: "Jede Einheit zählt: eine Live-Class, eine Lab-Lektion oder eine Coaching-Session.",
+    s2H: "Was ist dein Hauptfokus?", s2P: "Danach richten wir aus, was du siehst. Du kannst ihn jederzeit ändern.", s3H: "Was würde diesen Monat zu einem Erfolg machen?", s3P: "Optional. Eine Zeile, nur für dich.", s3Ph: "z. B. drei Classes pro Woche, auch in vollen Wochen",
+    focus: { strength: "Kraft", mobility: "Mobilität", stress_recovery: "Stress & Erholung", consistency: "Beständigkeit", energy: "Energie", body_composition: "Körperzusammensetzung" },
+    next: "Weiter", back: "Zurück", finish: "Ziele speichern", skip: "Überspringen", done: "Deine Ziele sind gespeichert.",
+    rvK: "Dein Wochenrückblick", rvRange: "11.–17. Januar", rvGoal: (d, g) => `${d} von ${g} Einheiten`, rvMet: "Ziel erreicht", rvBelow: "Unter dem Ziel",
+    rvSleep: "Schlaf", rvEnergy: "Energie", rvStress: "Stress", rvBest: (d) => `Bester Tag: ${d}`, rvEntries: (n) => `${n} ${n === 1 ? "Journaleintrag" : "Journaleinträge"}`, rvBadges: "Abzeichen verdient",
+    keep: "Ziel behalten", change: "Ziel ändern", vsLast: "im Vergleich zur Vorwoche",
+    mailSubj: "Dein Wochenrückblick · 11.–17. Januar", mailHi: (n) => `Guten Morgen, ${n}.`, mailP: "Hier ist deine letzte Woche auf einen Blick.", mailBtn: "Zu meinem Dashboard →", mailWhy: "Du bekommst diese E-Mail jeden Montag.", mailOff: "Wochenrückblick-E-Mails abbestellen",
+    bK: "Atmen", bH: "Wähle einen Rhythmus", bTech: {
+      sigh: ["Zyklisches Seufzen", "Zweimal durch die Nase ein, einmal lang durch den Mund aus."],
+      resonance: ["Resonanzatmung", "Gleichmäßig und langsam ein und aus: je 5,5 Sekunden."],
+      long: ["Lange Ausatmung", "4 Sekunden ein, 6 Sekunden aus."] },
+    min: "Min.", bStart: "Starten", bIn: "Einatmen", bIn2: "Nochmal ein", bOut: "Ausatmen", bNose: "durch die Nase", bMouth: "durch den Mund", bLeft: (m, s) => `noch ${m}:${String(s).padStart(2, "0")}`,
+    bSafe: "Hör auf, wenn dir schwindelig wird. Zwischen den Übungen normal atmen.", bSrc: "Zyklisches Seufzen: Balban et al., Cell Reports Medicine (2023).", bDone: "Gut gemacht.", bDoneS: (m) => `${m} Min. eingetragen · zählt nicht zu deinem Einheiten-Ziel`, bClose: "Schließen",
+    jTitle: "Fortschritt", jTabs: ["Abzeichen", "Abgeschlossene Lektionen", "Journal", "Bericht teilen"], trendK: "Letzte 30 Tage · 3-Tage-Schnitt", lSleep: "Schlaf", lEnergy: "Energie", lStress: "Stress",
+    addNote: "+ Notiz hinzufügen", weekly: "wöchentlich", private: "Privat", sharedLbl: "Mit Buse geteilt", importP: (n) => `${n} Notizen von der alten Notizseite sind in diesem Browser gespeichert.`, importBtn: "Privat übernehmen",
+    pK: "Check-in-Daten", pConsent: (d) => `Einwilligung erteilt am ${d}`, pWithdraw: "Einwilligung widerrufen", pExportJ: "Exportieren (JSON)", pExportC: "Exportieren (CSV)", pDelete: "Alle Check-in-Daten löschen", pDeleteS: "Tägliche und wöchentliche Check-ins, Journal-Notizen, Atemübungen",
+    pEmails: "Wochenrückblick per E-Mail", pEmailsS: "Montags, die letzte Woche auf einen Blick",
+    days: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+  },
+  tr: {
+    nav: { today: "Bugün", classes: "Dersler & Koçluk", classesShort: "Dersler", progress: "İlerleme", inbox: "Gelen kutusu", memberships: "Üyeliklerim", profile: "Profil", me: "Ben" },
+    date: "Pazartesi · 18 Ocak", greet: "Günaydın", goalLine: (n, f) => `Hedefin: <b>haftada ${n} seans</b> · odak: <b>${f}</b>`, edit: "Değiştir",
+    breatheK: "Nefes", breatheT: "Birkaç sakin dakika", breatheS: "1–5 dk · sessiz",
+    ciK: "Günlük check-in", ciTitle: "Bugün nasılsın?", ciPurpose: "Buse'nin antrenmanını sana göre ayarlamasına yardımcı olur. Notların, paylaşmadığın sürece sadece sende kalır.",
+    q: { sleep_quality: "Nasıl uyudun?", energy: "Enerji", stress: "Stres", soreness: "Kas ağrısı", mood: "Ruh hali & motivasyon" },
+    scale: {
+      sleep_quality: ["Çok kötü", "Kötü", "İdare eder", "İyi", "Çok iyi"],
+      energy: ["Bitkin", "Düşük", "İdare eder", "İyi", "Dolu"],
+      stress: ["Sakin", "Az", "Biraz", "Yüksek", "Çok yüksek"],
+      soreness: ["Yok", "Hafif", "Biraz", "Belirgin", "Çok"],
+      mood: ["Düşük", "Eh işte", "İdare eder", "İyi", "Harika"],
+    },
+    hours: "Uyku süresi (isteğe bağlı)", hoursUnit: "sa", notePh: "Bugün vücudun sana ne söylüyor?", share: "Bu notu Buse ile paylaş",
+    nudge: "Bugün stresin yüksek. Birkaç sakin nefes?", nudgeBtn: "Nefes", save: "Kaydet", saveNote: "Yaklaşık 20 saniye sürer",
+    logged: "Bugün kaydedildi", tapEdit: "Gece yarısına kadar düzenlenebilir", short: { sleep_quality: "Uyku", energy: "Enerji", stress: "Stres", soreness: "Ağrı", mood: "Ruh hali" },
+    noConsent: "Günlük check-in", noConsentS: "Uykunu, enerjini ve stresini günde 20 saniyede kaydet.", setUp: "Kur",
+    consentK: "Günlük check-in", consentH: "Başlamadan önce", consentP1: "Uyku, enerji, stres, kas ağrısı ve ruh halinle ilgili cevapların ve yazdığın notlar sağlığın hakkında bilgi verebilir. Bu yüzden önce açık onayını istiyoruz.",
+    consentList: ["Bunları yalnızca sana kendi örüntülerini göstermek ve Buse'nin antrenmanını sana göre ayarlayabilmesi için kullanırız.", "Buse değerlerini görür. Notların, bir notu paylaşmadığın sürece sadece sende kalır.", "Profil'den istediğin zaman her şeyi dışa aktarabilir, silebilir ve bu onayı geri alabilirsin."],
+    consentBox: "Train With Buse'nin check-in verilerimi (sağlık verileri dahil) bu amaçlarla saklamasına ve kullanmasına açıkça onay veriyorum (GDPR md. 9/2-a).", policy: "Gizlilik politikası", start: "Check-in'e başla", notNow: "Şimdi değil",
+    setupK: "Hedeflerin", step: (i) => `Adım ${i} / 3`, s1H: "Haftada kaç seans?", s1P: "Her seans sayılır: canlı ders, Lab dersi ya da koçluk seansı.",
+    s2H: "Ana odağın ne?", s2P: "Sana ne göstereceğimizi buna göre ayarlarız. İstediğin zaman değiştirebilirsin.", s3H: "Bu ayı senin için ne başarılı kılar?", s3P: "İsteğe bağlı. Tek satır, sadece senin için.", s3Ph: "ör. yoğun haftalarda bile haftada üç ders",
+    focus: { strength: "Güç", mobility: "Mobilite", stress_recovery: "Stres & toparlanma", consistency: "İstikrar", energy: "Enerji", body_composition: "Vücut kompozisyonu" },
+    next: "İleri", back: "Geri", finish: "Hedeflerimi kaydet", skip: "Atla", done: "Hedeflerin kaydedildi.",
+    rvK: "Haftalık özetin", rvRange: "11–17 Ocak", rvGoal: (d, g) => `${g} seanstan ${d}`, rvMet: "Hedefe ulaştın", rvBelow: "Hedefin altında",
+    rvSleep: "Uyku", rvEnergy: "Enerji", rvStress: "Stres", rvBest: (d) => `En iyi gün: ${d}`, rvEntries: (n) => `${n} günlük kaydı`, rvBadges: "Rozet kazanıldı",
+    keep: "Hedefimi koru", change: "Hedefi değiştir", vsLast: "önceki haftaya göre",
+    mailSubj: "Haftalık özetin · 11–17 Ocak", mailHi: (n) => `Günaydın, ${n}.`, mailP: "Geçen haftana kısa bir bakış.", mailBtn: "Panelimi aç →", mailWhy: "Bu e-postayı her pazartesi alırsın.", mailOff: "Haftalık özet e-postalarını kapat",
+    bK: "Nefes", bH: "Bir ritim seç", bTech: {
+      sigh: ["Döngüsel iç çekiş", "Burnundan iki kez nefes al, ağzından uzun bir nefes ver."],
+      resonance: ["Rezonans nefesi", "Eşit ve yavaş bir tempoda al ve ver: her biri 5,5 saniye."],
+      long: ["Uzun nefes verme", "4 saniye al, 6 saniye ver."] },
+    min: "dk", bStart: "Başla", bIn: "Nefes al", bIn2: "Bir daha al", bOut: "Nefes ver", bNose: "burundan", bMouth: "ağızdan", bLeft: (m, s) => `${m}:${String(s).padStart(2, "0")} kaldı`,
+    bSafe: "Başın dönerse dur. Seanslar arasında normal nefes al.", bSrc: "Döngüsel iç çekiş: Balban ve ark., Cell Reports Medicine (2023).", bDone: "Harika.", bDoneS: (m) => `${m} dk kaydedildi · seans hedefine sayılmaz`, bClose: "Kapat",
+    jTitle: "İlerleme", jTabs: ["Rozetler", "Tamamlanan dersler", "Günlük", "Raporu paylaş"], trendK: "Son 30 gün · 3 günlük ortalama", lSleep: "Uyku", lEnergy: "Enerji", lStress: "Stres",
+    addNote: "+ Not ekle", weekly: "haftalık", private: "Özel", sharedLbl: "Buse ile paylaşıldı", importP: (n) => `Eski notlar sayfasından ${n} not bu tarayıcıda kayıtlı.`, importBtn: "Özel olarak aktar",
+    pK: "Check-in verileri", pConsent: (d) => `Onay tarihi: ${d}`, pWithdraw: "Onayı geri al", pExportJ: "Dışa aktar (JSON)", pExportC: "Dışa aktar (CSV)", pDelete: "Tüm check-in verilerini sil", pDeleteS: "Günlük ve haftalık check-in'ler, günlük notları, nefes kayıtları",
+    pEmails: "Haftalık özet e-postası", pEmailsS: "Pazartesileri, geçen haftaya kısa bir bakış",
+    days: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"],
+  },
+};
+let L = "en";
+const t = () => T[L];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ─────────────────────────────────────────────────────────────
+// Mock data (shape of the planned API)
+// ─────────────────────────────────────────────────────────────
+const ME = {
+  member: { first_name: "Mia" },
+  goal: { sessions: 3, focus: "mobility", month_win: "Three classes a week, even the busy ones", needs_setup: false },
+  checkin: { consent: { given_at: "2027-01-04", version: 1 }, today: null, editable_until: "2027-01-18T23:59:59+01:00" },
+  weekly_review: { week: "2027-W02", sessions: 3, goal: 3, goal_met: true,
+    avg: { sleep_quality: 3.9, energy: 3.6, stress: 2.4 }, prev: { sleep_quality: 3.4, energy: 3.2, stress: 3.1 },
+    best_day: 2, journal_entries: 6, badges: [{ id: "weekly-goal" }] },
+  breathing: { minutes_this_week: 8 },
+};
+const QS = ["sleep_quality", "energy", "stress", "soreness", "mood"];
+const REVERSED = { stress: true, soreness: true };   // higher = heavier
+let draft = { sleep_quality: 4, energy: 3, stress: 2, soreness: 2, mood: 4, hours: 7.5, note: "", share: false };
+
+// 30 days of mock check-ins (deterministic)
+const JOURNAL = (() => {
+  const out = [];
+  let s = 7;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 30; i++) {
+    if (rnd() < .18 && i > 1) { out.push(null); continue; }
+    const base = 3 + Math.sin(i / 4) * .8;
+    const c = (v) => Math.max(1, Math.min(5, Math.round(v)));
+    out.push({ d: i, sleep_quality: c(base + rnd() * 1.4 - .5), energy: c(base + rnd() * 1.2 - .4), stress: c(4.2 - base + rnd() * 1.4 - .4), soreness: c(1.5 + rnd() * 2.5), mood: c(base + rnd() - .2), hours: Math.round((6 + rnd() * 2.5) * 2) / 2 });
+  }
+  return out;
+})();
+const NOTES = {
+  0: [{ text: { en: "Slept badly, neighbours. Lower back a bit tight after Wednesday's strength class.", de: "Schlecht geschlafen, Nachbarn. Unterer Rücken nach der Strength-Class am Mittwoch etwas fest.", tr: "Komşular yüzünden kötü uyudum. Çarşamba'daki güç dersinden sonra bel biraz gergin." }, shared: true }],
+  1: [{ text: { en: "Period day 2, taking it slower.", de: "Periode Tag 2, ich mache langsamer.", tr: "Regl 2. gün, biraz yavaşlıyorum." }, shared: false }],
+  3: [{ text: { en: "Great mobility class, hips feel open.", de: "Tolle Mobility-Class, die Hüften fühlen sich frei an.", tr: "Harika mobilite dersi, kalçalar açılmış hissediyor." }, shared: false }],
+};
+
+// ─────────────────────────────────────────────────────────────
+// Icons
+// ─────────────────────────────────────────────────────────────
+const I = {
+  home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  medal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M8 3l2 4M16 3l-2 4"/></svg>',
+  inbox: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>',
+  card: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+  lock: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  focus: {
+    strength: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>',
+    mobility: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 19L12 6l7 13"/><path d="M8.5 13a6 6 0 0 1 7 0"/></svg>',
+    stress_recovery: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 12h3l2-4 3 8 2-4h8"/></svg>',
+    consistency: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 13l3 3 5-6"/></svg>',
+    energy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',
+    body_composition: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 3c-2 4-2 7 0 9s2 6 0 9M15 3c2 4 2 7 0 9s-2 6 0 9"/></svg>',
+  },
+};
+
+// ─────────────────────────────────────────────────────────────
+// Shared pieces
+// ─────────────────────────────────────────────────────────────
+function tabbar(active) {
+  const n = t().nav;
+  return [["today", I.home, n.today], ["classes", I.cal, n.classesShort], ["progress", I.medal, n.progress], ["me", I.user, n.me]]
+    .map(([k, ic, lbl]) => `<a class="${k === active ? "on" : ""}">${ic}${esc(lbl)}</a>`).join("");
+}
+function sidebar(active) {
+  const n = t().nav;
+  const a = (k, ic, lbl) => `<a class="${k === active ? "on" : ""}">${ic}<span>${esc(lbl)}</span></a>`;
+  return `<div class="logo">BUSE</div>${a("today", I.home, n.today)}${a("classes", I.cal, n.classes)}${a("progress", I.medal, n.progress)}${a("inbox", I.inbox, n.inbox)}
+    <div class="sep"></div>${a("memberships", I.card, n.memberships)}${a("profile", I.user, n.profile)}`;
+}
+const topbar = () => `<div class="top"><div class="logo">BUSE</div><div class="iconbtn">${I.bell}</div></div>`;
+function hello() {
+  const T_ = t();
+  return `<div class="hello"><div class="hello-date">${esc(T_.date)}</div><h1>${esc(T_.greet)}, <em>${esc(ME.member.first_name)}.</em></h1>
+    <div class="goal-line"><span>${T_.goalLine(ME.goal.sessions, esc(T_.focus[ME.goal.focus]))}</span><button onclick="openGoalSetup(1)">${esc(T_.edit)}</button></div></div>`;
+}
+function breatheCard() {
+  const T_ = t();
+  return `<div class="card breathe-entry"><div class="breathe-dot"></div><div><div class="k">${esc(T_.breatheK)}</div><b>${esc(T_.breatheT)}</b><span class="muted">${esc(T_.breatheS)}</span></div>
+    <button class="iconbtn go" onclick="location.hash='breathe'" aria-label="${esc(T_.breatheK)}" style="flex:none">→</button></div>`;
+}
+function checkinCard(opts = {}) {
+  const T_ = t(), d = draft;
+  const q = (k) => `<div class="ci-q"><div class="ci-head">${esc(T_.q[k])}<span>${d[k] ? esc(T_.scale[k][d[k] - 1]) : ""}</span></div>
+    <div class="ci-scale">${[1, 2, 3, 4, 5].map((n) => `<button class="${d[k] === n ? "on" : ""}" onclick="pick('${k}',${n})">${n}<small>${esc(T_.scale[k][n - 1])}</small></button>`).join("")}</div>
+    ${k === "sleep_quality" ? `<div class="ci-hours">${esc(T_.hours)}<button onclick="hrs(-.5)">−</button><b>${d.hours ? d.hours.toLocaleString(L === "en" ? "en-GB" : L) + " " + T_.hoursUnit : "–"}</b><button onclick="hrs(.5)">+</button></div>` : ""}
+    ${k === "stress" && d.stress >= 4 ? `<div class="nudge"><div class="breathe-dot"></div><span style="flex:1">${esc(T_.nudge)}</span><button class="btn small gold" onclick="location.hash='breathe'">${esc(T_.nudgeBtn)}</button></div>` : ""}</div>`;
+  return `<div class="card"><div class="k">${esc(T_.ciK)}</div><h3>${esc(T_.ciTitle)}</h3><p class="muted" style="margin-top:4px">${esc(T_.ciPurpose)}</p>
+    ${QS.map(q).join("")}
+    <textarea class="ci-note" placeholder="${esc(T_.notePh)}" oninput="draft.note=this.value">${esc(d.note)}</textarea>
+    <div class="share">${esc(T_.share)}<button class="switch ${d.share ? "on" : ""}" onclick="draft.share=!draft.share;renderAll()" aria-pressed="${d.share}"></button></div>
+    <div class="ci-foot"><span class="muted">${esc(T_.saveNote)}</span><button class="btn" onclick="setToday('logged')">${esc(T_.save)}</button></div></div>`;
+}
+function loggedChip() {
+  const T_ = t();
+  return `<button class="chip" onclick="setToday('open')"><span class="tick">✓</span><span><b style="font-weight:500">${esc(T_.logged)}</b>
+    <span class="vals">${QS.map((k) => `<span>${esc(T_.short[k])} <b>${draft[k]}</b></span>`).join("")}${draft.hours ? `<span>${draft.hours} ${esc(T_.hoursUnit)}</span>` : ""}</span></span><span class="edit">${esc(T_.tapEdit)} ›</span></button>`;
+}
+function reviewCard() {
+  const T_ = t(), r = ME.weekly_review;
+  const delta = (k) => {
+    const d = +(r.avg[k] - r.prev[k]).toFixed(1), better = REVERSED[k] ? d < 0 : d > 0;
+    return `<i class="${better ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString(L === "en" ? "en-GB" : L)}</i>`;
+  };
+  const cell = (k, lbl) => `<div class="rv"><small>${esc(lbl)}</small><b>${r.avg[k].toLocaleString(L === "en" ? "en-GB" : L)}</b>${delta(k)}</div>`;
+  return `<div class="review"><div class="k">${esc(T_.rvK)} · ${esc(T_.rvRange)}</div>
+    <h3>${esc(T_.rvGoal(r.sessions, r.goal))} — ${esc(r.goal_met ? T_.rvMet : T_.rvBelow)}</h3>
+    <div class="rv-grid">${cell("sleep_quality", T_.rvSleep)}${cell("energy", T_.rvEnergy)}${cell("stress", T_.rvStress)}</div>
+    <div class="muted" style="color:rgba(240,235,228,.5);font-size:11px;margin-top:6px">${esc(T_.vsLast)}</div>
+    <div class="rv-line"><span>★ ${esc(T_.rvBest(T_.days[r.best_day]))}</span><span>✎ ${esc(T_.rvEntries(r.journal_entries))}</span><span><img src="badges/weekly-goal-small.svg" alt=""> ${esc(T_.rvBadges)}</span></div>
+    <div class="rv-actions"><button class="btn gold">${esc(T_.keep)}</button><button class="btn ghost" onclick="openGoalSetup(1)">${esc(T_.change)}</button></div></div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// 1. Today
+// ─────────────────────────────────────────────────────────────
+let todayState = "open";
+function setToday(s) { todayState = s; if (s === "stress") draft.stress = 4; if (s === "open" && draft.stress >= 4) draft.stress = 2; document.querySelectorAll("[data-today]").forEach((b) => b.classList.toggle("on", b.dataset.today === s)); renderToday(); }
+function pick(k, n) { draft[k] = n; renderAll(); }
+function hrs(d) { draft.hours = Math.max(0, Math.min(14, (draft.hours || 7) + d)); renderAll(); }
+function todayBody(desktop) {
+  const monday = todayState === "monday";
+  const ci = todayState === "logged" ? loggedChip() : checkinCard();
+  if (desktop) {
+    return `${hello()}<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start">
+      <div style="display:grid;gap:18px">${monday ? reviewCard() : ""}${ci}</div><div style="display:grid;gap:18px">${breatheCard()}
+      <div class="card dark" style="min-height:180px"><div class="k">${L === "de" ? "Wochenziel" : L === "tr" ? "Haftalık hedef" : "Weekly goal"}</div><h3 style="margin-top:8px">2 / ${ME.goal.sessions}</h3><p class="muted" style="color:rgba(240,235,228,.6);margin-top:6px">(${L === "de" ? "bestehende Karten unverändert" : L === "tr" ? "mevcut kartlar değişmiyor" : "existing cards unchanged"})</p></div></div></div>`;
+  }
+  return `${topbar()}<div class="pad">${hello()}${monday ? reviewCard() : ""}${ci}${breatheCard()}</div>`;
+}
+function renderToday() {
+  document.getElementById("todayPhone").innerHTML = todayBody(false);
+  document.getElementById("todayDesk").innerHTML = todayBody(true);
+}
+
+// ─────────────────────────────────────────────────────────────
+// 2. Consent
+// ─────────────────────────────────────────────────────────────
+let consentTicked = false;
+function renderConsent() {
+  const T_ = t(), policy = L === "en" ? "policy.html" : `policy-${L}.html`;
+  document.getElementById("consentPhone").innerHTML = `<div class="sheet"><div class="k">${esc(T_.consentK)}</div><h2>${esc(T_.consentH)}</h2>
+    <p>${esc(T_.consentP1)}</p><ul>${T_.consentList.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <label class="consent-box"><input type="checkbox" ${consentTicked ? "checked" : ""} onchange="consentTicked=this.checked;renderConsent()"><span>${esc(T_.consentBox)} <a href="../${policy}" target="_blank" style="color:var(--rose-dark)">${esc(T_.policy)}</a></span></label>
+    <div class="actions"><button class="btn" ${consentTicked ? "" : "disabled"}>${esc(T_.start)}</button><button class="btn ghost">${esc(T_.notNow)}</button></div></div>`;
+  document.getElementById("noConsentPhone").innerHTML = `${topbar()}<div class="pad">${hello()}
+    <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div class="k">${esc(T_.noConsent)}</div><div class="muted" style="margin-top:4px">${esc(T_.noConsentS)}</div></div><button class="btn small">${esc(T_.setUp)}</button></div>${breatheCard()}</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// 3. Goal setup
+// ─────────────────────────────────────────────────────────────
+let goalStep = 1, goalDraft = { sessions: 3, focus: "mobility", win: "" }, goalDone = false;
+function openGoalSetup(step) { goalStep = step; goalDone = false; renderGoal(); location.hash = "goals"; }
+function renderGoal() {
+  const T_ = t(), el = document.getElementById("goalPhone");
+  const steps = `<div class="steps">${[1, 2, 3].map((i) => `<i class="${i <= goalStep ? "on" : ""}"></i>`).join("")}</div>`;
+  if (goalDone) {
+    el.innerHTML = `<div class="sheet" style="justify-content:center;text-align:center"><div class="breathe-dot" style="margin:0 auto 18px"></div><h2>${esc(T_.done)}</h2>
+      <p>${T_.goalLine(goalDraft.sessions, esc(T_.focus[goalDraft.focus]))}</p>${goalDraft.win ? `<p><i>“${esc(goalDraft.win)}”</i></p>` : ""}
+      <div class="actions" style="margin-top:24px"><button class="btn" onclick="goalStep=1;goalDone=false;renderGoal()">↺</button></div></div>`;
+    return;
+  }
+  let body = "";
+  if (goalStep === 1) body = `<h2>${esc(T_.s1H)}</h2><p>${esc(T_.s1P)}</p><div class="big-choices">${[1, 2, 3, 4].map((n) => `<button class="${goalDraft.sessions === n ? "on" : ""}" onclick="goalDraft.sessions=${n};renderGoal()">${n}</button>`).join("")}</div>`;
+  if (goalStep === 2) body = `<h2>${esc(T_.s2H)}</h2><p>${esc(T_.s2P)}</p><div class="focus">${Object.keys(T_.focus).map((k) => `<button class="${goalDraft.focus === k ? "on" : ""}" onclick="goalDraft.focus='${k}';renderGoal()">${I.focus[k]}${esc(T_.focus[k])}</button>`).join("")}</div>`;
+  if (goalStep === 3) body = `<h2>${esc(T_.s3H)}</h2><p>${esc(T_.s3P)}</p><input class="win" maxlength="120" placeholder="${esc(T_.s3Ph)}" value="${esc(goalDraft.win)}" oninput="goalDraft.win=this.value">`;
+  const nextBtn = goalStep < 3 ? `<button class="btn" onclick="goalStep++;renderGoal()">${esc(T_.next)}</button>` : `<button class="btn" onclick="goalDone=true;renderGoal()">${esc(T_.finish)}</button>`;
+  el.innerHTML = `<div class="sheet"><div class="k">${esc(T_.setupK)} · ${esc(T_.step(goalStep))}</div><div style="margin:10px 0 6px">${steps}</div>${body}
+    <div class="actions">${nextBtn}${goalStep === 3 ? `<button class="btn ghost" onclick="goalDraft.win='';goalDone=true;renderGoal()">${esc(T_.skip)}</button>` : ""}${goalStep > 1 ? `<button class="link" onclick="goalStep--;renderGoal()">${esc(T_.back)}</button>` : ""}</div></div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// 4. Weekly review + email
+// ─────────────────────────────────────────────────────────────
+function renderReview() {
+  const T_ = t(), r = ME.weekly_review;
+  document.getElementById("reviewPhone").innerHTML = `${topbar()}<div class="pad">${hello()}${reviewCard()}${checkinCard()}</div>`;
+  const row = (k, lbl) => {
+    const d = +(r.avg[k] - r.prev[k]).toFixed(1), better = REVERSED[k] ? d < 0 : d > 0;
+    return `<td style="padding:10px;text-align:center;background:#FDF6F0;border-radius:12px"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#9A9297">${esc(lbl)}</div>
+      <div style="font-family:Georgia,serif;font-size:24px;color:#2D2A2E">${r.avg[k].toLocaleString(L === "en" ? "en-GB" : L)}</div><div style="font-size:11px;color:${better ? "#5E7D4A" : "#9B6B6F"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString(L === "en" ? "en-GB" : L)}</div></td>`;
+  };
+  document.getElementById("reviewMail").innerHTML = `<div style="padding:10px 30px;background:#F5EBE0;font-size:11px;color:#6E6670">${esc(T_.mailSubj)}</div><div class="mail-top">BUSE</div><div class="mail-body">
+    <div style="font-family:Georgia,serif;font-size:26px;color:#2D2A2E;margin-bottom:10px">${esc(T_.mailHi(ME.member.first_name))}</div>
+    <p style="font-size:14px;color:#4A4548;margin-bottom:16px">${esc(T_.mailP)}</p>
+    <div style="font-size:16px;color:#2D2A2E;margin-bottom:12px"><b>${esc(T_.rvGoal(r.sessions, r.goal))}</b> — ${esc(r.goal_met ? T_.rvMet : T_.rvBelow)}</div>
+    <table style="width:100%;border-spacing:6px 0"><tr>${row("sleep_quality", T_.rvSleep)}${row("energy", T_.rvEnergy)}${row("stress", T_.rvStress)}</tr></table>
+    <p style="font-size:13px;color:#4A4548;margin-top:16px">★ ${esc(T_.rvBest(T_.days[r.best_day]))} · ✎ ${esc(T_.rvEntries(r.journal_entries))} · ${esc(T_.rvBadges)}: Weekly Goal</p>
+    <div style="text-align:center;margin:24px 0 6px"><span style="display:inline-block;padding:13px 28px;background:#2D2A2E;color:#FDF6F0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;border-radius:50px">${esc(T_.mailBtn)}</span></div></div>
+    <div class="mail-foot">${esc(T_.mailWhy)} <u style="color:#9B6B6F">${esc(T_.mailOff)}</u> · Train With Buse · hello@trainwithbuse.com</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// 5. Breathe (real timing; requestAnimationFrame)
+// ─────────────────────────────────────────────────────────────
+const TECH = {
+  sigh: { mins: [1, 3, 5], phases: [["in", 2.5, .78], ["in2", 1, 1], ["out", 6, .4]] },
+  resonance: { mins: [3, 5], phases: [["in", 5.5, 1], ["out", 5.5, .4]] },
+  long: { mins: [2, 4], phases: [["in", 4, 1], ["out", 6, .4]] },
+};
+let bTech = "sigh", bMin = 3, bRun = null;
+function renderBreathePick() {
+  const T_ = t();
+  document.getElementById("breathePick").innerHTML = `<div class="breathe"><div class="k">${esc(T_.bK)}</div><h2 style="font-size:30px;margin-top:6px">${esc(T_.bH)}</h2>
+    <div class="b-opts">${Object.keys(TECH).map((k) => `<button class="b-opt ${bTech === k ? "on" : ""}" onclick="bTech='${k}';bMin=TECH['${k}'].mins[Math.min(1,TECH['${k}'].mins.length-1)];renderBreathePick()"><b>${esc(T_.bTech[k][0])}</b><small>${esc(T_.bTech[k][1])}</small>
+      ${bTech === k ? `<div class="b-mins">${TECH[k].mins.map((m) => `<span role="button" class="${bMin === m ? "on" : ""}" style="border:1px solid ${bMin === m ? "var(--gold)" : "rgba(240,235,228,.25)"};background:${bMin === m ? "var(--gold)" : "none"};color:${bMin === m ? "var(--charcoal)" : "var(--cream)"};border-radius:50px;padding:5px 12px;font-size:12px" onclick="event.stopPropagation();bMin=${m};renderBreathePick()">${m} ${esc(T_.min)}</span>`).join("")}</div>` : ""}</button>`).join("")}</div>
+    <div style="margin-top:auto;width:100%;display:grid;gap:8px"><button class="btn gold" onclick="startBreathe()">${esc(T_.bStart)}</button>
+    <div class="b-safe">${esc(T_.bSafe)}</div>${bTech === "sigh" ? `<div class="b-src">${esc(T_.bSrc)}</div>` : ""}</div></div>`;
+}
+function startBreathe() {
+  const T_ = t(), el = document.getElementById("breatheRun");
+  cancelAnimationFrame(bRun?.raf);
+  el.innerHTML = `<div class="breathe"><button class="x" onclick="stopBreathe()" aria-label="${esc(T_.bClose)}">✕</button><div class="k">${esc(T_.bTech[bTech][0])}</div>
+    <div class="b-stage"><div class="b-ring"><div class="b-circle" id="bCircle"></div><div class="b-word" id="bWord"></div></div></div>
+    <div class="b-time" id="bTime"></div><div class="b-safe">${esc(T_.bSafe)}</div></div>`;
+  const phases = TECH[bTech].phases, cycle = phases.reduce((a, p) => a + p[1], 0), total = bMin * 60, t0 = performance.now();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let prevScale = .4;
+  const tick = (now) => {
+    const el2 = (now - t0) / 1000;
+    if (el2 >= total) return finishBreathe();
+    let c = el2 % cycle, i = 0, from = .4;
+    while (c > phases[i][1]) { c -= phases[i][1]; from = phases[i][2]; i++; }
+    const [kind, dur, to] = phases[i], p = c / dur, ease = .5 - Math.cos(Math.PI * p) / 2;
+    const scale = i === 0 ? .4 + (to - .4) * ease : from + (to - from) * ease;
+    const circle = document.getElementById("bCircle");
+    if (!circle) return;
+    circle.style.transform = reduced ? "scale(.8)" : `scale(${scale})`;
+    circle.style.opacity = reduced ? (kind === "out" ? .55 : 1) : 1;
+    const word = kind === "in" ? T_.bIn : kind === "in2" ? T_.bIn2 : T_.bOut;
+    const sub = bTech === "sigh" ? (kind === "out" ? T_.bMouth : T_.bNose) : "";
+    document.getElementById("bWord").innerHTML = `${esc(word)}${sub ? `<small>${esc(sub)}</small>` : ""}`;
+    const left = Math.ceil(total - el2);
+    document.getElementById("bTime").textContent = T_.bLeft(Math.floor(left / 60), left % 60);
+    bRun.raf = requestAnimationFrame(tick);
+  };
+  bRun = { raf: requestAnimationFrame(tick) };
+}
+function finishBreathe() {
+  const T_ = t();
+  document.getElementById("breatheRun").innerHTML = `<div class="breathe" style="justify-content:center;text-align:center"><div class="breathe-dot" style="width:90px;height:90px;margin-bottom:22px"></div>
+    <h2 style="font-size:34px">${esc(T_.bDone)}</h2><div class="b-time">${esc(T_.bDoneS(bMin))}</div><button class="btn ghost" style="margin-top:22px;color:var(--cream);border-color:rgba(240,235,228,.3)" onclick="idleBreathe()">${esc(T_.bClose)}</button></div>`;
+}
+function stopBreathe() { cancelAnimationFrame(bRun?.raf); idleBreathe(); }
+function idleBreathe() {
+  const T_ = t();
+  document.getElementById("breatheRun").innerHTML = `<div class="breathe"><div class="k">${esc(T_.bTech[bTech][0])} · ${bMin} ${esc(T_.min)}</div>
+    <div class="b-stage"><div class="b-ring"><div class="b-circle" style="transform:scale(.62)"></div><div class="b-word">${esc(T_.bIn)}<small>${bTech === "sigh" ? esc(T_.bNose) : ""}</small></div></div></div>
+    <button class="btn gold" onclick="startBreathe()">${esc(T_.bStart)}</button><div class="b-safe">${esc(T_.bSafe)}</div></div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// 6. Journal
+// ─────────────────────────────────────────────────────────────
+function trendSvg(w, h) {
+  const series = [["sleep_quality", "#C8A96E"], ["energy", "#8FA382"], ["stress", "#C1848B"]];
+  // 3-day average of the days with a check-in; days without one are bridged
+  const pts = (k) => JOURNAL.map((e, i) => {
+    if (!e) return null;
+    const win = JOURNAL.slice(Math.max(0, i - 2), i + 1).filter(Boolean), v = win.reduce((a, x) => a + x[k], 0) / win.length;
+    return [8 + i * (w - 16) / 29, 8 + (h - 16) * (1 - (v - 1) / 4)];
+  }).filter(Boolean);
+  const path = (arr) => arr.map((p, i) => {
+    if (!i) return `M${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    const q = arr[i - 1], mx = (q[0] + p[0]) / 2;
+    return `C${mx.toFixed(1)},${q[1].toFixed(1)} ${mx.toFixed(1)},${p[1].toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  }).join(" ");
+  const grid = [1, 3, 5].map((v) => `<line x1="8" x2="${w - 8}" y1="${8 + (h - 16) * (1 - (v - 1) / 4)}" y2="${8 + (h - 16) * (1 - (v - 1) / 4)}" stroke="rgba(45,42,46,.07)"/>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${series.map(([k, c]) => `<path d="${path(pts(k))}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join("")}</svg>`;
+}
+function dayRow(e, idx) {
+  const T_ = t(), date = new Date(Date.UTC(2027, 0, 18 - idx));
+  const label = date.toLocaleDateString(L === "en" ? "en-GB" : L, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const mini = (k) => `<div class="mini ${REVERSED[k] ? "rev" : ""}"><small>${esc(T_.short[k])} ${e[k]}</small><div class="dots">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= e[k] ? "f" : ""}"></i>`).join("")}</div></div>`;
+  const notes = (NOTES[idx] || []).map((n, j) => `<div class="jnote">${esc(n.text[L])}<div class="jnote-foot"><span>${n.shared ? "↗ " + esc(T_.sharedLbl) : I.lock + " " + esc(T_.private)}</span>
+      <button class="switch ${n.shared ? "on" : ""}" onclick="NOTES[${idx}][${j}].shared=!NOTES[${idx}][${j}].shared;renderJournal()" aria-label="${esc(T_.share)}"></button></div></div>`).join("");
+  return `<div class="day"><div class="day-h"><b>${esc(label)}</b><span>${e.hours} ${esc(T_.hoursUnit)}</span></div><div class="minis">${QS.map(mini).join("")}</div>${notes}</div>`;
+}
+function journalBody(desktop) {
+  const T_ = t();
+  const legend = `<div class="legend"><span><i style="background:#C8A96E"></i>${esc(T_.lSleep)}</span><span><i style="background:#8FA382"></i>${esc(T_.lEnergy)}</span><span><i style="background:#C1848B"></i>${esc(T_.lStress)}</span></div>`;
+  const days = JOURNAL.map((e, i) => ({ e: JOURNAL[JOURNAL.length - 1 - i], i })).filter((x) => x.e).slice(0, desktop ? 6 : 5);
+  const weekly = `<div class="day"><div class="day-h"><b>${L === "de" ? "KW 48 · 2026" : L === "tr" ? "48. hafta · 2026" : "Week 48 · 2026"}<span class="tag">${esc(T_.weekly)}</span></b><span></span></div>
+    <div class="minis" style="grid-template-columns:repeat(3,1fr)">${[["energy", 3], ["soreness", 4], ["mood", 3]].map(([k, v]) => `<div class="mini ${REVERSED[k] ? "rev" : ""}"><small>${esc(T_.short[k])} ${v}</small><div class="dots">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= v ? "f" : ""}"></i>`).join("")}</div></div>`).join("")}</div></div>`;
+  const imp = `<div class="import"><span>${esc(T_.importP(4))}</span><button class="btn small">${esc(T_.importBtn)}</button></div>`;
+  const timeline = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="k">${esc(T_.jTabs[2])}</div><button class="link">${esc(T_.addNote)}</button></div>${days.map((x) => dayRow(x.e, x.i)).join("")}${weekly}</div>`;
+  const trend = `<div class="card trend"><div class="k">${esc(T_.trendK)}</div>${trendSvg(desktop ? 520 : 330, 120)}${legend}</div>`;
+  const head = `<h1 style="font-size:${desktop ? 40 : 30}px;line-height:1.1">${esc(T_.jTitle)}</h1><div class="tabs">${T_.jTabs.map((x, i) => `<button class="${i === 2 ? "on" : ""}">${esc(x)}</button>`).join("")}</div>`;
+  if (desktop) return `${head}<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:8px"><div style="display:grid;gap:14px">${trend}${imp}</div>${timeline}</div>`;
+  return `${topbar()}<div class="pad">${head}${imp}${trend}${timeline}</div>`;
+}
+function renderJournal() {
+  document.getElementById("journalPhone").innerHTML = journalBody(false);
+  document.getElementById("journalDesk").innerHTML = journalBody(true);
+}
+
+// ─────────────────────────────────────────────────────────────
+// 7. Privacy (Profile card)
+// ─────────────────────────────────────────────────────────────
+let reviewMails = true;
+function renderPrivacy() {
+  const T_ = t();
+  document.getElementById("privacyPhone").innerHTML = `${topbar()}<div class="pad"><h1 style="font-size:30px">${esc(T_.nav.profile)}</h1>
+    <div class="card"><div class="k">${esc(T_.pK)}</div><div class="vlist">
+      <div class="vrow"><div>✓ ${esc(T_.pConsent("04.01.2027"))}<small>v1 · ${L.toUpperCase()}</small></div><button class="link go">${esc(T_.pWithdraw)}</button></div>
+      <div class="vrow"><span>${esc(T_.pExportJ)}</span><span class="go">↓</span></div>
+      <div class="vrow"><span>${esc(T_.pExportC)}</span><span class="go">↓</span></div>
+      <div class="vrow danger"><div>${esc(T_.pDelete)}<small>${esc(T_.pDeleteS)}</small></div><span class="go">›</span></div></div></div>
+    <div class="card"><div class="k">${L === "de" ? "E-Mail-Einstellungen" : L === "tr" ? "E-posta tercihleri" : "Email preferences"}</div>
+      <div class="vrow"><div>${esc(T_.pEmails)}<small>${esc(T_.pEmailsS)}</small></div><button class="switch go ${reviewMails ? "on" : ""}" onclick="reviewMails=!reviewMails;renderPrivacy()"></button></div></div></div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// 8. Admin
+// ─────────────────────────────────────────────────────────────
+function renderAdmin() {
+  const rows = [
+    { name: "Mia Test", email: "mia@example.com", dots: ["g", "g", "m", "g", "", "g", "m"], cur: [3.9, 3.6, 2.4, 2.1, 3.9], prev: [3.4, 3.2, 3.1, 2.6, 3.5], n: "6/7", flag: false, priv: 2, shared: "Slept badly, neighbours. Lower back a bit tight after Wednesday's strength class." },
+    { name: "Lee Park", email: "lee@example.com", dots: ["r", "r", "m", "r", "", "r", ""], cur: [2.2, 1.8, 4.2, 3.5, 2.4], prev: [2.5, 2.0, 4.0, 3.2, 2.6], n: "5/7", flag: true, priv: 3, shared: null },
+    { name: "Kim", email: "kim@example.com", dots: ["", "g", "", "", "m", "", ""], cur: [3.0, 3.5, 2.0, 1.5, 4.0], prev: [null, null, null, null, null], n: "2/7", flag: false, priv: 0, shared: null },
+  ];
+  const v = (x, bad) => `<td class="${bad ? "flag" : ""}">${x == null ? "–" : x.toFixed(1)}</td>`;
+  document.getElementById("adminDesk").innerHTML = `<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#6E6670;margin-bottom:10px">Daily check-ins · this week vs last week (averages, 1–5)</div>
+    ${rows.map((r) => `<div class="adm-card ${r.flag ? "fl" : ""}"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div><b style="font-weight:500">${esc(r.name)}</b>${r.flag ? '<span class="pill-flag">Flagged · 2 weeks</span>' : ""}<div class="muted">${esc(r.email)} · ${r.n} entries this week</div></div>
+      <div class="wk" title="Mon–Sun">${r.dots.map((d) => `<i class="${d}"></i>`).join("")}</div></div>
+      <div class="adm"><table style="margin-top:10px"><tr><th></th><th>Sleep</th><th>Energy</th><th>Stress</th><th>Soreness</th><th>Mood</th></tr>
+      <tr><td class="muted">This week</td>${v(r.cur[0])}${v(r.cur[1], r.cur[1] <= 2)}${v(r.cur[2], r.cur[2] >= 4)}${v(r.cur[3], r.cur[3] >= 4)}${v(r.cur[4])}</tr>
+      <tr><td class="muted">Last week</td>${v(r.prev[0])}${v(r.prev[1], r.prev[1] != null && r.prev[1] <= 2)}${v(r.prev[2], r.prev[2] >= 4)}${v(r.prev[3], r.prev[3] >= 4)}${v(r.prev[4])}</tr></table></div>
+      ${r.shared ? `<div class="shared-note"><b style="font-weight:500">Shared note · Mon 18 Jan:</b> ${esc(r.shared)}</div>` : ""}
+      ${r.priv ? `<div class="muted" style="margin-top:6px">${I.lock} ${r.priv} private ${r.priv === 1 ? "note" : "notes"} (not shown)</div>` : ""}</div>`).join("")}
+    <div class="muted">Dots: green = average of the day's values ok · gold = mixed · red = energy ≤ 2, stress ≥ 4 or soreness ≥ 4 · empty = no check-in.</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// API mock + render all
+// ─────────────────────────────────────────────────────────────
+function renderApi() {
+  document.getElementById("apiMock").textContent = JSON.stringify({
+    checkin: { consent: { given: true, given_at: "2027-01-04", version: 1 }, today: { day: "2027-01-18", sleep_quality: 4, sleep_hours: 7.5, energy: 3, stress: 2, soreness: 2, mood: 4, note_id: null }, editable_until: "2027-01-18T23:59:59+01:00" },
+    goal: { sessions: 3, focus: "mobility", month_win: "Three classes a week, even the busy ones", needs_setup: false },
+    weekly_review: { week: "2027-W02", sessions: 3, goal: 3, goal_met: true, avg: { sleep_quality: 3.9, energy: 3.6, stress: 2.4 }, prev: { sleep_quality: 3.4, energy: 3.2, stress: 3.1 }, best_day: "2027-01-13", journal_entries: 6, badges: ["weekly-goal"] },
+    breathing: { minutes_this_week: 8 },
+  }, null, 1);
+}
+function renderAll() {
+  renderToday(); renderConsent(); renderGoal(); renderReview(); renderBreathePick(); idleBreathe(); renderJournal(); renderPrivacy(); renderAdmin(); renderApi();
+  document.querySelectorAll("[data-tabbar]").forEach((n) => (n.innerHTML = tabbar(n.dataset.tabbar)));
+  document.querySelectorAll("[data-side]").forEach((n) => (n.innerHTML = sidebar(n.dataset.side)));
+}
+document.querySelectorAll("[data-today]").forEach((b) => b.addEventListener("click", () => setToday(b.dataset.today)));
+document.querySelectorAll(".pv-lang button").forEach((b) => b.addEventListener("click", () => {
+  L = b.dataset.l; document.documentElement.lang = L;
+  document.querySelectorAll(".pv-lang button").forEach((x) => x.classList.toggle("on", x === b));
+  cancelAnimationFrame(bRun?.raf); renderAll();
+}));
+renderAll();
+</script>
+</body>
+</html>
