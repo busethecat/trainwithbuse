@@ -1,0 +1,69 @@
+/* ============================================================
+   Train With Buse — design tokens (one source for the member area)
+   Used by dashboard-home.css, memberships.html, cancel*.html, email.html.
+   The iOS / watchOS apps take the same values (see the comments).
+   ============================================================ */
+:root {
+  /* colour — brand */
+  --twb-gold: #C8A96E;          /* accent, goal met, rings */
+  --twb-gold-light: #E6D5AA;
+  --twb-gold-deep: #A88B50;     /* gold text on light backgrounds */
+  --twb-charcoal: #2D2A2E;      /* primary text, dark cards, primary buttons */
+  --twb-charcoal-2: #4A4548;    /* secondary text */
+  --twb-ink-soft: #6E6670;      /* tertiary text, labels */
+  --twb-rose: #C1848B;          /* emphasis, live, below-goal bars */
+  --twb-rose-dark: #9B6B6F;     /* links, destructive-but-calm actions */
+  --twb-blush: #E8B4B8;
+  --twb-cream: #F0EBE4;         /* page background (member area) */
+  --twb-cream-2: #F6F1EB;       /* inset surfaces */
+  --twb-warm-white: #FFFAF7;    /* light surfaces */
+  --twb-white: #FFFFFF;         /* cards */
+  --twb-green: #5E7D4A;         /* paid / active */
+  --twb-line: rgba(45, 42, 46, .08);
+  --twb-line-2: rgba(45, 42, 46, .14);
+
+  /* type */
+  --twb-font-display: 'Cormorant Garamond', Georgia, serif;   /* headings, numbers */
+  --twb-font-body: 'Outfit', system-ui, sans-serif;            /* everything else */
+  --twb-text-xs: 10.5px;        /* uppercase labels, letter-spacing 2.5px */
+  --twb-text-sm: 12.5px;
+  --twb-text-md: 14px;
+  --twb-text-lg: 16px;
+  --twb-display-sm: 22px;
+  --twb-display-md: 30px;
+  --twb-display-lg: 40px;
+  --twb-tracking-label: 2.5px;
+
+  /* space (4-point scale) */
+  --twb-space-1: 4px;
+  --twb-space-2: 8px;
+  --twb-space-3: 12px;
+  --twb-space-4: 16px;
+  --twb-space-5: 20px;
+  --twb-space-6: 24px;
+  --twb-space-8: 32px;
+  --twb-space-10: 40px;
+
+  /* radius */
+  --twb-radius-sm: 10px;
+  --twb-radius-md: 16px;
+  --twb-radius-lg: 22px;        /* cards */
+  --twb-radius-pill: 999px;
+
+  /* elevation */
+  --twb-shadow-card: 0 1px 2px rgba(45, 42, 46, .04), 0 8px 24px rgba(45, 42, 46, .06);
+  --twb-shadow-raised: 0 12px 28px rgba(45, 42, 46, .22);
+
+  /* motion */
+  --twb-ease: cubic-bezier(.2, .8, .2, 1);
+  --twb-duration-fast: 150ms;
+  --twb-duration: 300ms;
+  --twb-unlock-total: 2500ms;   /* badge unlock moment */
+}
+
+/* Lining figures everywhere (Cormorant's default 1 looks like a capital I) */
+.twb-lining, .twb-lining * { font-variant-numeric: lining-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --twb-duration-fast: 1ms; --twb-duration: 1ms; }
+}

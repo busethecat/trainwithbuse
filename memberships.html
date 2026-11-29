@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My memberships — Train With Buse</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2D2A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums; }
+body { font-family: var(--twb-font-body); font-weight: 300; background: var(--twb-cream); color: var(--twb-charcoal); min-height: 100vh; }
+[hidden] { display: none !important; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 32px 16px 64px; }
+.back { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--twb-charcoal-2); text-decoration: none; margin-bottom: 18px; }
+h1 { font-family: var(--twb-font-display); font-weight: 500; font-size: 36px; line-height: 1.1; }
+.sub { font-size: 13px; color: var(--twb-ink-soft); margin: 4px 0 20px; }
+.plan { background: var(--twb-charcoal); color: var(--twb-cream); border-radius: var(--twb-radius-lg); padding: 22px; position: relative; overflow: hidden; }
+.plan::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; border: 1px solid rgba(200,169,110,.25); box-shadow: 0 0 0 18px rgba(200,169,110,.05); }
+.plan-k { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--twb-gold-light); }
+.plan h2 { font-family: var(--twb-font-display); font-weight: 500; font-size: 28px; margin-top: 4px; }
+.plan-price { font-size: 13px; color: rgba(240,235,228,.7); }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 5px 11px; border-radius: 50px; margin-top: 12px; }
+.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status.active { background: rgba(140,180,110,.16); color: #C9E2B3; }
+.status.ending { background: rgba(230,213,170,.16); color: var(--twb-gold-light); }
+.status.ended { background: rgba(240,235,228,.1); color: rgba(240,235,228,.7); }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(240,235,228,.12); }
+.plan-grid small { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(240,235,228,.5); }
+.plan-grid b { font-weight: 400; font-size: 15px; }
+.note { background: rgba(200,169,110,.12); border: 1px solid rgba(200,169,110,.35); border-radius: var(--twb-radius-md); padding: 14px; margin-top: 14px; font-size: 13px; color: var(--twb-charcoal-2); line-height: 1.6; }
+.note b { font-weight: 500; color: var(--twb-charcoal); }
+.actions { display: grid; gap: 10px; margin-top: 14px; }
+.btn { width: 100%; border-radius: var(--twb-radius-md); padding: 15px; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--twb-line-2); background: var(--twb-white); color: var(--twb-charcoal); cursor: pointer; font-family: inherit; text-decoration: none; }
+.btn.primary { background: var(--twb-charcoal); color: var(--twb-cream); border-color: var(--twb-charcoal); }
+.btn.cancel { color: var(--twb-rose-dark); border-color: rgba(155,107,111,.35); }
+.btn.center { justify-content: center; }
+.btn small { text-transform: none; letter-spacing: 0; font-size: 11.5px; opacity: .7; }
+.btn:disabled { opacity: .55; cursor: default; }
+.k { font-size: 10.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--twb-ink-soft); font-weight: 500; margin: 26px 0 4px; }
+.pay-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--twb-line); font-size: 13px; }
+.pay-row small { display: block; color: var(--twb-ink-soft); font-size: 11.5px; }
+.paid { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--twb-green); background: rgba(94,125,74,.1); padding: 3px 8px; border-radius: 50px; }
+.open { color: var(--twb-rose-dark); background: rgba(193,132,139,.1); }
+.pay-row a { color: var(--twb-rose-dark); font-size: 12px; text-decoration: none; }
+.empty { font-size: 13px; color: var(--twb-ink-soft); padding: 12px 0; }
+.err { font-size: 13px; color: var(--twb-rose-dark); margin-top: 10px; }
+.sheet { position: fixed; inset: 0; z-index: 30; background: rgba(28,26,29,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-in { background: var(--twb-warm-white); width: 100%; max-width: 560px; border-radius: 26px 26px 0 0; padding: 10px 22px 30px; animation: up .35s var(--twb-ease); }
+@keyframes up { from { transform: translateY(100%); } }
+.grip { width: 40px; height: 5px; border-radius: 3px; background: var(--twb-line-2); margin: 0 auto 16px; }
+.sheet h3 { font-family: var(--twb-font-display); font-weight: 500; font-size: 26px; }
+.sheet p { font-size: 13.5px; color: var(--twb-charcoal-2); margin-top: 8px; line-height: 1.6; }
+.sheet ul { margin: 12px 0 14px 18px; font-size: 13px; color: var(--twb-charcoal-2); display: grid; gap: 5px; }
+.reasons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
+.reasons button { border: 1px solid var(--twb-line-2); background: var(--twb-white); border-radius: 50px; padding: 7px 12px; font-size: 12px; color: var(--twb-charcoal-2); cursor: pointer; font-family: inherit; }
+.reasons button.on { border-color: var(--twb-charcoal); background: var(--twb-charcoal); color: var(--twb-cream); }
+@media (prefers-reduced-motion: reduce) { .sheet-in { animation: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="dashboard.html" id="back">‹ Dashboard</a>
+  <h1 id="title">My memberships</h1>
+  <div class="sub" id="sub">Plan, renewal and payments.</div>
+  <div id="planBox"><div class="empty" id="loading">…</div></div>
+  <div class="k" id="payK">Payments &amp; invoices</div>
+  <div id="payBox"><div class="empty">…</div></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+<script src="config.js"></script>
+<script>
+// My memberships: plan + status from api_me_dashboard (server-side), payments and
+// Stripe actions through the member-api Worker. No "cancel now" anywhere: cancelling
+// ends the membership at the end of the period that has been paid for.
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const lang = ['en', 'de', 'tr'].includes(localStorage.getItem('twb_lang')) ? localStorage.getItem('twb_lang') : 'en';
+document.documentElement.lang = lang;
+const T = {
+  en: { back: '‹ Dashboard', title: 'My memberships', sub: 'Plan, renewal and payments.', classes: 'Live classes', perMonth: '/ month', year: '12 months · one-off',
+        founding: 'Founding member', standard: 'Live Classes', active: 'Active', ending: d => `Ends on ${d}`, ended: 'Ended', started: 'Started', next: 'Next renewal', last: 'Last day',
+        endNote: d => `<b>Your membership ends on ${d}.</b> You can join every class until then and won't be charged again. Changed your mind? Undo any time before that date.`,
+        yearNote: d => `<b>Your 12 months end on ${d}.</b> Annual memberships never renew automatically — you'll get an email 30 days before the end if you'd like another year.`,
+        manage: 'Manage membership', manageSub: 'card, billing address ↗', cancel: 'Cancel membership', undo: 'Undo cancellation', undoSub: 'same price',
+        none: 'You have no Live Classes membership.', see: 'See Live Classes →', payK: 'Payments & invoices', noPay: 'No payments yet.', paid: 'Paid', open: 'Open', inv: 'Invoice',
+        sheetT: 'Cancel your membership?', sheetP: d => `It ends on <b>${d}</b>, the last day you've already paid for. Nothing stops today:`,
+        sheetL: d => [`Join every class until ${d}.`, "You won't be charged again.", 'Undo any time until then — your price stays.'],
+        why: 'Why are you leaving? (optional)', reasons: { no_time: 'No time right now', price: 'The price', not_expected: 'Not what I expected', other: 'Something else' },
+        confirm: 'Cancel at end of period', keep: 'Keep my membership', err: 'Something went wrong. Please try again, or email hello@trainwithbuse.com.', legal: 'You can also cancel without logging in:', legalLink: 'Cancel contracts here' },
+  de: { back: '‹ Dashboard', title: 'Meine Mitgliedschaften', sub: 'Tarif, Verlängerung und Zahlungen.', classes: 'Live-Kurse', perMonth: '/ Monat', year: '12 Monate · einmalig',
+        founding: 'Founding Member', standard: 'Live Classes', active: 'Aktiv', ending: d => `Endet am ${d}`, ended: 'Beendet', started: 'Seit', next: 'Nächste Verlängerung', last: 'Letzter Tag',
+        endNote: d => `<b>Deine Mitgliedschaft endet am ${d}.</b> Bis dahin kannst du alle Kurse besuchen, danach wird nichts mehr abgebucht. Du kannst die Kündigung bis dahin jederzeit zurücknehmen.`,
+        yearNote: d => `<b>Deine 12 Monate enden am ${d}.</b> Jahresmitgliedschaften verlängern sich nie automatisch — 30 Tage vor dem Ende bekommst du eine E-Mail, falls du ein weiteres Jahr möchtest.`,
+        manage: 'Mitgliedschaft verwalten', manageSub: 'Karte, Rechnungsadresse ↗', cancel: 'Mitgliedschaft hier kündigen', undo: 'Kündigung zurücknehmen', undoSub: 'gleicher Preis',
+        none: 'Du hast keine Live-Classes-Mitgliedschaft.', see: 'Zu den Live Classes →', payK: 'Zahlungen & Rechnungen', noPay: 'Noch keine Zahlungen.', paid: 'Bezahlt', open: 'Offen', inv: 'Rechnung',
+        sheetT: 'Mitgliedschaft kündigen?', sheetP: d => `Sie endet am <b>${d}</b>, zum Ende des bereits bezahlten Zeitraums:`,
+        sheetL: d => [`Bis ${d} kannst du alle Kurse besuchen.`, 'Es wird nichts mehr abgebucht.', 'Bis dahin kannst du die Kündigung zurücknehmen — dein Preis bleibt.'],
+        why: 'Warum gehst du? (optional)', reasons: { no_time: 'Gerade keine Zeit', price: 'Der Preis', not_expected: 'Nicht, was ich erwartet habe', other: 'Etwas anderes' },
+        confirm: 'Jetzt kündigen', keep: 'Mitgliedschaft behalten', err: 'Etwas ist schiefgelaufen. Bitte versuch es noch einmal oder schreib an hello@trainwithbuse.com.', legal: 'Du kannst auch ohne Login kündigen:', legalLink: 'Verträge hier kündigen' },
+  tr: { back: '‹ Panel', title: 'Üyeliklerim', sub: 'Plan, yenileme ve ödemeler.', classes: 'Canlı dersler', perMonth: '/ ay', year: '12 ay · tek seferlik',
+        founding: 'Kurucu üye', standard: 'Live Classes', active: 'Aktif', ending: d => `${d} tarihinde bitiyor`, ended: 'Sona erdi', started: 'Başlangıç', next: 'Sonraki yenileme', last: 'Son gün',
+        endNote: d => `<b>Üyeliğin ${d} tarihinde sona eriyor.</b> O güne kadar tüm derslere katılabilirsin ve başka ödeme alınmaz. Fikrini değiştirirsen o tarihe kadar geri alabilirsin.`,
+        yearNote: d => `<b>12 aylık üyeliğin ${d} tarihinde bitiyor.</b> Yıllık üyelikler asla otomatik yenilenmez — bitişten 30 gün önce, istersen bir yıl daha için e-posta alırsın.`,
+        manage: 'Üyeliği yönet', manageSub: 'kart, fatura adresi ↗', cancel: 'Üyeliği iptal et', undo: 'İptali geri al', undoSub: 'aynı fiyat',
+        none: 'Live Classes üyeliğin yok.', see: "Live Classes'a göz at →", payK: 'Ödemeler ve faturalar', noPay: 'Henüz ödeme yok.', paid: 'Ödendi', open: 'Açık', inv: 'Fatura',
+        sheetT: 'Üyeliğini iptal etmek mi istiyorsun?', sheetP: d => `Üyeliğin <b>${d}</b> tarihinde, ödediğin son günde sona erer. Bugün hiçbir şey durmaz:`,
+        sheetL: d => [`${d} tarihine kadar tüm derslere katılabilirsin.`, 'Başka ödeme alınmaz.', 'O tarihe kadar geri alabilirsin — fiyatın aynı kalır.'],
+        why: 'Neden ayrılıyorsun? (isteğe bağlı)', reasons: { no_time: 'Şu an zamanım yok', price: 'Fiyat', not_expected: 'Beklediğim gibi değildi', other: 'Başka bir sebep' },
+        confirm: 'Dönem sonunda iptal et', keep: 'Üyeliğimi koru', err: 'Bir şeyler ters gitti. Lütfen tekrar dene ya da hello@trainwithbuse.com adresine yaz.', legal: 'Giriş yapmadan da iptal edebilirsin:', legalLink: 'Sözleşmeni burada iptal et' },
+}[lang];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dmy = ymd => (ymd ? `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.${ymd.slice(0, 4)}` : '');
+const cancelPage = lang === 'en' ? 'cancel.html' : `cancel-${lang}.html`;
+let session = null, membership = null, reason = null;
+
+['back', 'title', 'sub', 'payK'].forEach(id => { document.getElementById(id).textContent = T[id]; });
+document.title = `${T.title} — Train With Buse`;
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(MEMBER_API + path, {
+    method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'status ' + res.status);
+  return data;
+}
+
+function renderPlan() {
+  const box = document.getElementById('planBox'), m = membership;
+  if (!m) {
+    box.innerHTML = `<div class="empty">${esc(T.none)}</div><a class="btn center" href="${lang === 'en' ? 'classes.html' : `classes-${lang}.html`}">${esc(T.see)}</a>`;
+    return;
+  }
+  const yearly = m.interval === 'year', live = ['active', 'trialing', 'past_due', 'paid'].includes(m.status);
+  const ending = live && m.cancel_at_period_end;
+  const status = !live ? `<span class="status ended">${esc(T.ended)}</span>` : ending ? `<span class="status ending">${esc(T.ending(dmy(m.ends_on)))}</span>` : `<span class="status active">${esc(T.active)}</span>`;
+  const price = yearly ? T.year : `${m.plan === 'founding' ? '€59' : '€89'} ${T.perMonth}`;
+  box.innerHTML = `<div class="plan"><div class="plan-k">${esc(T.classes)}</div><h2>Live Classes</h2>
+      <div class="plan-price">${esc(m.plan === 'founding' ? T.founding : T.standard)} · ${esc(price)}</div>${status}
+      <div class="plan-grid"><div><small>${esc(T.started)}</small><b>${esc(dmy(m.started_on))}</b></div>
+        <div><small>${esc(m.next_renewal && !ending ? T.next : T.last)}</small><b>${esc(dmy(m.next_renewal && !ending ? m.next_renewal : m.ends_on))}</b></div></div></div>
+    ${yearly && live ? `<div class="note">${T.yearNote(esc(dmy(m.ends_on)))}</div>` : ending ? `<div class="note">${T.endNote(esc(dmy(m.ends_on)))}</div>` : ''}
+    <div class="actions">
+      ${m.can_undo ? `<button class="btn primary" id="undoBtn">${esc(T.undo)} <small>${esc(T.undoSub)}</small></button>` : ''}
+      <button class="btn" id="portalBtn">${esc(T.manage)} <small>${esc(T.manageSub)}</small></button>
+      ${m.can_cancel ? `<button class="btn cancel" id="cancelBtn">${esc(T.cancel)} <small>›</small></button>` : ''}
+      <div class="err" id="err" hidden>${esc(T.err)}</div>
+      <div class="sub" style="margin:4px 0 0">${esc(T.legal)} <a href="${cancelPage}" style="color:var(--twb-rose-dark)">${esc(T.legalLink)}</a></div>
+    </div>`;
+  document.getElementById('portalBtn').onclick = openPortal;
+  if (m.can_cancel) document.getElementById('cancelBtn').onclick = openSheet;
+  if (m.can_undo) document.getElementById('undoBtn').onclick = undoCancel;
+}
+
+function showError() { const e = document.getElementById('err'); if (e) e.hidden = false; }
+
+async function openPortal(e) {
+  const btn = e.currentTarget; btn.disabled = true;
+  try { const { url } = await api('/membership/portal', 'POST'); window.location.href = url; }
+  catch (err) { console.error(err); btn.disabled = false; showError(); }
+}
+
+function openSheet() {
+  const d = dmy(membership.ends_on);
+  const el = document.createElement('div');
+  el.className = 'sheet';
+  el.innerHTML = `<div class="sheet-in" role="dialog" aria-modal="true"><div class="grip"></div><h3>${esc(T.sheetT)}</h3><p>${T.sheetP(esc(d))}</p>
+    <ul>${T.sheetL(d).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    <div class="k" style="margin-top:4px">${esc(T.why)}</div>
+    <div class="reasons">${Object.entries(T.reasons).map(([k, v]) => `<button data-r="${k}">${esc(v)}</button>`).join('')}</div>
+    <div style="display:grid;gap:10px"><button class="btn cancel center" id="confirmBtn">${esc(T.confirm)}</button><button class="btn primary center" id="keepBtn">${esc(T.keep)}</button></div>
+    <div class="err" id="sheetErr" hidden>${esc(T.err)}</div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', ev => { if (ev.target === el) el.remove(); });
+  el.querySelectorAll('.reasons button').forEach(b => b.onclick = () => {
+    reason = reason === b.dataset.r ? null : b.dataset.r;
+    el.querySelectorAll('.reasons button').forEach(x => x.classList.toggle('on', x.dataset.r === reason));
+  });
+  document.getElementById('keepBtn').onclick = () => el.remove();
+  document.getElementById('confirmBtn').onclick = async ev => {
+    ev.currentTarget.disabled = true;
+    try { await api('/membership/cancel', 'POST', { reason }); el.remove(); await load(); }
+    catch (err) { console.error(err); ev.currentTarget.disabled = false; document.getElementById('sheetErr').hidden = false; }
+  };
+}
+
+async function undoCancel(e) {
+  const btn = e.currentTarget; btn.disabled = true;
+  try { await api('/membership/undo', 'POST'); await waitForChange(m => !m.cancel_at_period_end); }
+  catch (err) { console.error(err); btn.disabled = false; showError(); }
+}
+
+// Stripe confirms via webhook a moment later; poll the server state briefly
+async function waitForChange(done) {
+  for (let i = 0; i < 8; i++) {
+    await new Promise(r => setTimeout(r, 1000));
+    const { data } = await sb.rpc('api_me_dashboard');
+    if (data?.membership && done(data.membership)) break;
+  }
+  await load();
+}
+
+async function loadPayments() {
+  const box = document.getElementById('payBox');
+  try {
+    const { payments } = await api('/membership/payments');
+    box.innerHTML = payments.length ? payments.map(p => `<div class="pay-row"><div>${esc(dmy(p.date))}<small>${esc(p.description)} · ${esc(p.currency === 'EUR' ? '€' : p.currency + ' ')}${p.amount.toFixed(2)}</small></div>
+      <span class="paid ${p.status === 'paid' ? '' : 'open'}">${esc(p.status === 'paid' ? T.paid : T.open)}</span>
+      ${p.pdf || p.url ? `<a href="${esc(p.pdf || p.url)}" target="_blank" rel="noopener">${esc(T.inv)} ↓</a>` : '<span></span>'}</div>`).join('')
+      : `<div class="empty">${esc(T.noPay)}</div>`;
+  } catch (err) {
+    console.error(err);
+    box.innerHTML = `<div class="err">${esc(T.err)}</div>`;
+  }
+}
+
+async function load() {
+  const { data, error } = await sb.rpc('api_me_dashboard');
+  if (error) { document.getElementById('planBox').innerHTML = `<div class="err">${esc(T.err)}</div>`; return; }
+  membership = data.membership;
+  renderPlan();
+}
+
+(async () => {
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  if (!session) { window.location.href = 'login.html'; return; }
+  await Promise.all([load(), loadPayments()]);
+})();
+</script>
+</body>
+</html>

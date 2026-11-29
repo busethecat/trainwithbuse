@@ -12,6 +12,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xNmBmtMoxeeYsrtohlookw_yadawA3q';
 const CLASSES_SALES_OPEN = false;
 const LAB_SALES_OPEN = false;
 
+// Member API Worker (workers/member-api): memberships, payments, cancellation, birthday gifts
+const MEMBER_API = 'https://member-api.trainwithbuse.workers.dev';
+
 // Stripe pricing (get from Stripe Dashboard)
 const STRIPE_PRICES = {
   'movement-lab-1': 'price_MOVEMENT1',
@@ -200,7 +203,7 @@ const COURSES = {
     }))
   },
   'live-lab-classes': {
-    title: 'Live Lab Classes',
+    title: 'Live Classes',
     subtitle: 'Starts 4 Jan 2027 — Coming Soon',
     subtitleKey: 'live',
     category: 'live',

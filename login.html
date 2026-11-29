@@ -7,7 +7,12 @@
   <title>Login — Train With Buse</title>
   <meta name="description" content="">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2D2A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BUSE">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
@@ -339,7 +344,12 @@ async function handleSignup() {
   if (password.length < 8) return showMsg('signupMsg', t('errPassword'), 'error');
   const btn = document.getElementById('signupBtn');
   btn.disabled = true; btn.textContent = t('signupLoading');
-  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name } } });
+  // Profile fields travel with the account: a database trigger creates the profile
+  // from them, even when email confirmation means there is no session yet.
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: {
+    full_name: name, date_of_birth: dob || null, gender: gender || null,
+    lang: ['en', 'de', 'tr'].includes(localStorage.getItem('twb_lang')) ? localStorage.getItem('twb_lang') : 'en',
+  } } });
   if (error) {
     showMsg('signupMsg', error.message, 'error');
     btn.disabled = false; btn.textContent = t('createAccount');

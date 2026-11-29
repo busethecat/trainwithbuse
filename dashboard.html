@@ -9,6 +9,14 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="dashboard-home.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2D2A2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BUSE">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="config.js"></script>
 <style>
 :root{
@@ -655,11 +663,11 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
       <div><div class="sb-item-label" id="sb_remaining">Remaining Lessons</div><div class="sb-item-sub" id="sbRemainingSub">—</div></div>
       <span class="sb-item-arrow">›</span>
     </div>
-    <div class="sb-item" onclick="openModal('invoicesModal')">
+    <a class="sb-item" href="memberships.html">
       <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
       <div><div class="sb-item-label" id="sb_invoices">My Invoices</div><div class="sb-item-sub" id="sb_invoicesSub">Purchase history</div></div>
       <span class="sb-item-arrow">›</span>
-    </div>
+    </a>
     <div class="sb-item" id="upcomingItem" onclick="openModal('upcomingModal')" style="display:none">
       <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
       <div><div class="sb-item-label" id="sb_upcoming">Upcoming Classes</div><div class="sb-item-sub" id="sb_upcomingSub">Your live schedule</div></div>
@@ -800,111 +808,8 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
 
 <!-- ── PAGE ── -->
 <div class="page">
-
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-eyebrow" id="heroEyebrow">Member Portal</div>
-    <div class="hero-name" id="heroName">Welcome, <em>loading...</em> <span class="star">✦</span></div>
-    <div class="hero-date" id="heroDate">—</div>
-  </section>
-
-  <!-- NEXT STEP -->
-  <section class="nextstep-section fade-in-up">
-    <div id="nextStepContent"></div>
-  </section>
-
-  <!-- ASSESSMENT REPORT -->
-  <div class="assessment-section" id="assessmentSection" style="display:none">
-    <div class="assessment-eyebrow" id="assessmentEyebrow">YOUR ASSESSMENT</div>
-    <div class="assessment-card">
-      <div class="assessment-match" id="assessmentMatch">RECOMMENDED FOR YOU</div>
-      <div class="assessment-program" id="assessmentProgram">—</div>
-      <div class="assessment-reason" id="assessmentReason">—</div>
-      <div class="assessment-btns">
-        <a class="btn-assessment-primary" id="assessmentCta" href="welcome.html">Start Now →</a>
-        <a class="assessment-explore" href="programs.html" id="assessmentExplore">Explore all programs →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- PROGRAMS CTA -->
-  <a class="programs-cta" href="programs.html" id="genericProgramsCta">
-    <div class="programs-left">
-      <div class="programs-eyebrow" id="progEyebrow">My Space</div>
-      <div class="programs-title" id="progTitle">My <em>Programs</em></div>
-      <div class="programs-sub" id="progSub">Continue where you left off</div>
-    </div>
-    <div class="programs-arrow">→</div>
-  </a>
-
-  <!-- MOTTO -->
-  <section class="motto-section">
-    <div class="motto-label" id="mottoLabel">Daily Motto</div>
-    <div class="motto-quote" id="mottoText">—</div>
-  </section>
-
-  <!-- UPCOMING CLASSES BANNER (shown if user has group) -->
-  <div class="upcoming-banner" id="upcomingBanner">
-    <div class="upcoming-left">
-      <div class="upcoming-eyebrow"><span class="upcoming-pulse"></span><span id="upcomingEyebrow">Live Class</span></div>
-      <div class="upcoming-title" id="upcomingTitle">You have a class today</div>
-      <div class="upcoming-sub" id="upcomingSub">Check your email for the Zoom link and schedule</div>
-    </div>
-    <div class="upcoming-right">
-      <button type="button" class="btn-zoom" id="zoomBtn" hidden>Join class →</button>
-    </div>
-  </div>
-
-  <!-- TODAY'S WORKOUT -->
-  <div class="workout-strip" id="workoutStrip">
-    <div class="workout-inner">
-      <div class="workout-color-tag" id="workoutColorTag"></div>
-      <div>
-        <div class="workout-eyebrow" id="workoutEyebrow">Continue Your Program</div>
-        <div class="workout-title" id="workoutTitle">—</div>
-        <div class="workout-sub" id="workoutSub">—</div>
-      </div>
-      <a class="workout-link" id="workoutLink" href="#">Go →</a>
-    </div>
-  </div>
-
-  <!-- MOMENTUM -->
-  <section class="momentum-section fade-in-up" style="animation-delay:70ms">
-    <div id="momentumContent" class="momentum-inner"><div class="spin-wrap"><div class="spinner"></div></div></div>
-  </section>
-
-  <!-- READINESS / CHECK-IN -->
-  <section class="readiness-section fade-in-up" id="readinessSection" style="display:none;animation-delay:140ms">
-    <div id="readinessContent"></div>
-  </section>
-
-  <!-- MID ROW: Substack + Cycle -->
-  <div class="mid-row fade-in-up" style="animation-delay:210ms">
-    <div class="substack-section">
-      <div class="substack-label" id="substackLabel">Today's Read</div>
-      <div id="substackContent"><div class="spin-wrap"><div class="spinner"></div></div></div>
-    </div>
-    <div class="cycle-section">
-      <div class="cycle-label" id="cycleLabel">Cycle Tracker</div>
-      <div id="cycleContent"><div class="spin-wrap"><div class="spinner"></div></div></div>
-    </div>
-  </div>
-
-
-  <!-- LIVE COUNTER -->
-  <section class="counter-section fade-in-up" style="animation-delay:280ms">
-    <div class="counter-eyebrow" id="counterEyebrow">Right Now</div>
-    <div class="counter-row">
-      <div class="counter-plus-minus">
-        <span class="counter-pm" id="pmUp">▲</span>
-        <span class="counter-pm" id="pmDown">▼</span>
-      </div>
-      <div class="counter-num" id="counterNum">—</div>
-    </div>
-    <div class="counter-label-text" id="counterLabel">people are training with Buse right now</div>
-    <div class="counter-live-dot"><span class="live-dot"></span><span id="counterLive">Live</span></div>
-  </section>
-
+  <!-- Home (v2): rendered by dashboard-home.js from api_me_dashboard -->
+  <div class="home" id="home"></div>
 </div><!-- /page -->
 
 <!-- ══════ MODALS ══════ -->
@@ -1165,32 +1070,7 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
 </div>
 
 <!-- BIRTHDAY -->
-<div class="bday-overlay" id="bdayOverlay">
-  <!-- Balonlar -->
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <div class="balloon"></div>
-  <!-- Confetti -->
-  <div class="confetti-piece" style="left:10%;background:#C8A96E;animation-delay:.2s;border-radius:2px"></div>
-  <div class="confetti-piece" style="left:20%;background:#E8B4B8;animation-delay:.8s;border-radius:50%"></div>
-  <div class="confetti-piece" style="left:35%;background:#C1848B;animation-delay:.4s"></div>
-  <div class="confetti-piece" style="left:50%;background:#F5D5D8;animation-delay:1.2s;border-radius:50%"></div>
-  <div class="confetti-piece" style="left:65%;background:#C8A96E;animation-delay:.6s;border-radius:2px"></div>
-  <div class="confetti-piece" style="left:80%;background:#E8B4B8;animation-delay:1.0s"></div>
-  <div class="confetti-piece" style="left:90%;background:#D4A89A;animation-delay:.3s;border-radius:50%"></div>
-  <div class="bday-card" style="position:relative;z-index:10;border-radius:24px;padding:48px 40px;text-align:center;max-width:480px;width:90%;box-shadow:0 32px 80px rgba(0,0,0,0.5)">
-    <div class="bday-emoji">🎂</div>
-    <div class="bday-title" id="bdayTitle">Happy Birthday, <em>you!</em></div>
-    <p class="bday-text" id="bdayText">—</p>
-    <button class="bday-btn" id="bdayBtn" onclick="closeBday()">Thank you ✦</button>
-  </div>
-</div>
+
 
 <!-- BUSE POPUP -->
 <div class="buse-pop" id="busePop">
@@ -1203,21 +1083,6 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
   </div>
 </div>
 
-<!-- BADGE UNLOCK OVERLAY -->
-<div class="badge-unlock-overlay" id="badgeUnlockOverlay">
-  <button class="badge-unlock-mute" id="badgeUnlockMute" onclick="toggleBadgeSound()" title="Sound">🔊</button>
-  <div class="badge-unlock-eyebrow" id="badgeUnlockEyebrow">Achievement Unlocked</div>
-  <div class="badge-unlock-stage">
-    <div class="badge-unlock-circle" id="badgeUnlockCircle">
-      <div class="badge-unlock-icon" id="badgeUnlockIcon"></div>
-    </div>
-  </div>
-  <div class="badge-unlock-title" id="badgeUnlockTitleLbl">New Badge</div>
-  <div class="badge-unlock-name" id="badgeUnlockName">—</div>
-  <div class="badge-unlock-desc" id="badgeUnlockDesc">—</div>
-  <button class="badge-unlock-btn" id="badgeUnlockBtn" onclick="dismissBadgeUnlock()">Nice!</button>
-</div>
-<audio id="badgeUnlockAudio" src="sounds/badge-unlock.mp3" preload="none"></audio>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script>
@@ -1268,7 +1133,7 @@ loadError:"We couldn't load your programs right now.",retry:'Try again',
   liveJoinOpen:'Live now — join with the button',liveJoinOpensAt:time=>`The Join button opens at ${time} (10 minutes before the start). All times Berlin time.`,
   liveJoinSoonBtn:'Opens 10 min before',liveNoSessions:'No upcoming classes scheduled yet.',liveScheduleBtn:'Schedule & join ->',
   liveCancelled:'Cancelled',liveSessionsLoadError:'Could not load the class schedule. Please reload the page.',
-  joinErrors:{not_signed_in:'Your session has expired. Please sign in again.',no_membership:'Joining needs an active Live Lab Classes membership.',
+  joinErrors:{not_signed_in:'Your session has expired. Please sign in again.',no_membership:'Joining needs an active Live Classes membership.',
     no_such_class:'This class no longer exists. Please reload the page.',class_cancelled:'This class has been cancelled.',
     not_open_yet:'Joining opens 10 minutes before the start.',join_closed:'Joining closes 15 minutes after the start: coming in late means missing the warm-up, which raises the risk of injury. Please watch the recording instead, it stays available for 24 hours.',
     no_zoom_link:'The Zoom room for this class is not set up yet. Please email hello@trainwithbuse.com.',other:'Could not join right now. Please try again in a moment.'},
@@ -1277,9 +1142,9 @@ loadError:"We couldn't load your programs right now.",retry:'Try again',
   sb_notes:'My Notes',sb_notesSub:'Journal & body tracking',
   sb_favs:'Favorites',sb_favsSub:'Saved lessons',
   sb_completed:'Completed Lessons',sb_remaining:'Remaining Lessons',
-  sb_invoices:'My Invoices',sb_invoicesSub:'Purchase history',
+  sb_invoices:'My memberships',sb_invoicesSub:'Plan, renewal, payments',
   sb_labsTitle:'The Lab',sb_discoverLabs:'Discover Labs',sb_discoverLabsSub:'Explore all programs',sb_myPurchases:'My Lab Purchases',sb_myPurchasesSub:'Your active labs',
-  sb_liveTitle:'Live Classes',sb_liveClasses:'Live Classes',sb_liveClassesSub:'Join Live Lab Classes',
+  sb_liveTitle:'Live Classes',sb_liveClasses:'Live Classes',sb_liveClassesSub:'Join Live Classes',
   m_liveTag:'Live',m_liveTitle:'Live Classes',
   liveJoin:'Join Now ->',livePurchase:'Join This Lab ->',livePerMonth:'/mo',
   liveLabDesc:'4 live classes a week (~16 a month) — HIIT, Mobility, Pilates & Strength. Small-group coaching that actually watches you move.',
@@ -1450,7 +1315,7 @@ loadError:'Programların şu anda yüklenemedi.',retry:'Tekrar dene',
   liveJoinOpen:'Şu an canlı — butonla katıl',liveJoinOpensAt:time=>`Katıl butonu ${time}'da açılır (başlangıçtan 10 dakika önce). Tüm saatler Berlin saatiyle.`,
   liveJoinSoonBtn:'10 dk önce açılır',liveNoSessions:'Henüz planlanmış bir ders yok.',liveScheduleBtn:'Program & katıl ->',
   liveCancelled:'İptal edildi',liveSessionsLoadError:'Ders programı yüklenemedi. Lütfen sayfayı yenile.',
-  joinErrors:{not_signed_in:'Oturumunun süresi doldu. Lütfen tekrar giriş yap.',no_membership:'Katılmak için aktif bir Canlı Lab Dersleri üyeliği gerekiyor.',
+  joinErrors:{not_signed_in:'Oturumunun süresi doldu. Lütfen tekrar giriş yap.',no_membership:'Katılmak için aktif bir Live Classes üyeliği gerekiyor.',
     no_such_class:'Bu ders artık mevcut değil. Lütfen sayfayı yenile.',class_cancelled:'Bu ders iptal edildi.',
     not_open_yet:'Katılım, dersin başlamasından 10 dakika önce açılır.',join_closed:'Katılım, dersin başlamasından 15 dakika sonra kapanır: geç katılmak ısınmayı kaçırmak demek ve bu sakatlanma riskini artırır. Bunun yerine kaydı izleyebilirsin, 24 saat boyunca erişilebilir.',
     no_zoom_link:'Bu dersin Zoom odası henüz hazır değil. Lütfen hello@trainwithbuse.com adresine yaz.',other:'Şu an katılınamadı. Lütfen biraz sonra tekrar dene.'},
@@ -1459,7 +1324,7 @@ loadError:'Programların şu anda yüklenemedi.',retry:'Tekrar dene',
   sb_notes:'Notlarim',sb_notesSub:'Gunluk & vucut takibi',
   sb_favs:'Favorilerim',sb_favsSub:'Kaydedilen dersler',
   sb_completed:'Tamamladigim Dersler',sb_remaining:'Kalan Derslerim',
-  sb_invoices:'Faturalarim',sb_invoicesSub:'Satin alma gecmisi',
+  sb_invoices:'Üyeliklerim',sb_invoicesSub:'Plan, yenileme, ödemeler',
   sb_labsTitle:'The Lab',sb_discoverLabs:'Lablari Kesfet',sb_discoverLabsSub:'Tum programlari gor',
   sb_myPurchases:'Lab Satin Alimlarim',sb_myPurchasesSub:'Aktif lablarim',
   m_purchasesTag:'The Lab',m_purchasesTitle:'Lab Satin Alimlarim',
@@ -1470,7 +1335,7 @@ loadError:'Programların şu anda yüklenemedi.',retry:'Tekrar dene',
   timelineMobility:'Mobilite',timelineStrength:'Kuvvet',timelineBalance:'Denge',
   communityCount:(n)=>`${n} kisi bu hafta bu Lab'i tamamladi`,
   labPurchasedOn:'Satin alindi',labActive:'Aktif',
-  sb_liveTitle:'Canli Dersler',sb_liveClasses:'Canli Dersler',sb_liveClassesSub:'Live Lab Classes\'a katil',
+  sb_liveTitle:'Canli Dersler',sb_liveClasses:'Canli Dersler',sb_liveClassesSub:'Live Classes\'a katıl',
   m_liveTag:'Canli',m_liveTitle:'Canli Dersler',
   liveJoin:'Katil ->',livePurchase:'Bu Laba Katil ->',livePerMonth:'/ay',
   liveLabDesc:'Haftada 4 canlı ders (ayda ~16) — HIIT, Mobilite, Pilates ve Kuvvet. Hareketini gerçekten takip eden küçük grup koçluğu.',
@@ -1636,7 +1501,7 @@ loadError:'Deine Programme konnten gerade nicht geladen werden.',retry:'Erneut v
   liveJoinOpen:'Jetzt live — tritt über den Button bei',liveJoinOpensAt:time=>`Der Beitreten-Button öffnet um ${time} (10 Minuten vor Beginn). Alle Zeiten in Berliner Zeit.`,
   liveJoinSoonBtn:'Öffnet 10 Min. vorher',liveNoSessions:'Noch keine Kurse geplant.',liveScheduleBtn:'Stundenplan & beitreten ->',
   liveCancelled:'Abgesagt',liveSessionsLoadError:'Der Stundenplan konnte nicht geladen werden. Bitte lade die Seite neu.',
-  joinErrors:{not_signed_in:'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',no_membership:'Zum Beitreten brauchst du eine aktive Live Lab Classes Mitgliedschaft.',
+  joinErrors:{not_signed_in:'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',no_membership:'Zum Beitreten brauchst du eine aktive Live-Classes-Mitgliedschaft.',
     no_such_class:'Diesen Kurs gibt es nicht mehr. Bitte lade die Seite neu.',class_cancelled:'Dieser Kurs wurde abgesagt.',
     not_open_yet:'Beitreten ist ab 10 Minuten vor Beginn möglich.',join_closed:'Beitreten ist nur bis 15 Minuten nach Beginn möglich: Wer später kommt, verpasst das Aufwärmen, und das erhöht das Verletzungsrisiko. Nutze stattdessen die Aufzeichnung, sie ist 24 Stunden verfügbar.',
     no_zoom_link:'Der Zoom-Raum für diesen Kurs ist noch nicht eingerichtet. Bitte schreib an hello@trainwithbuse.com.',other:'Beitreten hat gerade nicht geklappt. Bitte versuch es gleich noch einmal.'},
@@ -1645,9 +1510,9 @@ loadError:'Deine Programme konnten gerade nicht geladen werden.',retry:'Erneut v
   sb_notes:'Meine Notizen',sb_notesSub:'Tagebuch & Korpertracking',
   sb_favs:'Favoriten',sb_favsSub:'Gespeicherte Lektionen',
   sb_completed:'Abgeschlossene Lektionen',sb_remaining:'Verbleibende Lektionen',
-  sb_invoices:'Meine Rechnungen',sb_invoicesSub:'Kaufhistorie',
+  sb_invoices:'Meine Mitgliedschaften',sb_invoicesSub:'Tarif, Verlängerung, Zahlungen',
   sb_labsTitle:'The Lab',sb_discoverLabs:'Labs entdecken',sb_discoverLabsSub:'Alle Programme erkunden',sb_myPurchases:'Meine Lab-Kaufe',sb_myPurchasesSub:'Deine aktiven Labs',
-  sb_liveTitle:'Live-Kurse',sb_liveClasses:'Live-Kurse',sb_liveClassesSub:'Live Lab Classes beitreten',
+  sb_liveTitle:'Live-Kurse',sb_liveClasses:'Live-Kurse',sb_liveClassesSub:'Live Classes beitreten',
   m_liveTag:'Live',m_liveTitle:'Live-Kurse',
   liveJoin:'Beitreten ->',livePurchase:'Diesem Lab beitreten ->',livePerMonth:'/Mo.',
   liveLabDesc:'4 Live-Kurse pro Woche (~16 im Monat) — HIIT, Mobility, Pilates & Kraft. Kleingruppen-Coaching, das wirklich hinschaut.',
@@ -1917,17 +1782,8 @@ sb.auth.getSession().then(async ({data:{session}})=>{
   document.getElementById('sbName').textContent=currentUser.user_metadata?.full_name||name;
   document.getElementById('sbEmail').textContent=currentUser.email;
   document.getElementById('sbAvatar').textContent=name.charAt(0).toUpperCase();
-  // Render independent sections immediately — no need to wait for Supabase
-  renderHero();
-  renderMotto();
-  renderSubstack();
-  renderCycle();
-  // Awaited so _inboxMessages is fully populated before loadData() -> checkBirthday()
-  // can unshift a birthday message into it — otherwise a slower inbox fetch resolving
-  // afterward would overwrite the array and silently drop that message.
   await loadBuseInbox();
-  renderCounter();
-  // Then load Supabase data for purchases/progress
+  // Purchases/progress (menu modals), then the home view from api_me_dashboard
   await loadData();
 }).catch(err=>{
   console.error('Session check failed:', err);
@@ -1973,13 +1829,12 @@ async function loadData(){
     await loadClassSessions();
   }
   window._loaded=true;
-  renderAll();
-  checkBirthday();
   renderBusePop();
-  checkAutoBadges();
+  await loadCheckinState();
+  await loadHome();
 }
 
-function renderAll(){applyT();renderHero();renderWorkout();renderUpcomingBanner();renderMomentum();renderCycle();renderNextStep();renderReadiness();}
+function renderAll(){applyT();renderHome();}
 
 // ══════════════════════════════
 // BADGES
@@ -2374,150 +2229,6 @@ function copyReferralLink(){
   if(btn){const tl=T[lang];const orig=btn.textContent;btn.textContent=tl.referralCopiedBtn;setTimeout(()=>{btn.textContent=orig;},1800);}
 }
 
-async function checkAutoBadges(){
-  if(!currentUser)return;
-  const email=currentUser.email;
-  const {data:earned,error}=await sb.from('user_badges').select('badge_id').eq('email',email);
-  if(error){console.error('Failed to load badges:',error.message);return;}
-  const earnedIds=new Set((earned||[]).map(b=>b.badge_id));
-  window._earnedBadgeIds=earnedIds;
-
-  const toAward=[];
-  const totalDone=_lessonProgressRaw.length;
-
-  if(totalDone>=1&&!earnedIds.has('first-step'))toAward.push('first-step');
-  if(totalDone>=100&&!earnedIds.has('100-lessons'))toAward.push('100-lessons');
-  if(totalDone>=250&&!earnedIds.has('250-lessons'))toAward.push('250-lessons');
-
-  if(!earnedIds.has('getting-started')&&currentUser.created_at){
-    const createdAt=new Date(currentUser.created_at).getTime();
-    const weekMs=7*24*60*60*1000;
-    const withinWeek=_lessonProgressRaw.some(p=>{
-      if(!p.completed_at)return false;
-      const t=new Date(p.completed_at).getTime();
-      return t>=createdAt&&(t-createdAt)<=weekMs;
-    });
-    if(withinWeek)toAward.push('getting-started');
-  }
-
-  if(!earnedIds.has('monthly-consistency')){
-    const cutoff=Date.now()-30*24*60*60*1000;
-    const weeksSet=new Set();
-    _lessonProgressRaw.forEach(p=>{
-      if(!p.completed_at)return;
-      const t=new Date(p.completed_at);
-      if(t.getTime()>=cutoff)weeksSet.add(isoWeekKey(t));
-    });
-    if(weeksSet.size>=4)toAward.push('monthly-consistency');
-  }
-
-  if(!earnedIds.has('quarterly-consistency')){
-    const cutoff=Date.now()-84*24*60*60*1000;
-    const weeksSet=new Set();
-    _lessonProgressRaw.forEach(p=>{
-      if(!p.completed_at)return;
-      const t=new Date(p.completed_at);
-      if(t.getTime()>=cutoff)weeksSet.add(isoWeekKey(t));
-    });
-    if(weeksSet.size>=10)toAward.push('quarterly-consistency');
-  }
-
-  if(!earnedIds.has('full-spectrum')){
-    const cats=new Set([..._purchases].map(id=>COURSES[id]?.category).filter(Boolean));
-    if(['movement','sculpt','strength','metabolic'].every(c=>cats.has(c)))toAward.push('full-spectrum');
-  }
-
-  for(const badgeId of toAward){
-    const {error:insErr}=await sb.from('user_badges').insert({email,badge_id:badgeId});
-    if(insErr){console.error('Badge award failed:',badgeId,insErr.message);continue;}
-    earnedIds.add(badgeId);
-    queueBadgeUnlock(badgeId);
-  }
-}
-
-let _badgeUnlockQueue=[],_badgeUnlockShowing=false;
-
-function queueBadgeUnlock(badgeId){
-  _badgeUnlockQueue.push(badgeId);
-  if(!_badgeUnlockShowing)showNextBadgeUnlock();
-}
-
-function showNextBadgeUnlock(){
-  if(_badgeUnlockQueue.length===0){_badgeUnlockShowing=false;return;}
-  _badgeUnlockShowing=true;
-  const badgeId=_badgeUnlockQueue.shift();
-  const badge=BADGES[badgeId];
-  if(!badge){showNextBadgeUnlock();return;}
-  const tl=T[lang];
-  const circle=document.getElementById('badgeUnlockCircle');
-  circle.style.setProperty('--badge-color',badge.color);
-  document.getElementById('badgeUnlockIcon').innerHTML=BADGE_ICONS[badge.icon]||'';
-  document.getElementById('badgeUnlockName').textContent=tl[badge.nameKey]||badge.nameKey;
-  document.getElementById('badgeUnlockDesc').textContent=tl[badge.descKey]||'';
-  document.getElementById('badgeUnlockTitleLbl').textContent=tl.badgeUnlockTitle||'Achievement Unlocked';
-  document.getElementById('badgeUnlockEyebrow').textContent=(BADGE_CATEGORY_LABELS[badge.category]||{})[lang]||'';
-  document.getElementById('badgeUnlockBtn').textContent=tl.badgeUnlockCta||'Nice!';
-  document.getElementById('badgeUnlockMute').textContent=localStorage.getItem('twb_badge_muted')==='1'?'🔇':'🔊';
-  // Restart the CSS animation from scratch by forcing a reflow
-  circle.style.animation='none';
-  void circle.offsetWidth;
-  circle.style.animation='';
-  document.getElementById('badgeUnlockOverlay').classList.add('show');
-  playBadgeSound();
-}
-
-function dismissBadgeUnlock(){
-  document.getElementById('badgeUnlockOverlay').classList.remove('show');
-  setTimeout(showNextBadgeUnlock,300);
-}
-
-function playBadgeSound(){
-  if(localStorage.getItem('twb_badge_muted')==='1')return;
-  const audio=document.getElementById('badgeUnlockAudio');
-  audio.currentTime=0;
-  audio.play().catch(()=>{}); // no-op if the sound file isn't there yet or autoplay is blocked
-}
-
-function toggleBadgeSound(){
-  const muted=localStorage.getItem('twb_badge_muted')==='1';
-  localStorage.setItem('twb_badge_muted',muted?'0':'1');
-  document.getElementById('badgeUnlockMute').textContent=muted?'🔊':'🔇';
-}
-
-async function renderBadgesModal(){
-  // window._earnedBadgeIds is normally populated by checkAutoBadges() on
-  // page load, but if the user opens this modal before that background
-  // check finishes, fetch fresh here so the gallery is never wrong.
-  if(!window._earnedBadgeIds&&currentUser){
-    const {data}=await sb.from('user_badges').select('badge_id').eq('email',currentUser.email);
-    window._earnedBadgeIds=new Set((data||[]).map(b=>b.badge_id));
-  }
-  const tl=T[lang];
-  const earnedIds=window._earnedBadgeIds||new Set();
-  const categories=['general','movement','sculpt','strength','metabolic'];
-  let html=`<div class="badges-count-note"><span id="badgesEarnedCount">0</span> / ${Object.keys(BADGES).length}</div><div class="badges-grid">`;
-  categories.forEach(cat=>{
-    const ids=Object.keys(BADGES).filter(id=>BADGES[id].category===cat);
-    if(ids.length===0)return;
-    const label=(BADGE_CATEGORY_LABELS[cat]||{})[lang]||cat;
-    html+=`<div class="badges-section-title">${label}</div>`;
-    ids.forEach(id=>{
-      const b=BADGES[id];
-      const earned=earnedIds.has(id);
-      html+=`<div class="badge-tile ${earned?'':'locked'}">
-        <div class="badge-circle ${earned?'':'locked'}" style="--badge-color:${b.color}">
-          <div class="badge-icon">${BADGE_ICONS[b.icon]||''}</div>
-        </div>
-        <div class="badge-name">${tl[b.nameKey]||b.nameKey}</div>
-        <div class="badge-desc">${earned?(tl[b.descKey]||''):(tl.badgeLockedLabel||'Locked')}</div>
-      </div>`;
-    });
-  });
-  html+=`</div>`;
-  document.getElementById('badgesBody').innerHTML=html;
-  animateCountUp(document.getElementById('badgesEarnedCount'),0,earnedIds.size,700,'');
-}
-
 // ══════════════════════════════
 // HERO
 // ══════════════════════════════
@@ -2810,83 +2521,6 @@ async function joinClass(sessionId,btn){
   if(win){win.opener=null;win.location.href=url;}else{location.href=url;}
 }
 
-// ══════════════════════════════
-// BIRTHDAY
-// ══════════════════════════════
-function checkBirthday(){
-  try{
-    const p=JSON.parse(localStorage.getItem('twb_profile_'+(currentUser?.id||''))||'{}');
-    if(!p.dob)return;
-    const d=new Date(p.dob);const now=new Date();
-    if(d.getDate()!==now.getDate()||d.getMonth()!==now.getMonth())return;
-    const key='twb_bday_'+now.getFullYear()+'_'+(currentUser?.id||'');
-    if(localStorage.getItem(key))return;
-    const tl=T[lang];const name=window._userName||'';
-    document.getElementById('bdayTitle').innerHTML=tl.bdayTitle(name);
-    document.getElementById('bdayText').textContent=tl.bdayText;
-    document.getElementById('bdayBtn').textContent=tl.bdayBtn;
-    setTimeout(()=>{
-      document.getElementById('bdayOverlay').classList.add('open');
-      setTimeout(applyBdayCardTheme, 50);
-      applyBdayCardTheme();
-    },800);
-    localStorage.setItem(key,'1');
-
-    // Inbox'a doğum günü mesajı ekle
-    const bdayMsgKey = 'twb_bday_msg_' + now.getFullYear() + '_' + (currentUser?.id||'');
-    if(!localStorage.getItem(bdayMsgKey)){
-      const quizPlan = localStorage.getItem('twb_quiz_plan') || '';
-      const quizTitle = localStorage.getItem('twb_quiz_title') || '';
-      const hasBundle = ['movement','sculpt','strength','metabolic'].includes(quizPlan);
-
-      const labNames = {
-        en: quizTitle || 'your Lab',
-        tr: quizTitle || 'Lab programin',
-        de: quizTitle || 'dein Lab'
-      };
-
-      const discountLine = {
-        en: quizPlan
-          ? `As your birthday gift: get 15% off ${labNames.en} with code BDAY15, or 25% off any bundle with code BDAYBUNDLE25. Valid for 7 days. 🎁`
-          : `As your birthday gift: get 15% off any Lab with code BDAY15, or 25% off any bundle with code BDAYBUNDLE25. Valid for 7 days. 🎁`,
-        tr: quizPlan
-          ? `Dogum gunu hediyeniz: ${labNames.tr} icin BDAY15 koduyla %15, herhangi bir bundle icin BDAYBUNDLE25 koduyla %25 indirim. 7 gun gecerli. 🎁`
-          : `Dogum gunu hediyeniz: herhangi bir Lab icin BDAY15 koduyla %15, bundle icin BDAYBUNDLE25 koduyla %25 indirim. 7 gun gecerli. 🎁`,
-        de: quizPlan
-          ? `Als Geburtstagsgeschenk: 15% Rabatt auf ${labNames.de} mit Code BDAY15, oder 25% auf ein Bundle mit BDAYBUNDLE25. 7 Tage gueltig. 🎁`
-          : `Als Geburtstagsgeschenk: 15% Rabatt auf jedes Lab mit Code BDAY15, oder 25% auf ein Bundle mit BDAYBUNDLE25. 7 Tage gueltig. 🎁`
-      };
-
-      const bdayInboxMsg = {
-        id: 'bday-' + now.getFullYear(),
-        date: now.toISOString().split('T')[0],
-        title: {
-          en: '🎂 Happy Birthday — a gift from me to you',
-          tr: '🎂 Iyi ki dogdun — sana ozel bir hediye',
-          de: '🎂 Alles Gute — ein Geschenk von mir'
-        },
-        body: {
-          en: `Today is your day. Your body carried you through another year of growth, challenge, and becoming — that deserves to be celebrated. Move with joy today, rest without guilt, and know that showing up for yourself is the most powerful thing you can do.
-
-${discountLine.en}`,
-          tr: `Bugun senin gunun. Bedenin seni bir yil daha buyume, zorluk ve donusum icinden tasidi — bu kutlanmayi hak ediyor. Bugun neseyle hareket et, suclanmadan dinlen ve kendine zaman ayirmanin yapabileceginin en guclu seyi oldugunu bil.
-
-${discountLine.tr}`,
-          de: `Heute ist dein Tag. Dein Koerper hat dich durch ein weiteres Jahr des Wachstums, der Herausforderungen und der Veraenderung getragen — das verdient eine Feier. Beweg dich heute mit Freude, ruh dich ohne schlechtes Gewissen aus.
-
-${discountLine.de}`
-        },
-        pinned: true
-      };
-      _inboxMessages.unshift(bdayInboxMsg);
-      renderInboxModal();
-      const dot = document.getElementById('navMsgDot');
-      if(dot) dot.style.display = 'block';
-      localStorage.setItem(bdayMsgKey,'1');
-    }
-  }catch{}
-}
-function closeBday(){document.getElementById('bdayOverlay').classList.remove('open');}
 
 // ══════════════════════════════
 // BUSE POPUP
@@ -2950,7 +2584,7 @@ async function saveProfile(){
   },{onConflict:'user_id',ignoreDuplicates:false});
   if(error){alert('Could not save your profile: '+error.message);return;}
   btn.textContent=t('saved');
-  setTimeout(()=>{btn.textContent=t('save');closeModal('profileModal');checkBirthday();},1400);
+  setTimeout(()=>{btn.textContent=t('save');closeModal('profileModal');},1400);
 }
 
 // ══════════════════════════════
@@ -3188,29 +2822,6 @@ function applyTheme(gender){
   }
 }
 
-function applyBdayCardTheme(){
-  const gender = localStorage.getItem('twb_theme_gender') || 'female';
-  const bdayCard = document.querySelector('.bday-card');
-  if(!bdayCard) return;
-  if(gender === 'male'){
-    bdayCard.style.background = '#1E1A17';
-    const title = document.getElementById('bdayTitle');
-    const text = document.getElementById('bdayText');
-    const btn = document.getElementById('bdayBtn');
-    if(title) title.style.cssText = 'color:#F0EBE4 !important';
-    if(text) text.style.cssText = 'color:#A09488 !important';
-    if(btn){ btn.style.background='#C8A96E'; btn.style.color='#141210'; btn.style.borderColor='#C8A96E'; }
-  } else {
-    bdayCard.style.background = '#FDF6F0';
-    const title = document.getElementById('bdayTitle');
-    const text = document.getElementById('bdayText');
-    const btn = document.getElementById('bdayBtn');
-    if(title) title.style.cssText = 'color:#2D2A2E !important';
-    if(text) text.style.cssText = 'color:#4A4548 !important';
-    if(btn){ btn.style.background='#2D2A2E'; btn.style.color='#FDF6F0'; btn.style.borderColor='#2D2A2E'; }
-  }
-}
-
 // ── ASSESSMENT REPORT ───────────────────────────────────────────────────────
 function renderAssessment(){
   const plan = localStorage.getItem('twb_quiz_plan');
@@ -3259,9 +2870,9 @@ function renderAssessment(){
       de: "Deine Daten zeigen ein starkes Fundament, das bereit ist, aufgebaut zu werden. Das Strength Lab ist für Menschen konzipiert, die sich wirklich stark fühlen wollen — progressive Überlastung, echte Kraftzuwächse, echte Ergebnisse."
     },
     group: {
-      en: "You thrive with community energy. Live Lab Classes give you the structure, accountability, and real-time coaching that solo training simply can't replicate. Science confirms: group exercise increases performance by up to 200%. You're in the right place.",
-      tr: "Topluluk enerjisiyle gelişiyorsun. Canlı Lab Dersleri, solo antrenmanın kopyalayamayacağı yapı, hesap verebilirlik ve gerçek zamanlı koçluk sunuyor. Bilim doğruluyor: grup egzersizi performansı %200'e kadar artırıyor.",
-      de: "Du blühst mit Gemeinschaftsenergie auf. Live Lab Classes geben dir Struktur, Verantwortlichkeit und Echtzeit-Coaching, das Solo-Training einfach nicht replizieren kann. Wissenschaft bestätigt: Gruppentraining steigert die Leistung um bis zu 200 %."
+      en: "You thrive with community energy. Live Classes give you the structure, accountability, and real-time coaching that solo training simply can't replicate. Science confirms: group exercise increases performance by up to 200%. You're in the right place.",
+      tr: "Topluluk enerjisiyle gelişiyorsun. Live Classes, solo antrenmanın kopyalayamayacağı yapı, hesap verebilirlik ve gerçek zamanlı koçluk sunuyor. Bilim doğruluyor: grup egzersizi performansı %200'e kadar artırıyor.",
+      de: "Du blühst mit Gemeinschaftsenergie auf. Live Classes geben dir Struktur, Verantwortlichkeit und Echtzeit-Coaching, das Solo-Training einfach nicht replizieren kann. Wissenschaft bestätigt: Gruppentraining steigert die Leistung um bis zu 200 %."
     },
     online: {
       en: "Your profile matches our Online Coaching program — personalized programming, weekly check-ins, and the full methodology of The Buse Method delivered directly to you, wherever you are in the world.",
@@ -3391,6 +3002,7 @@ function toggleBuseMsg(id){
 
 async function logout(){await sb.auth.signOut();localStorage.removeItem('twb_theme_gender');window.location.href='index.html';}
 </script>
+<script src="dashboard-home.js"></script>
 
 <!-- ========== BOOKING MODAL ========== -->
 <div class="modal-overlay" id="bookingModal" style="display:none;">

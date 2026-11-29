@@ -1,6 +1,10 @@
-// Booking Notification Worker — v6
+// Booking Notification Worker — v7
 // Source of truth: workers/booking-notify/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
+//
+// v7 vs v6: the alternative-time email has an "Accept this time" button
+// (data.acceptToken → trainwithbuse.com/email.html?a=accept&t=…); one click
+// confirms the booking. Replying by email still works as a fallback.
 //
 // v6 vs v5: the intro call is 30 minutes; waitlist emails suggest group classes
 // and The Lab System based on data.classesOpen / data.labOpen (from config.js's
@@ -195,6 +199,8 @@ async function handleAdminEmail({ toEmail, type, data, lang }, env) {
   } else if (type === 'alternative') {
     const d = new Date(data.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     subject = 'Buse has proposed a new time for your session';
+    // Only a UUID is accepted, so the link can't point anywhere else
+    const acceptUrl = /^[0-9a-f-]{36}$/i.test(data.acceptToken || '') ? `https://trainwithbuse.com/email.html?a=accept&t=${data.acceptToken}` : null;
     html = `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#F5EBE0;padding:32px 16px;">
     <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:20px;overflow:hidden;margin:0 auto;">
       <tr><td style="background:#2D2A2E;padding:24px 32px;">
@@ -209,7 +215,11 @@ async function handleAdminEmail({ toEmail, type, data, lang }, env) {
           <div style="font-size:16px;color:#2D2A2E;font-weight:500;">${escapeHtml(d)}</div>
           <div style="font-size:16px;color:#2D2A2E;">${escapeHtml(data.time)}</div>
         </td></tr></table>
-        <p style="font-size:13px;color:#4A4548;line-height:1.7;">If this works for you, simply reply to this email with "Confirmed". If not, suggest another time and Buse will do her best to accommodate you.</p>
+        ${acceptUrl ? `<div style="text-align:center;margin:0 0 20px;">
+          <a href="${acceptUrl}" style="display:inline-block;padding:13px 28px;background:#2D2A2E;color:#FDF6F0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border-radius:50px;">Accept this time →</a>
+        </div>
+        <p style="font-size:13px;color:#4A4548;line-height:1.7;">One click confirms your session. If this time doesn't work, reply to this email with a time that does and Buse will do her best to accommodate you.</p>`
+        : `<p style="font-size:13px;color:#4A4548;line-height:1.7;">If this works for you, simply reply to this email with "Confirmed". If not, suggest another time and Buse will do her best to accommodate you.</p>`}
       </td></tr>
     </table></body></html>`;
 

@@ -102,6 +102,8 @@ function liveClassNote() {
   return LIVE_CLASS_NOTE[lang] || LIVE_CLASS_NOTE.en;
 }
 
+const ANNUAL_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;stroke:var(--gold)"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`;
+
 const PRODUCTS = {
   // Online Coaching
   'online-single': {
@@ -164,18 +166,41 @@ const PRODUCTS = {
     subtitle: 'You\'re in. As a Founding Member, your price is locked for life. Here\'s everything you need to get started.',
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;stroke:var(--gold)"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
     iconBg: 'rgba(200,169,110,.1)',
-    product: 'Live Lab Classes — Monthly',
+    product: 'Live Classes – Founding Member — Monthly',
     duration: 'Founding Member · €59/month',
   },
+  // Annual = one-off payment for 12 months. Founding (€499) and regular (€899) currently
+  // redirect to the same ?product=live-labs-yearly, so this entry names neither price.
+  // Set the redirects to …-founding / …-standard in Stripe to show the exact plan.
   'live-labs-yearly': {
+    type: 'live',
+    tag: 'Welcome to Live Classes',
+    title: 'Your classes are <em>live.</em>',
+    subtitle: 'You\'re in for 12 months. Here\'s everything you need to get started.',
+    icon: ANNUAL_ICON,
+    iconBg: 'rgba(200,169,110,.1)',
+    product: 'Live Classes — 12 months',
+    duration: 'One-off payment · 12 months of access · never renews automatically',
+  },
+  'live-labs-yearly-founding': {
     type: 'live',
     tag: 'Welcome, Founding Member',
     title: 'Your classes are <em>live.</em>',
-    subtitle: 'You\'re in. As a Founding Member, your price is locked for life. Here\'s everything you need to get started.',
-    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;stroke:var(--gold)"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+    subtitle: 'You\'re in for 12 months at the Founding Member price. Here\'s everything you need to get started.',
+    icon: ANNUAL_ICON,
     iconBg: 'rgba(200,169,110,.1)',
-    product: 'Live Lab Classes — Annual',
-    duration: 'Founding Member · €499/year · Save €209 vs. 12 monthly payments',
+    product: 'Live Classes – Founding Member — 12 months',
+    duration: 'Founding Member · €499 one-off · never renews automatically',
+  },
+  'live-labs-yearly-standard': {
+    type: 'live',
+    tag: 'Welcome to Live Classes',
+    title: 'Your classes are <em>live.</em>',
+    subtitle: 'You\'re in for 12 months. Here\'s everything you need to get started.',
+    icon: ANNUAL_ICON,
+    iconBg: 'rgba(200,169,110,.1)',
+    product: 'Live Classes — 12 months',
+    duration: '€899 one-off · never renews automatically',
   },
   // Labs
   'movement': { type: 'lab', name: 'Movement Lab', color: '#B8C8D4' },
@@ -262,22 +287,22 @@ function render() {
       <div class="schedule-card">
         <div class="schedule-row">
           <div class="schedule-day">Monday</div>
-          <div class="schedule-class">Live Lab Classes — HIIT</div>
+          <div class="schedule-class">Live Classes — HIIT</div>
           <div class="schedule-time">18:00</div>
         </div>
         <div class="schedule-row">
           <div class="schedule-day">Monday</div>
-          <div class="schedule-class">Live Lab Classes — Mobility</div>
+          <div class="schedule-class">Live Classes — Mobility</div>
           <div class="schedule-time">19:00</div>
         </div>
         <div class="schedule-row">
           <div class="schedule-day">Wednesday</div>
-          <div class="schedule-class">Live Lab Classes — Pilates</div>
+          <div class="schedule-class">Live Classes — Pilates</div>
           <div class="schedule-time">07:00</div>
         </div>
         <div class="schedule-row">
           <div class="schedule-day">Wednesday</div>
-          <div class="schedule-class">Live Lab Classes — Strength</div>
+          <div class="schedule-class">Live Classes — Strength</div>
           <div class="schedule-time">18:00</div>
         </div>
       </div>

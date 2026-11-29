@@ -741,7 +741,8 @@ begin
       'goal', v_goal,
       'done_this_week', (select sessions from week_stats where current),
       'days_done', (select coalesce(jsonb_agg(distinct (extract(isodow from (occurred_at at time zone 'Europe/Berlin'))::int - 1)), '[]'::jsonb)
-                    from public.activity_events where user_id = v_user and occurred_at >= (v_week::timestamp at time zone 'Europe/Berlin')),
+                    from public.activity_events where user_id = v_user and occurred_at >= (v_week::timestamp at time zone 'Europe/Berlin')
+                      and occurred_at < ((v_week + 7)::timestamp at time zone 'Europe/Berlin') and occurred_at <= now()),
       'today_index', extract(isodow from (now() at time zone 'Europe/Berlin'))::int - 1),
     'activity_12w', (select jsonb_agg(jsonb_build_object('week', public.berlin_week_key(week_start), 'sessions', sessions,
                                                          'goal_met', goal_met, 'current', current) order by week_start) from week_stats),

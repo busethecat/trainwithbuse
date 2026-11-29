@@ -250,6 +250,16 @@ def g_sunrise():
     cut = '<path d="M-60,4 L60,4" ' + C(5) + '/><path d="M14,8 L24,-6 L32,6 L26,4 L22,10 Z" fill="#000"/>'
     return fill, cut
 
+def g_all_labs():  # All four Labs: the four Lab glyphs in a 2 × 2 grid
+    import re as _re
+    parts = [(g_motion_arc, -27, -27), (g_muscle, 27, -27), (g_kettlebell, -27, 27), (g_flame_hr, 27, 27)]
+    fill = cut = ''
+    for fn, x, y in parts:
+        f, c = fn()[:2]
+        fill += f'<g transform="translate({x} {y}) scale(.44)">{f}</g>'
+        cut += f'<g transform="translate({x} {y}) scale(.44)">{c}</g>'
+    return fill, cut
+
 # Consistency and Birthday keep their glyphs
 def g_check():
     return '<path d="M-50,2 L-26,-22 L-8,-4 L34,-50 L58,-26 L-8,46 Z"/>', ''
@@ -344,6 +354,7 @@ BADGES = {
     'lab-sculpt-complete':    ('hexagon', 'gunmetal', g_muscle, None, 1.12),
     'lab-strength-complete':  ('hexagon', 'gunmetal', g_kettlebell, None, 1.12),
     'lab-metabolic-complete': ('hexagon', 'gunmetal', g_flame_hr, None, 1.12),
+    'lab-all-complete':       ('hexagon', 'gunmetal', g_all_labs, None, 1.15),
     # Consistency
     'weekly-goal':  ('squircle', 'champagne', g_check, None, 1.25),
     # Coaching — the summit journey

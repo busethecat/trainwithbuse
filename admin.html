@@ -204,7 +204,6 @@
       <button class="tab-btn" id="tabCorporateBtn" onclick="switchTab('corporate')">Corporate<span class="tab-badge" id="badge-corporate" hidden></span></button>
       <button class="tab-btn" id="tabClassWaitlistBtn" onclick="switchTab('classwaitlist')">Class waitlist<span class="tab-badge" id="badge-classwaitlist" hidden></span></button>
       <button class="tab-btn" id="tabParticipantsBtn" onclick="switchTab('participants')">Participants</button>
-      <button class="tab-btn" id="tabBadgesBtn" onclick="switchTab('badges')">Badges</button>
       <button class="tab-btn" id="tabAssessmentsBtn" onclick="switchTab('assessments')">Assessments</button>
       <button class="tab-btn" id="tabDeletionsBtn" onclick="switchTab('deletions')">Deletions<span class="tab-badge" id="badge-deletions" hidden></span></button>
     </div>
@@ -257,20 +256,6 @@
     <div id="participantsPanel" style="display:none;">
       <div class="stats" id="participantsStatsRow"></div>
       <div id="participantsList"></div>
-    </div>
-
-    <div id="badgesPanel" style="display:none;">
-      <div class="award-badge-card">
-        <div class="section-label" style="margin-top:0;">Award a Manual Badge</div>
-        <div class="award-badge-row">
-          <input type="email" id="badgeAwardEmail" placeholder="Customer email">
-          <select id="badgeAwardSelect"></select>
-          <button class="btn-confirm" onclick="awardBadge()">Award</button>
-        </div>
-        <div class="award-badge-msg" id="badgeAwardMsg"></div>
-      </div>
-      <div class="section-label">Recently Awarded (manual badges)</div>
-      <div id="badgesAwardedList"></div>
     </div>
 
     <div id="assessmentsPanel" style="display:none;">
@@ -552,7 +537,6 @@ function switchTab(tab) {
   document.getElementById('tabCorporateBtn').classList.toggle('active', tab === 'corporate');
   document.getElementById('tabClassWaitlistBtn').classList.toggle('active', tab === 'classwaitlist');
   document.getElementById('tabParticipantsBtn').classList.toggle('active', tab === 'participants');
-  document.getElementById('tabBadgesBtn').classList.toggle('active', tab === 'badges');
   document.getElementById('tabAssessmentsBtn').classList.toggle('active', tab === 'assessments');
   document.getElementById('tabDeletionsBtn').classList.toggle('active', tab === 'deletions');
   document.getElementById('bookingsPanel').style.display = tab === 'bookings' ? 'block' : 'none';
@@ -560,14 +544,12 @@ function switchTab(tab) {
   document.getElementById('corporatePanel').style.display = tab === 'corporate' ? 'block' : 'none';
   document.getElementById('classWaitlistPanel').style.display = tab === 'classwaitlist' ? 'block' : 'none';
   document.getElementById('participantsPanel').style.display = tab === 'participants' ? 'block' : 'none';
-  document.getElementById('badgesPanel').style.display = tab === 'badges' ? 'block' : 'none';
   document.getElementById('assessmentsPanel').style.display = tab === 'assessments' ? 'block' : 'none';
   document.getElementById('deletionsPanel').style.display = tab === 'deletions' ? 'block' : 'none';
   if (tab === 'inquiries' && !inquiriesLoaded) loadInquiries();
   if (tab === 'corporate' && !corporateLoaded) loadCorporateInquiries();
   if (tab === 'classwaitlist' && !classWaitlistLoaded) loadClassWaitlist();
   if (tab === 'participants' && !participantsLoaded) loadParticipants();
-  if (tab === 'badges' && !badgesLoaded) initBadgesTab();
   if (tab === 'deletions' && !deletionsLoaded) loadDeletionRequests();
 }
 
@@ -892,6 +874,7 @@ function bookingCard(b) {
         <button class="btn-confirm" onclick="confirmBooking('${b.id}')">
           Confirm ${escapeHtml(b.requested_time)}
         </button>
+        ${b.status === 'alternative_proposed' && b.alternative_date ? `<button class="btn-confirm" onclick="confirmAlternative('${b.id}')" title="Only if the client agreed by email; the Accept button in their email does this automatically">Confirm proposed ${escapeHtml(b.alternative_time || '')} (fallback)</button>` : ''}
         <button class="btn-alt" onclick="toggleAlt('${b.id}')">Propose Alternative</button>
         <button class="btn-decline" onclick="declineBooking('${b.id}')">Decline</button>
       </div>
@@ -957,15 +940,33 @@ async function proposeAlternative(id) {
 
   if (!date || !time) { alert('Please select a date and time.'); return; }
 
-  const { error } = await sb.from('bookings').update({
+  const { data: saved, error } = await sb.from('bookings').update({
     status: 'alternative_proposed',
     alternative_date: date,
     alternative_time: time,
-  }).eq('id', id);
+  }).eq('id', id).select('alternative_token').single();
 
   if (error) { alert('Error: ' + error.message); return; }
 
-  await sendEmail(b.user_email, 'alternative', { date, time });
+  // The email's "Accept this time" button confirms the booking with this token
+  await sendEmail(b.user_email, 'alternative', { date, time, acceptToken: saved?.alternative_token || null });
+  await loadBookings();
+}
+
+// Fallback when the client agrees by email instead of using the button
+async function confirmAlternative(id) {
+  const b = allBookings.find(x => String(x.id) === String(id));
+  if (!b) { alert(NOT_FOUND_MSG); return; }
+  if (!b.alternative_date || !b.alternative_time) { alert('This booking has no proposed time.'); return; }
+  if (!confirm(`Confirm the proposed time for ${b.user_email}?\n\n${b.alternative_date} at ${b.alternative_time}\n\nOK = confirm and email · Cancel = do nothing`)) {
+    notify('Nothing changed — no email was sent.', 'info');
+    return;
+  }
+  const { error } = await sb.from('bookings').update({
+    status: 'confirmed', confirmed_date: b.alternative_date, confirmed_time: b.alternative_time,
+  }).eq('id', id);
+  if (error) { alert('Error: ' + error.message); return; }
+  await sendEmail(b.user_email, 'confirmed', { date: b.alternative_date, time: b.alternative_time });
   await loadBookings();
 }
 
@@ -1093,80 +1094,7 @@ function participantCard(p) {
   </div>`;
 }
 
-// ============================================================
-// BADGES TAB — manual awarding (auto badges are awarded by the
-// dashboard itself; this tab is only for the qualitative ones Buse
-// judges by hand, e.g. "First Full-Depth Squat")
-// ============================================================
-let badgesLoaded = false;
-let allAwardedBadges = [];
 let deletionsLoaded = false;
-
-function initBadgesTab() {
-  badgesLoaded = true;
-  const select = document.getElementById('badgeAwardSelect');
-  const manualIds = Object.keys(BADGES).filter(id => BADGES[id].type === 'manual');
-  select.innerHTML = manualIds.map(id => `<option value="${id}">${escapeHtml(BADGES[id].name)}</option>`).join('');
-  loadAwardedBadges();
-}
-
-async function awardBadge() {
-  const emailEl = document.getElementById('badgeAwardEmail');
-  const email = emailEl.value.trim();
-  const badgeId = document.getElementById('badgeAwardSelect').value;
-  const msgEl = document.getElementById('badgeAwardMsg');
-  msgEl.className = 'award-badge-msg';
-
-  if (!email || !email.includes('@')) {
-    msgEl.textContent = 'Enter a valid email first.';
-    msgEl.classList.add('err');
-    return;
-  }
-
-  const { error } = await sb.from('user_badges').insert({ email, badge_id: badgeId });
-  if (error) {
-    msgEl.textContent = error.message.includes('duplicate') || error.code === '23505'
-      ? 'This person already has that badge.'
-      : 'Error: ' + error.message;
-    msgEl.classList.add('err');
-    return;
-  }
-
-  msgEl.textContent = `Awarded "${BADGES[badgeId].name}" to ${email}.`;
-  msgEl.classList.add('ok');
-  notify(msgEl.textContent);
-  emailEl.value = '';
-  loadAwardedBadges();
-}
-
-async function loadAwardedBadges() {
-  const manualIds = Object.keys(BADGES).filter(id => BADGES[id].type === 'manual');
-  const { data, error } = await sb
-    .from('user_badges')
-    .select('*')
-    .in('badge_id', manualIds)
-    .order('earned_at', { ascending: false });
-
-  const list = document.getElementById('badgesAwardedList');
-  if (error) {
-    console.error('Failed to load awarded badges:', error.message);
-    list.innerHTML = `<div class="empty">Could not load badges: ${escapeHtml(error.message)}</div>`;
-    return;
-  }
-  allAwardedBadges = data || [];
-  if (allAwardedBadges.length === 0) {
-    list.innerHTML = `<div class="empty">No manual badges awarded yet.</div>`;
-    return;
-  }
-  list.innerHTML = allAwardedBadges.map(b => {
-    const dateStr = new Date(b.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    const badge = BADGES[b.badge_id];
-    return `<div class="badge-award-item">
-      <div class="badge-award-info"><strong>${escapeHtml(badge ? badge.name : b.badge_id)}</strong> — ${escapeHtml(b.email)} <span>· ${dateStr}</span></div>
-      <button class="btn-delete" onclick="deleteEntry('user_badges','${b.id}','badge award',loadAwardedBadges)">Revoke</button>
-    </div>`;
-  }).join('');
-}
 
 // ============================================================
 // ASSESSMENTS TAB — manual mobility/strength/balance logging,
