@@ -24,9 +24,9 @@
     out: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>',
   };
   const T = {
-    en: { today: 'Today', classes: 'Live Classes', classesShort: 'Classes', progress: 'Progress', labs: 'Labs', inbox: 'Inbox', memberships: 'My memberships', profile: 'Profile', me: 'Me', signOut: 'Sign out', member: 'Member', founding: 'Founding member', standard: 'Live Classes member', nav: 'Member area' },
-    de: { today: 'Heute', classes: 'Live Classes', classesShort: 'Classes', progress: 'Fortschritt', labs: 'Labs', inbox: 'Postfach', memberships: 'Meine Mitgliedschaften', profile: 'Profil', me: 'Ich', signOut: 'Abmelden', member: 'Mitglied', founding: 'Founding Member', standard: 'Live-Classes-Mitglied', nav: 'Mitgliederbereich' },
-    tr: { today: 'Bugün', classes: 'Live Classes', classesShort: 'Dersler', progress: 'İlerleme', labs: "Lab'ler", inbox: 'Gelen kutusu', memberships: 'Üyeliklerim', profile: 'Profil', me: 'Ben', signOut: 'Çıkış yap', member: 'Üye', founding: 'Kurucu üye', standard: 'Live Classes üyesi', nav: 'Üye alanı' },
+    en: { today: 'Today', classes: 'Classes & Coaching', classesShort: 'Classes', progress: 'Progress', labs: 'Labs', inbox: 'Inbox', memberships: 'My memberships', profile: 'Profile', me: 'Me', signOut: 'Sign out', member: 'Member', founding: 'Founding member', standard: 'Live Classes member', nav: 'Member area' },
+    de: { today: 'Heute', classes: 'Classes & Coaching', classesShort: 'Classes', progress: 'Fortschritt', labs: 'Labs', inbox: 'Postfach', memberships: 'Meine Mitgliedschaften', profile: 'Profil', me: 'Ich', signOut: 'Abmelden', member: 'Mitglied', founding: 'Founding Member', standard: 'Live-Classes-Mitglied', nav: 'Mitgliederbereich' },
+    tr: { today: 'Bugün', classes: 'Dersler & Koçluk', classesShort: 'Dersler', progress: 'İlerleme', labs: "Lab'ler", inbox: 'Gelen kutusu', memberships: 'Üyeliklerim', profile: 'Profil', me: 'Ben', signOut: 'Çıkış yap', member: 'Üye', founding: 'Kurucu üye', standard: 'Live Classes üyesi', nav: 'Üye alanı' },
   };
   // Views that the "Me" tab stands for on mobile
   const ME_VIEWS = ['me', 'inbox', 'profile', 'labs', 'memberships'];
@@ -79,6 +79,17 @@
     setActive(view) { state.active = view; render(); },
     setMember({ name, plan } = {}) { if (name !== undefined) state.name = name; if (plan !== undefined) state.plan = plan; render(); },
     setLabs(on) { state.labs = !!on; render(); },
+    // Pages without the dashboard's inbox code: unread = a message in messages.json not yet
+    // marked read on this device (same storage key as the dashboard's Inbox page)
+    async checkInbox(userId) {
+      try {
+        const res = await fetch('/messages.json?v=' + Date.now());
+        if (!res.ok) return;
+        const msgs = (await res.json()).messages || [];
+        const read = new Set(JSON.parse(localStorage.getItem('twb_read_msgs_' + (userId || '')) || '[]'));
+        this.setUnread(msgs.some(m => !read.has(m.id)));
+      } catch (e) { /* no dot */ }
+    },
     setUnread(on) { state.unread = !!on; document.querySelectorAll('[data-dot]').forEach(d => { d.hidden = !state.unread; }); },
     rerender: render,
     get labs() { return state.labs; },

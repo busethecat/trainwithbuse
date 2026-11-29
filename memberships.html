@@ -95,7 +95,7 @@ const T = {
         endNote: d => `<b>Your membership ends on ${d}.</b> You can join every class until then and won't be charged again. Changed your mind? Undo any time before that date.`,
         yearNote: d => `<b>Your 12 months end on ${d}.</b> Annual memberships never renew automatically — you'll get an email 30 days before the end if you'd like another year.`,
         manage: 'Manage membership', manageSub: 'card, billing address ↗', cancel: 'Cancel membership', undo: 'Undo cancellation', undoSub: 'same price',
-        none: 'You have no Live Classes membership.', see: 'See Live Classes →', payK: 'Payments & invoices', noPay: 'No payments yet.', paid: 'Paid', open: 'Open', inv: 'Invoice',
+        none: 'You have no Live Classes membership.', see: 'See Live Classes →', payK: 'Payments & invoices', noPay: 'No payments yet.', paid: 'Paid', open: 'Open', inv: 'Invoice', receipt: 'Receipt',
         sheetT: 'Cancel your membership?', sheetP: d => `It ends on <b>${d}</b>, the last day you've already paid for. Nothing stops today:`,
         sheetL: d => [`Join every class until ${d}.`, "You won't be charged again.", 'Undo any time until then — your price stays.'],
         why: 'Why are you leaving? (optional)', reasons: { no_time: 'No time right now', price: 'The price', not_expected: 'Not what I expected', other: 'Something else' },
@@ -105,7 +105,7 @@ const T = {
         endNote: d => `<b>Deine Mitgliedschaft endet am ${d}.</b> Bis dahin kannst du alle Kurse besuchen, danach wird nichts mehr abgebucht. Du kannst die Kündigung bis dahin jederzeit zurücknehmen.`,
         yearNote: d => `<b>Deine 12 Monate enden am ${d}.</b> Jahresmitgliedschaften verlängern sich nie automatisch — 30 Tage vor dem Ende bekommst du eine E-Mail, falls du ein weiteres Jahr möchtest.`,
         manage: 'Mitgliedschaft verwalten', manageSub: 'Karte, Rechnungsadresse ↗', cancel: 'Mitgliedschaft hier kündigen', undo: 'Kündigung zurücknehmen', undoSub: 'gleicher Preis',
-        none: 'Du hast keine Live-Classes-Mitgliedschaft.', see: 'Zu den Live Classes →', payK: 'Zahlungen & Rechnungen', noPay: 'Noch keine Zahlungen.', paid: 'Bezahlt', open: 'Offen', inv: 'Rechnung',
+        none: 'Du hast keine Live-Classes-Mitgliedschaft.', see: 'Zu den Live Classes →', payK: 'Zahlungen & Rechnungen', noPay: 'Noch keine Zahlungen.', paid: 'Bezahlt', open: 'Offen', inv: 'Rechnung', receipt: 'Beleg',
         sheetT: 'Mitgliedschaft kündigen?', sheetP: d => `Sie endet am <b>${d}</b>, zum Ende des bereits bezahlten Zeitraums:`,
         sheetL: d => [`Bis ${d} kannst du alle Kurse besuchen.`, 'Es wird nichts mehr abgebucht.', 'Bis dahin kannst du die Kündigung zurücknehmen — dein Preis bleibt.'],
         why: 'Warum gehst du? (optional)', reasons: { no_time: 'Gerade keine Zeit', price: 'Der Preis', not_expected: 'Nicht, was ich erwartet habe', other: 'Etwas anderes' },
@@ -115,7 +115,7 @@ const T = {
         endNote: d => `<b>Üyeliğin ${d} tarihinde sona eriyor.</b> O güne kadar tüm derslere katılabilirsin ve başka ödeme alınmaz. Fikrini değiştirirsen o tarihe kadar geri alabilirsin.`,
         yearNote: d => `<b>12 aylık üyeliğin ${d} tarihinde bitiyor.</b> Yıllık üyelikler asla otomatik yenilenmez — bitişten 30 gün önce, istersen bir yıl daha için e-posta alırsın.`,
         manage: 'Üyeliği yönet', manageSub: 'kart, fatura adresi ↗', cancel: 'Üyeliği iptal et', undo: 'İptali geri al', undoSub: 'aynı fiyat',
-        none: 'Live Classes üyeliğin yok.', see: "Live Classes'a göz at →", payK: 'Ödemeler ve faturalar', noPay: 'Henüz ödeme yok.', paid: 'Ödendi', open: 'Açık', inv: 'Fatura',
+        none: 'Live Classes üyeliğin yok.', see: "Live Classes'a göz at →", payK: 'Ödemeler ve faturalar', noPay: 'Henüz ödeme yok.', paid: 'Ödendi', open: 'Açık', inv: 'Fatura', receipt: 'Makbuz',
         sheetT: 'Üyeliğini iptal etmek mi istiyorsun?', sheetP: d => `Üyeliğin <b>${d}</b> tarihinde, ödediğin son günde sona erer. Bugün hiçbir şey durmaz:`,
         sheetL: d => [`${d} tarihine kadar tüm derslere katılabilirsin.`, 'Başka ödeme alınmaz.', 'O tarihe kadar geri alabilirsin — fiyatın aynı kalır.'],
         why: 'Neden ayrılıyorsun? (isteğe bağlı)', reasons: { no_time: 'Şu an zamanım yok', price: 'Fiyat', not_expected: 'Beklediğim gibi değildi', other: 'Başka bir sebep' },
@@ -220,7 +220,7 @@ async function loadPayments() {
     const { payments } = await api('/membership/payments');
     box.innerHTML = payments.length ? payments.map(p => `<div class="pay-row"><div>${esc(dmy(p.date))}<small>${esc(p.description)} · ${esc(p.currency === 'EUR' ? '€' : p.currency + ' ')}${p.amount.toFixed(2)}</small></div>
       <span class="paid ${p.status === 'paid' ? '' : 'open'}">${esc(p.status === 'paid' ? T.paid : T.open)}</span>
-      ${p.pdf || p.url ? `<a href="${esc(p.pdf || p.url)}" target="_blank" rel="noopener">${esc(T.inv)} ↓</a>` : '<span></span>'}</div>`).join('')
+      ${p.pdf || p.url ? `<a href="${esc(p.pdf || p.url)}" target="_blank" rel="noopener">${esc(p.receipt ? T.receipt : T.inv)} ↓</a>` : '<span></span>'}</div>`).join('')
       : `<div class="empty">${esc(T.noPay)}</div>`;
   } catch (err) {
     console.error(err);
@@ -243,6 +243,7 @@ async function load() {
   if (!session) { window.location.href = 'login.html'; return; }
   // Same navigation as the dashboard; Labs shows for Lab owners or once Lab sales open
   MemberShell.mount({ active: 'memberships', onDashboard: false, name: (session.user.user_metadata?.full_name || '').trim() });
+  MemberShell.checkInbox(session.user.id);
   sb.from('purchases').select('course_id').eq('user_id', session.user.id).then(({ data: rows }) => {
     const ownsLab = (rows || []).some(r => ['movement', 'sculpt', 'strength', 'metabolic'].some(l => r.course_id === l || r.course_id.startsWith(l + '-')));
     MemberShell.setLabs((typeof LAB_SALES_OPEN !== 'undefined' && LAB_SALES_OPEN) || ownsLab);

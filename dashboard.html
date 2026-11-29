@@ -623,7 +623,7 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
 
 <!-- ── PAGES ──
      member-shell.js draws the sidebar (desktop) and the tab bar (mobile);
-     dashboard-views.js routes #today / #classes / #progress / #labs / #inbox / #profile / #me
+     dashboard-views.js routes #today / #classes (incl. 1:1 coaching) / #progress / #labs / #inbox / #profile / #me
      and moves the panels that used to be menu pop-ups into these pages. -->
 <div class="page">
   <!-- Today: rendered by dashboard-home.js from api_me_dashboard -->
@@ -631,9 +631,12 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
 
   <section class="view" data-view="classes" hidden>
     <div class="view-head"><h1 data-vt="classes"></h1><p data-vt="classesSub"></p></div>
-    <div class="vtabs" role="tablist" data-tabs="classes"><button role="tab" data-tab="schedule" data-vt="tSchedule"></button><button role="tab" data-tab="upcoming" data-vt="tUpcoming"></button></div>
+    <div class="vtabs" role="tablist" data-tabs="classes"><button role="tab" data-tab="schedule" data-vt="tSchedule"></button><button role="tab" data-tab="upcoming" data-vt="tUpcoming"></button><button role="tab" data-tab="coaching" data-vt="tCoaching"></button></div>
     <div class="vpanel vcard" role="tabpanel" data-panel="classes/schedule" id="hostSchedule"></div>
     <div class="vpanel vcard" role="tabpanel" data-panel="classes/upcoming" id="hostUpcoming"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="classes/coaching"><div class="vcard-k" data-vt="kCoaching"></div><div class="vcard-h" data-vt="coachingH"></div><p class="vnote" data-vt="coachingP"></p>
+      <div class="vlist"><a href="booking.html"><div><span data-vt="book"></span><small data-vt="bookSub"></small></div><span class="go">→</span></a>
+        <a href="booking.html#my-bookings"><div><span data-vt="myBookings"></span><small data-vt="myBookingsSub"></small></div><span class="go">→</span></a></div></div>
   </section>
 
   <section class="view" data-view="progress" hidden>
@@ -669,10 +672,6 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
       </div></div>
     <div class="vcard"><div class="vcard-k" data-vt="kEmail"></div><div id="prefsBox"></div><div class="vmsg" id="prefsMsg" role="status"></div></div>
     <div class="vcard"><div class="vcard-k" data-vt="kInvite"></div><div id="hostReferral"></div></div>
-    <div class="vcard"><div class="vcard-k" data-vt="kCoaching"></div>
-      <div class="vlist"><a href="booking.html"><div><span data-vt="book"></span><small data-vt="bookSub"></small></div><span class="go">→</span></a>
-        <a href="booking.html#my-bookings"><div><span data-vt="myBookings"></span><small data-vt="myBookingsSub"></small></div><span class="go">→</span></a></div></div>
-    <div class="vcard"><div class="vcard-k" data-vt="kHistory"></div><div id="hostInvoices"></div></div>
     <div class="vcard"><div class="vcard-k" data-vt="kHelp"></div>
       <div class="vlist"><button type="button" onclick="openModal('faqModal')"><span>FAQ</span><span class="go">›</span></button>
         <a href="mailto:hello@trainwithbuse.com"><div><span data-vt="contact"></span><small>hello@trainwithbuse.com</small></div><span class="go">›</span></a>

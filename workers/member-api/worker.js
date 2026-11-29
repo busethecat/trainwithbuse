@@ -1,10 +1,10 @@
-// Member API — v1.1
+// Member API — v1.2
 // Source of truth: workers/member-api/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
 // Routes (JSON; CORS for trainwithbuse.com and www):
 //   POST /membership/portal     member → Stripe Customer Portal link
-//   GET  /membership/payments   member → payments & invoices (our products only)
+//   GET  /membership/payments   member → all payments: invoices + paid one-off checkouts (our products only)
 //   POST /membership/cancel     member → end the monthly membership at period end ({ reason? })
 //   POST /membership/undo       member → undo that, until the last day
 //   POST /public/cancel         anyone → §312k cancellation form (no login)
@@ -190,17 +190,39 @@ async function routePortal(env, member) {
   return json({ url: session.url });
 }
 
+// The member's whole purchase history, our products only: invoices (memberships, and
+// one-off payments with an invoice) plus paid one-off checkouts without an invoice
+// (Labs, coaching, annual). Checkouts are also found by the account email, so
+// purchases made before the Stripe customer was linked show up too.
 async function routePayments(env, member) {
   const customers = await memberCustomers(env, member.id);
-  const payments = [];
+  const payments = [], seenInvoices = new Set(), seenSessions = new Set();
   for (const customer of customers) {
     const invoices = await stripe(env, 'GET', `invoices?customer=${encodeURIComponent(customer)}&limit=24`);
     for (const inv of invoices.data || []) {
       const lines = (inv.lines?.data || []).filter(l => OUR_PRICES[l.price?.id]);
       if (!lines.length || inv.status === 'draft') continue;   // never shows Substack or drafts
+      seenInvoices.add(inv.id);
       payments.push({
         date: berlinDate(new Date(inv.created * 1000)), amount: inv.total / 100, currency: (inv.currency || 'eur').toUpperCase(),
         description: OUR_PRICES[lines[0].price.id], status: inv.status, pdf: inv.invoice_pdf || null, url: inv.hosted_invoice_url || null,
+      });
+    }
+  }
+  const lookups = [...customers.map(c => `customer=${encodeURIComponent(c)}`)];
+  if (member.email) lookups.push(`customer_details[email]=${encodeURIComponent(member.email)}`);
+  for (const q of lookups) {
+    const sessions = await stripe(env, 'GET', `checkout/sessions?${q}&status=complete&limit=24&expand[]=data.line_items&expand[]=data.payment_intent.latest_charge`);
+    for (const s of sessions.data || []) {
+      if (seenSessions.has(s.id) || s.mode !== 'payment' || s.payment_status !== 'paid') continue;
+      if (s.invoice && seenInvoices.has(typeof s.invoice === 'string' ? s.invoice : s.invoice.id)) continue;
+      const line = (s.line_items?.data || []).find(l => OUR_PRICES[l.price?.id]);
+      if (!line) continue;
+      seenSessions.add(s.id);
+      const charge = s.payment_intent?.latest_charge;
+      payments.push({
+        date: berlinDate(new Date(s.created * 1000)), amount: (s.amount_total || 0) / 100, currency: (s.currency || 'eur').toUpperCase(),
+        description: OUR_PRICES[line.price.id], status: 'paid', pdf: null, url: (charge && charge.receipt_url) || null, receipt: true,
       });
     }
   }

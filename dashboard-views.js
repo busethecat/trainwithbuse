@@ -3,18 +3,20 @@
 // dashboard-home.js). The old drawer menu had ~20 items opening pop-ups;
 // they now live as pages with tabs or sections. Nothing was removed:
 //   #today                 home (dashboard-home.js)
-//   #classes/schedule|upcoming
+//   #classes/schedule|upcoming|coaching   ("Classes & Coaching"; 1:1 booking links)
 //   #progress/badges|lessons|notes|report
 //   #labs/discover|purchases|favorites|remaining   (members with a Lab, or LAB_SALES_OPEN)
 //   #inbox                 messages from Buse
 //   #profile               personal info, language, email preferences, invite a friend,
-//                          1:1 coaching, purchase history, help & legal, sign out
+//                          help & legal, sign out
+//   memberships.html       plan, renewal and the whole purchase history (one place)
 //   #me                    mobile "Me" tab: Inbox, My memberships, Profile, Labs, Sign out
 // The panels keep their element ids, so the existing render functions work unchanged;
 // openModal() for those ids now navigates to the page instead of opening a pop-up.
 // ============================================================
 const VIEW_T = {
-  en: { classes: 'Live Classes', classesSub: 'Four live classes a week · Berlin time', tSchedule: 'Schedule', tUpcoming: 'Upcoming',
+  en: { classes: 'Classes & Coaching', classesSub: 'Four live classes a week and 1:1 sessions with Buse · Berlin time', tSchedule: 'Schedule', tUpcoming: 'Upcoming', tCoaching: '1:1 Coaching',
+        coachingH: 'Personal sessions with Buse', coachingP: 'Online via Zoom or in person in Berlin. Request a time and Buse confirms it by email.',
         progress: 'Progress', progressSub: 'Badges, lessons, notes and your report', tBadges: 'Badges', tLessons: 'Completed lessons', tNotes: 'Notes & body', tReport: 'Share report',
         labs: 'Labs', labsSub: 'The Lab System', tDiscover: 'Discover', tPurchases: 'My purchases', tFavs: 'Favorites', tRemaining: 'Remaining lessons',
         discoverH: 'Four Labs, three levels each', discoverP: 'Movement, Sculpt, Strength and Metabolic — each Lab has Foundation, Intermediate and Advanced, with 12 lessons per level.', discoverBtn: 'Explore all Labs',
@@ -23,7 +25,8 @@ const VIEW_T = {
         saved: 'Saved', saveErr: 'Could not save. Please try again.', kInvite: 'Invite a friend', kCoaching: '1:1 Coaching', book: 'Book a session', bookSub: 'Request your 1:1 with Buse',
         myBookings: 'My bookings', myBookingsSub: 'Your session requests', kHistory: 'Purchase history', kHelp: 'Help & legal', contact: 'Contact', terms: 'Terms of use',
         privacy: 'Privacy', myData: 'My data', myDataSub: 'View or delete your data', signOut: 'Sign out' },
-  de: { classes: 'Live Classes', classesSub: 'Vier Live-Classes pro Woche · Berliner Zeit', tSchedule: 'Zeitplan', tUpcoming: 'Demnächst',
+  de: { classes: 'Classes & Coaching', classesSub: 'Vier Live-Classes pro Woche und 1:1-Sessions mit Buse · Berliner Zeit', tSchedule: 'Zeitplan', tUpcoming: 'Demnächst', tCoaching: '1:1 Coaching',
+        coachingH: 'Persönliche Sessions mit Buse', coachingP: 'Online über Zoom oder vor Ort in Berlin. Frag einen Termin an, Buse bestätigt ihn per E-Mail.',
         progress: 'Fortschritt', progressSub: 'Abzeichen, Lektionen, Notizen und dein Bericht', tBadges: 'Abzeichen', tLessons: 'Abgeschlossene Lektionen', tNotes: 'Notizen & Körper', tReport: 'Bericht teilen',
         labs: 'Labs', labsSub: 'The Lab System', tDiscover: 'Entdecken', tPurchases: 'Meine Käufe', tFavs: 'Favoriten', tRemaining: 'Offene Lektionen',
         discoverH: 'Vier Labs mit je drei Stufen', discoverP: 'Movement, Sculpt, Strength und Metabolic — jedes Lab hat Foundation, Intermediate und Advanced mit je 12 Lektionen.', discoverBtn: 'Alle Labs ansehen',
@@ -32,7 +35,8 @@ const VIEW_T = {
         saved: 'Gespeichert', saveErr: 'Speichern hat nicht geklappt. Bitte versuch es noch einmal.', kInvite: 'Freundin einladen', kCoaching: '1:1 Coaching', book: 'Session buchen', bookSub: 'Frag deine 1:1-Session mit Buse an',
         myBookings: 'Meine Buchungen', myBookingsSub: 'Deine Session-Anfragen', kHistory: 'Kaufhistorie', kHelp: 'Hilfe & Rechtliches', contact: 'Kontakt', terms: 'Nutzungsbedingungen',
         privacy: 'Datenschutz', myData: 'Meine Daten', myDataSub: 'Daten ansehen oder löschen', signOut: 'Abmelden' },
-  tr: { classes: 'Live Classes', classesSub: 'Haftada dört canlı ders · Berlin saati', tSchedule: 'Program', tUpcoming: 'Yaklaşan',
+  tr: { classes: 'Dersler & Koçluk', classesSub: 'Haftada dört canlı ders ve Buse ile birebir seanslar · Berlin saati', tSchedule: 'Program', tUpcoming: 'Yaklaşan', tCoaching: 'Birebir Koçluk',
+        coachingH: 'Buse ile kişisel seanslar', coachingP: "Zoom üzerinden online ya da Berlin'de yüz yüze. Bir zaman talep et, Buse e-postayla onaylar.",
         progress: 'İlerleme', progressSub: 'Rozetler, dersler, notlar ve raporun', tBadges: 'Rozetler', tLessons: 'Tamamlanan dersler', tNotes: 'Notlar & vücut', tReport: 'Raporu paylaş',
         labs: "Lab'ler", labsSub: 'The Lab System', tDiscover: 'Keşfet', tPurchases: 'Satın aldıklarım', tFavs: 'Favoriler', tRemaining: 'Kalan dersler',
         discoverH: "Dört Lab, her biri üç seviye", discoverP: "Movement, Sculpt, Strength ve Metabolic — her Lab'de Foundation, Intermediate ve Advanced seviyeleri, seviye başına 12 ders.", discoverBtn: "Tüm Lab'leri keşfet",
@@ -49,15 +53,15 @@ const MOVED_PANELS = {
   liveClassesModal: 'hostSchedule', upcomingModal: 'hostUpcoming',
   badgesModal: 'hostBadges', completedModal: 'hostCompleted', notesModal: 'hostNotes', progressReportModal: 'hostReport',
   purchasesModal: 'hostPurchases', favsModal: 'hostFavs', remainingModal: 'hostRemaining',
-  profileModal: 'hostProfile', referralModal: 'hostReferral', invoicesModal: 'hostInvoices',
+  profileModal: 'hostProfile', referralModal: 'hostReferral',
 };
 const MODAL_ROUTES = {
   liveClassesModal: 'classes/schedule', upcomingModal: 'classes/upcoming',
   badgesModal: 'progress/badges', completedModal: 'progress/lessons', notesModal: 'progress/notes', progressReportModal: 'progress/report',
   purchasesModal: 'labs/purchases', favsModal: 'labs/favorites', remainingModal: 'labs/remaining',
-  profileModal: 'profile', referralModal: 'profile', invoicesModal: 'profile',
+  profileModal: 'profile', referralModal: 'profile',
 };
-const TABS = { classes: ['schedule', 'upcoming'], progress: ['badges', 'lessons', 'notes', 'report'], labs: ['discover', 'purchases', 'favorites', 'remaining'] };
+const TABS = { classes: ['schedule', 'upcoming', 'coaching'], progress: ['badges', 'lessons', 'notes', 'report'], labs: ['discover', 'purchases', 'favorites', 'remaining'] };
 // What each page / tab draws when it is shown (the same functions the pop-ups used)
 const PANEL_RENDER = {
   'classes/schedule': () => renderLiveClasses(),
@@ -70,7 +74,7 @@ const PANEL_RENDER = {
   'labs/favorites': () => renderFavs(),
   'labs/remaining': () => renderRemaining(),
   inbox: () => markInboxRead(),
-  profile: () => { loadProfile(); renderReferralModal(); renderInvoices(); renderPrefs(); },
+  profile: () => { loadProfile(); renderReferralModal(); renderPrefs(); },
   me: () => renderMe(),
 };
 
@@ -119,6 +123,8 @@ function go(route) {
 // Pop-ups that became pages navigate instead; the rest (FAQ, legal, My data, booking…) stay pop-ups
 const _openModalPopup = openModal;
 openModal = function (id) {
+  // Purchase history lives in My memberships only
+  if (id === 'invoicesModal') { location.href = 'memberships.html'; return; }
   if (MODAL_ROUTES[id]) {
     const sameView = (location.hash.replace(/^#/, '') || 'today').split('/')[0] === MODAL_ROUTES[id].split('/')[0];
     go(MODAL_ROUTES[id]);
