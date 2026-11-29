@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="member-shell.css">
+<script src="member-shell.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2D2A2E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,6 +21,9 @@
 body { font-family: var(--twb-font-body); font-weight: 300; background: var(--twb-cream); color: var(--twb-charcoal); min-height: 100vh; }
 [hidden] { display: none !important; }
 .wrap { max-width: 560px; margin: 0 auto; padding: 32px 16px 64px; }
+@media (max-width: 1023px) { .wrap { padding-top: 12px; } }
+/* The sidebar / tab bar replace the back link */
+body.has-shell .back { display: none; }
 .back { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--twb-charcoal-2); text-decoration: none; margin-bottom: 18px; }
 h1 { font-family: var(--twb-font-display); font-weight: 500; font-size: 36px; line-height: 1.1; }
 .sub { font-size: 13px; color: var(--twb-ink-soft); margin: 4px 0 20px; }
@@ -227,6 +232,8 @@ async function load() {
   const { data, error } = await sb.rpc('api_me_dashboard');
   if (error) { document.getElementById('planBox').innerHTML = `<div class="err">${esc(T.err)}</div>`; return; }
   membership = data.membership;
+  const live = data.member && data.member.has_live_classes && membership && ['active', 'trialing', 'paid', 'past_due'].includes(membership.status);
+  MemberShell.setMember({ plan: live ? membership.plan || 'standard' : null });
   renderPlan();
 }
 
@@ -234,6 +241,12 @@ async function load() {
   const { data } = await sb.auth.getSession();
   session = data.session;
   if (!session) { window.location.href = 'login.html'; return; }
+  // Same navigation as the dashboard; Labs shows for Lab owners or once Lab sales open
+  MemberShell.mount({ active: 'memberships', onDashboard: false, name: (session.user.user_metadata?.full_name || '').trim() });
+  sb.from('purchases').select('course_id').eq('user_id', session.user.id).then(({ data: rows }) => {
+    const ownsLab = (rows || []).some(r => ['movement', 'sculpt', 'strength', 'metabolic'].some(l => r.course_id === l || r.course_id.startsWith(l + '-')));
+    MemberShell.setLabs((typeof LAB_SALES_OPEN !== 'undefined' && LAB_SALES_OPEN) || ownsLab);
+  }, () => {});
   await Promise.all([load(), loadPayments()]);
 })();
 </script>

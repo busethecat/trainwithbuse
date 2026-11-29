@@ -11,6 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="dashboard-home.css">
+<link rel="stylesheet" href="member-shell.css">
+<script src="member-shell.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2D2A2E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -619,197 +621,72 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
 <body>
 
 
-<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
-
-<!-- ── SIDEBAR ── -->
-<aside class="sidebar" id="sidebar">
-
-
-  <div class="sb-top">
-    <div class="sb-user">
-      <div class="sb-avatar" id="sbAvatar">B</div>
-      <div>
-        <div class="sb-user-name" id="sbName">—</div>
-        <div class="sb-user-email" id="sbEmail">—</div>
-      </div>
-    </div>
-    <button class="sb-close" onclick="closeSidebar()">✕</button>
-  </div>
-
-  <div class="sb-section">
-    <div class="sb-section-title" id="sb_myAccount">My Account</div>
-    <div class="sb-item" onclick="openModal('profileModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-      <div><div class="sb-item-label" id="sb_profile">Personal Info</div><div class="sb-item-sub" id="sb_profileSub">Age, height, weight, goals</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('notesModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-      <div><div class="sb-item-label" id="sb_notes">My Notes</div><div class="sb-item-sub" id="sb_notesSub">Journal & body tracking</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('favsModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-      <div><div class="sb-item-label" id="sb_favs">Favorites</div><div class="sb-item-sub" id="sb_favsSub">Saved lessons</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('completedModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-      <div><div class="sb-item-label" id="sb_completed">Completed Lessons</div><div class="sb-item-sub" id="sbCompletedSub">—</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('remainingModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-      <div><div class="sb-item-label" id="sb_remaining">Remaining Lessons</div><div class="sb-item-sub" id="sbRemainingSub">—</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <a class="sb-item" href="memberships.html">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
-      <div><div class="sb-item-label" id="sb_invoices">My Invoices</div><div class="sb-item-sub" id="sb_invoicesSub">Purchase history</div></div>
-      <span class="sb-item-arrow">›</span>
-    </a>
-    <div class="sb-item" id="upcomingItem" onclick="openModal('upcomingModal')" style="display:none">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-      <div><div class="sb-item-label" id="sb_upcoming">Upcoming Classes</div><div class="sb-item-sub" id="sb_upcomingSub">Your live schedule</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-  </div>
-
-  <div class="sb-section">
-    <div class="sb-section-title" id="sb_achievementsTitle">Achievements</div>
-    <div class="sb-item" onclick="openModal('badgesModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></div>
-      <div><div class="sb-item-label" id="sb_badges">My Badges</div><div class="sb-item-sub" id="sb_badgesSub">Your achievements</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('progressReportModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
-      <div><div class="sb-item-label" id="sb_shareProgress">Share Progress</div><div class="sb-item-sub" id="sb_shareProgressSub">Monthly report</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('referralModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-      <div><div class="sb-item-label" id="sb_referral">Invite a Friend</div><div class="sb-item-sub" id="sb_referralSub">Share your link</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-  </div>
-
-  <div class="sb-section">
-    <div class="sb-section-title" id="sb_labsTitle">The Lab</div>
-    <a class="sb-item" href="programs.html">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14l-2-2 5-5"/><path d="M11 4l2 2-5 5"/></svg></div>
-      <div><div class="sb-item-label" id="sb_discoverLabs">Discover Labs</div><div class="sb-item-sub" id="sb_discoverLabsSub">Explore all programs</div></div>
-      <span class="sb-item-arrow">›</span>
-    </a>
-    <div class="sb-item" onclick="openModal('purchasesModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v10l3 7H6l3-7V3z"/><line x1="6" y1="14" x2="18" y2="14"/></svg></div>
-      <div><div class="sb-item-label" id="sb_myPurchases">My Lab Purchases</div><div class="sb-item-sub" id="sb_myPurchasesSub">Your active labs</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-  </div>
-
-  <div class="sb-section">
-    <div class="sb-section-title" id="sb_liveTitle">Live Classes</div>
-    <div class="sb-item" onclick="openModal('liveClassesModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-      <div><div class="sb-item-label" id="sb_liveClasses">Live Classes</div><div class="sb-item-sub" id="sb_liveClassesSub">Join Booty, Flex, Power & Core</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-  </div>
-  <div class="sb-section">
-    <div class="sb-section-title">1:1 Sessions</div>
-    <a class="sb-item" href="booking.html">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-      <div><div class="sb-item-label">Book a Session</div><div class="sb-item-sub">Request your 1:1 with Buse</div></div>
-      <span class="sb-item-arrow">›</span>
-    </a>
-    <a class="sb-item" href="booking.html#my-bookings">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
-      <div><div class="sb-item-label">My Bookings</div><div class="sb-item-sub">View your session requests</div></div>
-      <span class="sb-item-arrow">›</span>
-    </a>
-  </div>
-
-  <div class="sb-section">
-    <div class="sb-section-title" id="sb_support">Support</div>
-    <div class="sb-item" onclick="openModal('faqModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-      <div><div class="sb-item-label">FAQ</div><div class="sb-item-sub" id="sb_faqSub">Frequently asked questions</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <a class="sb-item" href="mailto:hello@trainwithbuse.com">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-      <div><div class="sb-item-label" id="sb_contact">Contact</div><div class="sb-item-sub">hello@trainwithbuse.com</div></div>
-      <span class="sb-item-arrow">›</span>
-    </a>
-  </div>
-
-  <div class="sb-section">
-    <div class="sb-section-title" id="sb_legal">Legal</div>
-    <div class="sb-item" onclick="openModal('rulesModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></div>
-      <div><div class="sb-item-label" id="sb_rules">Terms of Use</div><div class="sb-item-sub" id="sb_rulesSub">Course usage rules</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('privacyModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-      <div><div class="sb-item-label" id="sb_privacy">Privacy & Security</div><div class="sb-item-sub" id="sb_privacySub">Data protection</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-    <div class="sb-item" onclick="openModal('myDataModal')">
-      <div class="sb-item-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div>
-      <div><div class="sb-item-label" id="sb_myData">My Data</div><div class="sb-item-sub" id="sb_myDataSub">View or delete your data</div></div>
-      <span class="sb-item-arrow">›</span>
-    </div>
-  </div>
-
-  <div class="sb-foot">
-    <button class="sb-logout" id="sbLogoutBtn" onclick="logout()">Sign Out</button>
-  </div>
-</aside>
-
-<!-- ── NAV ── -->
-<nav class="nav">
-  <div class="nav-left">
-    <a href="index.html" class="back-home">← Home</a>
-    <button class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></button>
-    <a href="index.html" class="nav-logo">
-      <span class="nav-logo-eyebrow">Train With</span>
-      <span class="nav-logo-main">BUSE</span>
-    </a>
-  </div>
-  <div class="nav-right">
-    <span class="user-pill" id="userName">—</span>
-    <!-- MESAJ BUTONU -->
-    <button class="nav-msg-btn" id="navMsgBtn" onclick="toggleInboxModal()" title="Messages from Buse">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span class="nav-msg-dot" id="navMsgDot" style="display:none"></span>
-    </button>
-    <div class="lang-switcher" id="langSwitcher">
-      <a class="lang-pill lang-pill-active" onclick="setLang('en');return false" href="#">EN</a>
-      <a class="lang-pill" onclick="setLang('tr');return false" href="#">TR</a>
-      <a class="lang-pill" onclick="setLang('de');return false" href="#">DE</a>
-    </div>
-    <button class="btn-out" id="logoutBtn" onclick="logout()">Sign Out</button>
-  </div>
-
-  <!-- INBOX MODAL -->
-  <div class="inbox-modal" id="inboxModal">
-    <div class="inbox-modal-header">
-      <div class="inbox-modal-title" id="inboxModalTitle">From Buse</div>
-      <button class="inbox-modal-close" onclick="toggleInboxModal()">✕</button>
-    </div>
-    <div class="inbox-modal-body" id="inboxModalBody">
-      <div style="text-align:center;padding:32px;color:var(--nude);font-size:13px">Loading...</div>
-    </div>
-  </div>
-  <div class="inbox-modal-overlay" id="inboxModalOverlay" onclick="toggleInboxModal()"></div>
-</nav>
-
-<!-- ── PAGE ── -->
+<!-- ── PAGES ──
+     member-shell.js draws the sidebar (desktop) and the tab bar (mobile);
+     dashboard-views.js routes #today / #classes / #progress / #labs / #inbox / #profile / #me
+     and moves the panels that used to be menu pop-ups into these pages. -->
 <div class="page">
-  <!-- Home (v2): rendered by dashboard-home.js from api_me_dashboard -->
-  <div class="home" id="home"></div>
+  <!-- Today: rendered by dashboard-home.js from api_me_dashboard -->
+  <section class="view" data-view="today"><div class="home" id="home"></div></section>
+
+  <section class="view" data-view="classes" hidden>
+    <div class="view-head"><h1 data-vt="classes"></h1><p data-vt="classesSub"></p></div>
+    <div class="vtabs" role="tablist" data-tabs="classes"><button role="tab" data-tab="schedule" data-vt="tSchedule"></button><button role="tab" data-tab="upcoming" data-vt="tUpcoming"></button></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="classes/schedule" id="hostSchedule"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="classes/upcoming" id="hostUpcoming"></div>
+  </section>
+
+  <section class="view" data-view="progress" hidden>
+    <div class="view-head"><h1 data-vt="progress"></h1><p data-vt="progressSub"></p></div>
+    <div class="vtabs" role="tablist" data-tabs="progress"><button role="tab" data-tab="badges" data-vt="tBadges"></button><button role="tab" data-tab="lessons" data-vt="tLessons"></button><button role="tab" data-tab="notes" data-vt="tNotes"></button><button role="tab" data-tab="report" data-vt="tReport"></button></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="progress/badges" id="hostBadges"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="progress/lessons" id="hostCompleted"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="progress/notes" id="hostNotes"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="progress/report" id="hostReport"></div>
+  </section>
+
+  <section class="view" data-view="labs" hidden>
+    <div class="view-head"><h1 data-vt="labs"></h1><p data-vt="labsSub"></p></div>
+    <div class="vtabs" role="tablist" data-tabs="labs"><button role="tab" data-tab="discover" data-vt="tDiscover"></button><button role="tab" data-tab="purchases" data-vt="tPurchases"></button><button role="tab" data-tab="favorites" data-vt="tFavs"></button><button role="tab" data-tab="remaining" data-vt="tRemaining"></button></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="labs/discover"><div class="vcard-k" data-vt="labsSub"></div><div class="vcard-h" data-vt="discoverH"></div><p class="vnote" data-vt="discoverP"></p>
+      <div class="vlist"><a href="programs.html"><span data-vt="discoverBtn"></span><span class="go">→</span></a></div></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="labs/purchases" id="hostPurchases"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="labs/favorites" id="hostFavs"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="labs/remaining" id="hostRemaining"></div>
+  </section>
+
+  <section class="view" data-view="inbox" hidden>
+    <div class="view-head"><h1 data-vt="inbox"></h1><p data-vt="inboxSub"></p></div>
+    <div class="vcard" style="margin-top:16px;padding-top:12px"><div class="inbox-modal-body" id="inboxModalBody"></div></div>
+  </section>
+
+  <section class="view" data-view="profile" hidden>
+    <div class="view-head"><h1 data-vt="profile"></h1></div>
+    <div class="vcard" style="margin-top:16px"><div class="vcard-k" data-vt="kPersonal"></div><div id="hostProfile"></div></div>
+    <div class="vcard"><div class="vcard-k" data-vt="kLang"></div>
+      <div class="vlang lang-switcher" id="langSwitcher">
+        <a class="lang-pill" onclick="setLang('en');return false" href="#">EN</a><a class="lang-pill" onclick="setLang('tr');return false" href="#">TR</a><a class="lang-pill" onclick="setLang('de');return false" href="#">DE</a>
+      </div></div>
+    <div class="vcard"><div class="vcard-k" data-vt="kEmail"></div><div id="prefsBox"></div><div class="vmsg" id="prefsMsg" role="status"></div></div>
+    <div class="vcard"><div class="vcard-k" data-vt="kInvite"></div><div id="hostReferral"></div></div>
+    <div class="vcard"><div class="vcard-k" data-vt="kCoaching"></div>
+      <div class="vlist"><a href="booking.html"><div><span data-vt="book"></span><small data-vt="bookSub"></small></div><span class="go">→</span></a>
+        <a href="booking.html#my-bookings"><div><span data-vt="myBookings"></span><small data-vt="myBookingsSub"></small></div><span class="go">→</span></a></div></div>
+    <div class="vcard"><div class="vcard-k" data-vt="kHistory"></div><div id="hostInvoices"></div></div>
+    <div class="vcard"><div class="vcard-k" data-vt="kHelp"></div>
+      <div class="vlist"><button type="button" onclick="openModal('faqModal')"><span>FAQ</span><span class="go">›</span></button>
+        <a href="mailto:hello@trainwithbuse.com"><div><span data-vt="contact"></span><small>hello@trainwithbuse.com</small></div><span class="go">›</span></a>
+        <button type="button" onclick="openModal('rulesModal')"><span data-vt="terms"></span><span class="go">›</span></button>
+        <button type="button" onclick="openModal('privacyModal')"><span data-vt="privacy"></span><span class="go">›</span></button>
+        <button type="button" onclick="openModal('myDataModal')"><div><span data-vt="myData"></span><small data-vt="myDataSub"></small></div><span class="go">›</span></button></div></div>
+    <div class="vcard"><div class="vlist"><button type="button" class="danger" onclick="logout()" id="profileSignOut"><span data-vt="signOut"></span></button></div></div>
+  </section>
+
+  <!-- Mobile "Me" tab -->
+  <section class="view" data-view="me" hidden>
+    <div class="me-head"><div class="avatar" id="meAvatar">·</div><div><b id="meName">—</b><span id="mePlan"></span></div></div>
+    <div class="vcard" style="margin-top:12px;padding-top:4px"><div class="vlist" id="meList"></div></div>
+  </section>
 </div><!-- /page -->
 
 <!-- ══════ MODALS ══════ -->
@@ -1229,8 +1106,8 @@ loadError:"We couldn't load your programs right now.",retry:'Try again',
   substackLoading:'Loading latest article...',
   substackEmpty:'No articles yet - check back soon.',
   substackRead:'Read ->',
-  completedSub:(n)=>`${n} lessons completed`,
-  remainingSub:(n)=>`${n} lessons remaining`,
+  completedSub:(n)=>`${n} ${n===1?'lesson':'lessons'} completed`,
+  remainingSub:(n)=>`${n} ${n===1?'lesson':'lessons'} remaining`,
   cycleSetupText:'Track your cycle for personalised training recommendations.',
   cycleSetupBtn:'Set Up',
   cycleDay:(n,len)=>`Day ${n} of ${len}`,
@@ -1597,8 +1474,8 @@ loadError:'Deine Programme konnten gerade nicht geladen werden.',retry:'Erneut v
   substackLoading:'Lade neuesten Artikel...',
   substackEmpty:'Noch keine Artikel - bald verfugbar.',
   substackRead:'Lesen ->',
-  completedSub:(n)=>`${n} Lektionen abgeschlossen`,
-  remainingSub:(n)=>`${n} Lektionen verbleibend`,
+  completedSub:(n)=>`${n} ${n===1?'Lektion':'Lektionen'} abgeschlossen`,
+  remainingSub:(n)=>`${n} ${n===1?'Lektion':'Lektionen'} verbleibend`,
   cycleSetupText:'Tracke deinen Zyklus fur personalisierte Trainingsempfehlungen.',
   cycleSetupBtn:'Einrichten',
   cycleDay:(n,len)=>`Tag ${n} von ${len}`,
@@ -1671,8 +1548,9 @@ function applyT(){
     'sb_myData','sb_myDataSub','m_myDataTag','m_myDataTitle',
     'sb_referral','sb_referralSub','m_referralTag','m_referralTitle','referralIntro','referralCopyBtn'];
   ids.forEach(k=>{const el=document.getElementById(k);if(el&&tl[k]!==undefined)el.textContent=tl[k];});
-  document.getElementById('logoutBtn').textContent=tl.logout;
-  document.getElementById('sbLogoutBtn').textContent=tl.logout;
+  // Navigation and page texts follow the language (member-shell.js, dashboard-views.js)
+  if(window.MemberShell)MemberShell.rerender();
+  if(window.applyViewTexts)applyViewTexts();
   const ni=document.getElementById('noteInput');if(ni)ni.placeholder=tl.notePh||'';
   const spb=document.getElementById('saveProfileBtn');if(spb)spb.textContent=tl.save||'Save';
   const snb=document.getElementById('saveNoteBtn');if(snb)snb.textContent=tl.saveNote||'Save Note';
@@ -1685,8 +1563,9 @@ document.querySelectorAll('#langSwitcher .lang-pill').forEach((p,i)=>p.classList
 // ══════════════════════════════
 // SIDEBAR
 // ══════════════════════════════
-function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sbOverlay').classList.add('open');document.body.style.overflow='hidden';}
-function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('open');document.body.style.overflow='';}
+// The old drawer menu is gone: navigation is the sidebar / tab bar (member-shell.js)
+function openSidebar(){}
+function closeSidebar(){}
 
 // ══════════════════════════════
 // MODALS
@@ -1712,7 +1591,7 @@ function openModal(id){
   if(id==='privacyModal')document.getElementById('privacyText').innerHTML=T[lang].privacy;
   if(id==='upcomingModal')renderUpcomingModal();
 }
-function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+function closeModal(id){const el=document.getElementById(id);if(el)el.classList.remove('open');document.body.style.overflow='';} // pop-ups that became pages are gone; closing them is a no-op
 document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeModal(el.id);}));
 
 // ══════════════════════════════
@@ -1778,10 +1657,8 @@ sb.auth.getSession().then(async ({data:{session}})=>{
   startIdleTimer();
   const name=currentUser.user_metadata?.full_name?.split(' ')[0]||currentUser.email?.split('@')[0]||'';
   window._userName=name;
-  document.getElementById('userName').textContent=name;
-  document.getElementById('sbName').textContent=currentUser.user_metadata?.full_name||name;
-  document.getElementById('sbEmail').textContent=currentUser.email;
-  document.getElementById('sbAvatar').textContent=name.charAt(0).toUpperCase();
+  // Sidebar / Me page: the full name from registration, never the email address
+  if(window.MemberShell)MemberShell.setMember({name:(currentUser.user_metadata?.full_name||'').trim()});
   await loadBuseInbox();
   // Purchases/progress (menu modals), then the home view from api_me_dashboard
   await loadData();
@@ -1822,16 +1699,16 @@ async function loadData(){
   let totalLeft=0;
   const liveIds=['live-lab-classes'];
   _purchases.forEach(id=>{if(!liveIds.includes(id)&&COURSES[id]&&COURSES[id].lessons.length>0){const d=_progress[id]?_progress[id].size:0;totalLeft+=COURSES[id].lessons.length-d;}});
-  document.getElementById('sbCompletedSub').textContent=t('completedSub')(totalDone);
-  document.getElementById('sbRemainingSub').textContent=t('remainingSub')(totalLeft);
+  window._lessonTotals={done:totalDone,left:totalLeft};
   if(liveIds.some(id=>_purchases.has(id))){
-    document.getElementById('upcomingItem').style.display='flex';
     await loadClassSessions();
   }
   window._loaded=true;
   renderBusePop();
   await loadCheckinState();
   await loadHome();
+  // Pages (Labs visibility, plan in the sidebar, the open tab) once the data is there
+  if(window.onDashboardData)onDashboardData();
 }
 
 function renderAll(){applyT();renderHome();}
@@ -2467,6 +2344,7 @@ function sessionLabel(s){
 
 function renderUpcomingBanner(){
   if(!_purchases.has('live-lab-classes'))return;
+  if(!document.getElementById('upcomingBanner'))return; // old home banner (v1); v2 shows the next class itself
   document.getElementById('upcomingBanner').style.display='flex';
   document.getElementById('upcomingEyebrow').textContent=t('upcomingEyebrow');
   const title=document.getElementById('upcomingTitle'),sub=document.getElementById('upcomingSub'),btn=document.getElementById('zoomBtn');
@@ -2913,8 +2791,7 @@ async function loadBuseInbox(){
     const unread = _inboxMessages.filter(m => !readSet.has(m.id));
 
     // Nav dot
-    const dot = document.getElementById('navMsgDot');
-    if(dot) dot.style.display = unread.length > 0 ? 'block' : 'none';
+    if(window.MemberShell) MemberShell.setUnread(unread.length > 0);
 
     renderInboxModal(readSet);
   }catch(e){console.warn('Inbox load error:',e);}
@@ -2959,25 +2836,18 @@ function addSmartNotification(id, titleObj, bodyObj){
   const readKey = 'twb_read_msgs_' + (currentUser?.id || '');
   const readSet = new Set(JSON.parse(localStorage.getItem(readKey) || '[]'));
   const unread = _inboxMessages.filter(m => !readSet.has(m.id));
-  const dot = document.getElementById('navMsgDot');
-  if(dot) dot.style.display = unread.length > 0 ? 'block' : 'none';
+  if(window.MemberShell) MemberShell.setUnread(unread.length > 0);
   renderInboxModal(readSet);
 }
 
-function toggleInboxModal(){
-  const modal = document.getElementById('inboxModal');
-  const overlay = document.getElementById('inboxModalOverlay');
-  const isOpen = modal.classList.toggle('open');
-  overlay.classList.toggle('open', isOpen);
-  if(isOpen){
-    // Mark all as read
-    const readKey = 'twb_read_msgs_' + (currentUser?.id || '');
-    const readSet = new Set(_inboxMessages.map(m => m.id));
-    localStorage.setItem(readKey, JSON.stringify([...readSet]));
-    const dot = document.getElementById('navMsgDot');
-    if(dot) dot.style.display = 'none';
-    renderInboxModal(readSet);
-  }
+// Inbox is a page now (#inbox); opening it marks everything as read
+function toggleInboxModal(){ location.hash='inbox'; }
+function markInboxRead(){
+  const readKey = 'twb_read_msgs_' + (currentUser?.id || '');
+  const readSet = new Set(_inboxMessages.map(m => m.id));
+  localStorage.setItem(readKey, JSON.stringify([...readSet]));
+  if(window.MemberShell) MemberShell.setUnread(false);
+  renderInboxModal(readSet);
 }
 
 function toggleBuseMsg(id){
@@ -3003,6 +2873,7 @@ function toggleBuseMsg(id){
 async function logout(){await sb.auth.signOut();localStorage.removeItem('twb_theme_gender');window.location.href='index.html';}
 </script>
 <script src="dashboard-home.js"></script>
+<script src="dashboard-views.js"></script>
 
 <!-- ========== BOOKING MODAL ========== -->
 <div class="modal-overlay" id="bookingModal" style="display:none;">

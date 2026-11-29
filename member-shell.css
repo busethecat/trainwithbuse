@@ -1,0 +1,115 @@
+/* ============================================================
+   Member area navigation (dashboard.html, memberships.html)
+   Desktop ≥ 1024 px: persistent dark sidebar, 232 px.
+   Mobile: top bar (logo + inbox) and a bottom tab bar.
+   Taken from design-preview/v1-reference.html (.d-side, .tabbar).
+   ============================================================ */
+:root { --shell-side: 232px; --shell-tabbar: 64px; }
+
+.shell-side { display: none; }
+.shell-top, .shell-tabbar { display: flex; }
+
+/* ── desktop sidebar ─────────────────────────────────────── */
+@media (min-width: 1024px) {
+  body.has-shell { padding-left: var(--shell-side); }
+  .shell-side {
+    position: fixed; inset: 0 auto 0 0; width: var(--shell-side); z-index: 300;
+    background: var(--twb-charcoal); color: var(--twb-cream);
+    padding: 28px 18px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+    font-family: var(--twb-font-body); font-weight: 300;
+  }
+  .shell-top, .shell-tabbar { display: none; }
+}
+.shell-side .d-logo { font-family: var(--twb-font-display); letter-spacing: 5px; font-size: 19px; font-weight: 600; color: var(--twb-cream); margin: 0 10px 28px; text-decoration: none; }
+.shell-side a { display: flex; align-items: center; gap: 12px; color: rgba(240,235,228,.7); text-decoration: none; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; position: relative; transition: background var(--twb-duration-fast) var(--twb-ease), color var(--twb-duration-fast) var(--twb-ease); }
+.shell-side a:hover { color: var(--twb-cream); background: rgba(240,235,228,.04); }
+.shell-side a svg { opacity: .8; flex-shrink: 0; }
+.shell-side a.on { background: rgba(240,235,228,.08); color: var(--twb-gold-light); }
+.shell-side a.on svg { opacity: 1; color: var(--twb-gold); }
+.shell-side a:focus-visible, .shell-tabbar a:focus-visible, .shell-top a:focus-visible { outline: 2px solid var(--twb-gold); outline-offset: 2px; }
+.shell-side .side-sep { height: 1px; background: rgba(240,235,228,.1); margin: 14px 8px; }
+.shell-side .side-member { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 12px; }
+.shell-side .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--twb-rose); display: grid; place-items: center; font-family: var(--twb-font-display); font-size: 18px; color: #fff; flex-shrink: 0; }
+.shell-side .side-member-text { font-size: 12.5px; line-height: 1.45; min-width: 0; }
+.shell-side .side-member-text b { font-weight: 400; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-side .side-member-text span { color: rgba(240,235,228,.5); }
+.shell-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--twb-rose); }
+.shell-side .shell-dot { left: 26px; top: 9px; border: 2px solid var(--twb-charcoal); box-sizing: content-box; }
+.shell-dot[hidden] { display: none; }
+
+/* ── mobile top bar ──────────────────────────────────────── */
+.shell-top { align-items: center; justify-content: space-between; padding: 18px 16px 6px; max-width: 1180px; margin: 0 auto; }
+.shell-top .d-logo { font-family: var(--twb-font-display); letter-spacing: 5px; font-size: 19px; font-weight: 600; color: var(--twb-charcoal); text-decoration: none; }
+.shell-top .d-iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--twb-line); background: #fff; display: grid; place-items: center; position: relative; color: var(--twb-charcoal); }
+.shell-top .d-iconbtn .shell-dot { top: 9px; right: 10px; border: 2px solid #fff; box-sizing: content-box; }
+
+/* ── mobile bottom tab bar ───────────────────────────────── */
+.shell-tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 300; justify-content: space-around;
+  background: rgba(255,250,247,.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--twb-line); padding: 10px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--twb-font-body);
+}
+.shell-tabbar a { font-size: 10px; letter-spacing: .5px; color: var(--twb-ink-soft); text-decoration: none; display: grid; justify-items: center; gap: 3px; min-width: 64px; position: relative; padding: 2px 0; }
+.shell-tabbar a.on { color: var(--twb-charcoal); }
+.shell-tabbar a.on svg { color: var(--twb-gold-deep); }
+.shell-tabbar .shell-dot { top: 0; left: calc(50% + 7px); border: 2px solid #FFFAF7; box-sizing: content-box; }
+@media (max-width: 1023px) {
+  body.has-shell { padding-bottom: calc(var(--shell-tabbar) + 20px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ── pages inside the dashboard ──────────────────────────── */
+.view[hidden] { display: none !important; }
+.view-head { padding-top: var(--twb-space-6); }
+.view-head h1 { font-family: var(--twb-font-display); font-weight: 500; font-size: var(--twb-display-md); line-height: 1.1; color: var(--twb-charcoal); }
+@media (min-width: 1024px) { .view-head h1 { font-size: var(--twb-display-lg); } }
+.view-head p { font-size: 13px; color: var(--twb-ink-soft); margin-top: 4px; }
+.vtabs { display: flex; gap: 6px; margin: 16px 0 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.vtabs::-webkit-scrollbar { display: none; }
+.vtabs button { flex-shrink: 0; border: 1px solid var(--twb-line-2); background: var(--twb-white); color: var(--twb-charcoal-2); border-radius: 50px; padding: 8px 15px; font-family: var(--twb-font-body); font-size: 12.5px; cursor: pointer; transition: all var(--twb-duration-fast) var(--twb-ease); }
+.vtabs button:hover { border-color: var(--twb-charcoal-2); }
+.vtabs button.on { background: var(--twb-charcoal); border-color: var(--twb-charcoal); color: var(--twb-cream); }
+.vpanel[hidden] { display: none !important; }
+.vcard { background: var(--twb-white); border-radius: var(--twb-radius-lg); box-shadow: var(--twb-shadow-card); padding: 6px 24px 18px; margin-bottom: 16px; }
+.vcard > .modal-b, .vcard .modal-b { padding: 14px 0 6px !important; }
+.vcard-k { font-size: var(--twb-text-xs); letter-spacing: var(--twb-tracking-label); text-transform: uppercase; color: var(--twb-ink-soft); padding-top: 18px; }
+.vcard-h { font-family: var(--twb-font-display); font-weight: 500; font-size: 22px; color: var(--twb-charcoal); margin-top: 2px; }
+.vcard p.vnote { font-size: 13px; color: var(--twb-charcoal-2); line-height: 1.6; margin: 8px 0 4px; }
+@media (max-width: 600px) { .vcard { padding: 4px 18px 14px; } }
+
+/* list rows (Me page, Profile help, coaching links) */
+.vlist { display: grid; }
+.vlist a, .vlist button { display: flex; align-items: center; gap: 14px; padding: 15px 2px; border: 0; border-bottom: 1px solid var(--twb-line); background: none; text-align: left; width: 100%; color: var(--twb-charcoal); text-decoration: none; font-family: var(--twb-font-body); font-size: 14px; font-weight: 300; cursor: pointer; position: relative; }
+.vlist > :last-child { border-bottom: 0; }
+.vlist svg { color: var(--twb-ink-soft); flex-shrink: 0; }
+.vlist small { display: block; font-size: 12px; color: var(--twb-ink-soft); margin-top: 1px; }
+.vlist .go { margin-left: auto; color: var(--twb-ink-soft); }
+.vlist .shell-dot { position: static; margin-left: 6px; }
+.vlist .danger { color: var(--twb-rose-dark); }
+
+/* switches (email preferences) and language pills */
+.vswitch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--twb-line); font-size: 14px; }
+.vswitch:last-child { border-bottom: 0; }
+.vswitch small { display: block; font-size: 12px; color: var(--twb-ink-soft); margin-top: 2px; }
+.vswitch input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 26px; background: var(--twb-line-2); position: relative; cursor: pointer; flex-shrink: 0; transition: background var(--twb-duration-fast) var(--twb-ease); }
+.vswitch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform var(--twb-duration-fast) var(--twb-ease); }
+.vswitch input:checked { background: var(--twb-gold); }
+.vswitch input:checked::after { transform: translateX(18px); }
+.vswitch input:focus-visible { outline: 2px solid var(--twb-gold); outline-offset: 2px; }
+.vlang { display: flex; gap: 6px; padding: 14px 0 6px; }
+.vlang .lang-pill { border: 1px solid var(--twb-line-2); border-radius: 50px; padding: 8px 16px; font-size: 12.5px; color: var(--twb-charcoal-2); text-decoration: none; letter-spacing: 1px; }
+.vlang .lang-pill.lang-pill-active { background: var(--twb-charcoal); border-color: var(--twb-charcoal); color: var(--twb-cream); }
+.vmsg { font-size: 12px; color: var(--twb-green); min-height: 18px; padding-top: 6px; }
+
+/* Me page header */
+.me-head { display: flex; align-items: center; gap: 14px; padding: 18px 0 6px; }
+.me-head .avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--twb-rose); display: grid; place-items: center; font-family: var(--twb-font-display); font-size: 24px; color: #fff; }
+.me-head b { font-weight: 400; font-size: 16px; display: block; }
+.me-head span { font-size: 12.5px; color: var(--twb-ink-soft); }
+
+/* Profile / Inbox / Me read better at a narrower measure */
+.view[data-view="profile"], .view[data-view="inbox"], .view[data-view="me"] { max-width: 760px; }
+/* Language pills on the Profile page (override the old top-bar switcher look) */
+.vlang.lang-switcher { background: none; border-radius: 0; padding: 14px 0 6px; gap: 6px; }
+.vlang .lang-pill { padding: 8px 16px; box-shadow: none; font-size: 12px; }
+.vlang .lang-pill.lang-pill-active { background: var(--twb-charcoal); color: var(--twb-cream); box-shadow: none; }

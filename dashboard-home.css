@@ -79,6 +79,8 @@
 .bar { border-radius: 6px 6px 3px 3px; background: rgba(193,132,139,.55); min-height: 4px; }
 .bar.met { background: linear-gradient(180deg, var(--twb-gold-light), var(--twb-gold)); }
 .bar.now:not(.met) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--twb-rose); }
+.act-empty { margin-top: 16px; padding: 22px 16px; border: 1px dashed rgba(230,213,170,.35); border-radius: 14px; font-size: 13px; color: rgba(240,235,228,.7); text-align: center; }
+.ci-purpose { font-size: 12.5px; color: var(--twb-ink-soft); margin: 4px 0 6px; }
 .bar-x { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 6px; font-size: 9.5px; color: rgba(240,235,228,.45); text-align: center; }
 .act-legend { display: flex; gap: 14px; margin-top: 12px; font-size: 11px; color: rgba(240,235,228,.6); flex-wrap: wrap; }
 .act-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }

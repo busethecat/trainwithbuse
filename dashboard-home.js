@@ -16,14 +16,15 @@ const HOME_T = {
     hintWait: '10 minutes before the start · Berlin time', hintOpen: 'Opens Zoom · counts towards your week',
     hintClosed: 'Joining closes 15 minutes after the start — coming in late means missing the warm-up, which raises the risk of injury. The recording stays up for 24 hours.',
     noClasses: 'No upcoming classes scheduled yet.', today: 'Today', tomorrow: 'Tomorrow',
-    actK: 'Last 12 weeks', details: 'Details', streak: 'weeks in a row with your goal met', totalClasses: 'classes in total', totalCoaching: 'coaching sessions',
-    met: n => `goal met (${n} weeks)`, below: 'below goal', now: 'now', goal: n => `Goal ${n}`,
-    progK: 'Progress', allBadges: (a, b) => `All badges · ${a} of ${b}`, seeAll: 'See all ›', toNext: (n, unit) => `${n} more ${unit} to go`,
-    unitClasses: 'classes', noBadges: 'Your first badge is one class away.',
+    actK: 'Last 12 weeks', actSince: d => `Since ${d}`, actEmpty: d => `Your chart starts in the week of ${d}.`, details: 'Details',
+    streak: n => (n === 1 ? 'week in a row with your goal met' : 'weeks in a row with your goal met'), totalClasses: n => (n === 1 ? 'class in total' : 'classes in total'), totalCoaching: n => (n === 1 ? 'coaching session' : 'coaching sessions'),
+    met: n => `goal met (${n} ${n === 1 ? 'week' : 'weeks'})`, below: 'below goal', now: 'now', goal: n => `Goal ${n}`,
+    progK: 'Progress', allBadges: (a, b) => `All badges · ${a} of ${b}`, seeAll: 'See all ›', toNext: n => (n === 1 ? '1 more class to go' : `${n} more classes to go`),
+    noBadges: 'Your first badge is one class away.',
     programsK: 'My programs', liveClasses: 'Live Classes', liveSub: '4 live classes a week', coaching: '1:1 Coaching', coachingSub: 'Book or manage a session',
     labSub: 'The Lab System', exploreClasses: 'Live Classes', exploreClassesSub: 'Train live with Buse, 4 times a week',
     exploreCoaching: '1:1 Online Coaching', exploreCoachingSub: 'Personal sessions with Buse',
-    ciK: 'Weekly check-in', energy: 'Energy', soreness: 'Soreness', motivation: 'Motivation', ciNote: 'Takes 10 seconds · only Buse sees it', save: 'Save', saved: 'Saved for this week',
+    ciK: 'Weekly check-in', energy: 'Energy', soreness: 'Soreness', motivation: 'Motivation', ciPurpose: 'Helps Buse adapt your training. Only Buse sees it.', ciNote: 'Takes 10 seconds', save: 'Save', saved: 'Saved for this week',
     dobK: 'Your birthday', dobQ: 'When is your birthday?', dobNote: 'So Buse can celebrate with you — and you get a small gift.', dobSave: 'Save', dobLater: 'Not now',
     dobErr: 'Please enter a valid date.', bdayK: 'Today', bdayH: n => `Happy birthday, <em>${n}.</em>`,
     bdayP: "Another year of showing up for yourself. I'm proud of you — enjoy today, and take the rest day if you want it. That counts too.",
@@ -43,14 +44,15 @@ const HOME_T = {
     hintWait: '10 Minuten vor Beginn · Berliner Zeit', hintOpen: 'Öffnet Zoom · zählt für deine Woche',
     hintClosed: 'Beitreten ist nur bis 15 Minuten nach Beginn möglich: Wer später kommt, verpasst das Aufwärmen, und das erhöht das Verletzungsrisiko. Die Aufzeichnung ist 24 Stunden verfügbar.',
     noClasses: 'Noch keine Kurse geplant.', today: 'Heute', tomorrow: 'Morgen',
-    actK: 'Letzte 12 Wochen', details: 'Details', streak: 'Wochen in Folge mit erreichtem Ziel', totalClasses: 'Classes insgesamt', totalCoaching: 'Coaching-Sessions',
-    met: n => `Ziel erreicht (${n} Wochen)`, below: 'unter dem Ziel', now: 'jetzt', goal: n => `Ziel ${n}`,
-    progK: 'Fortschritt', allBadges: (a, b) => `Alle Abzeichen · ${a} von ${b}`, seeAll: 'Alle ›', toNext: (n, unit) => `Noch ${n} ${unit}`,
-    unitClasses: 'Classes', noBadges: 'Dein erstes Abzeichen ist nur eine Class entfernt.',
+    actK: 'Letzte 12 Wochen', actSince: d => `Seit ${d}`, actEmpty: d => `Dein Verlauf beginnt in der Woche vom ${d}.`, details: 'Details',
+    streak: n => (n === 1 ? 'Woche in Folge mit erreichtem Ziel' : 'Wochen in Folge mit erreichtem Ziel'), totalClasses: n => (n === 1 ? 'Class insgesamt' : 'Classes insgesamt'), totalCoaching: n => (n === 1 ? 'Coaching-Session' : 'Coaching-Sessions'),
+    met: n => `Ziel erreicht (${n} ${n === 1 ? 'Woche' : 'Wochen'})`, below: 'unter dem Ziel', now: 'jetzt', goal: n => `Ziel ${n}`,
+    progK: 'Fortschritt', allBadges: (a, b) => `Alle Abzeichen · ${a} von ${b}`, seeAll: 'Alle ›', toNext: n => (n === 1 ? 'Noch 1 Class' : `Noch ${n} Classes`),
+    noBadges: 'Dein erstes Abzeichen ist nur eine Class entfernt.',
     programsK: 'Meine Programme', liveClasses: 'Live Classes', liveSub: '4 Live-Classes pro Woche', coaching: '1:1 Coaching', coachingSub: 'Session buchen oder verwalten',
     labSub: 'The Lab System', exploreClasses: 'Live Classes', exploreClassesSub: 'Live mit Buse trainieren, 4-mal pro Woche',
     exploreCoaching: '1:1 Online Coaching', exploreCoachingSub: 'Persönliche Sessions mit Buse',
-    ciK: 'Wöchentlicher Check-in', energy: 'Energie', soreness: 'Muskelkater', motivation: 'Motivation', ciNote: 'Dauert 10 Sekunden · nur Buse sieht es', save: 'Speichern', saved: 'Für diese Woche gespeichert',
+    ciK: 'Wöchentlicher Check-in', energy: 'Energie', soreness: 'Muskelkater', motivation: 'Motivation', ciPurpose: 'Hilft Buse, dein Training anzupassen. Nur Buse sieht es.', ciNote: 'Dauert 10 Sekunden', save: 'Speichern', saved: 'Für diese Woche gespeichert',
     dobK: 'Dein Geburtstag', dobQ: 'Wann hast du Geburtstag?', dobNote: 'Damit Buse mit dir feiern kann — und du bekommst ein kleines Geschenk.', dobSave: 'Speichern', dobLater: 'Später',
     dobErr: 'Bitte gib ein gültiges Datum ein.', bdayK: 'Heute', bdayH: n => `Alles Gute zum Geburtstag, <em>${n}.</em>`,
     bdayP: 'Wieder ein Jahr, in dem du für dich da warst. Ich bin stolz auf dich — genieß den Tag, und gönn dir ruhig den Ruhetag. Der zählt auch.',
@@ -70,14 +72,15 @@ const HOME_T = {
     hintWait: 'Başlangıçtan 10 dakika önce · Berlin saati', hintOpen: "Zoom'u açar · haftana sayılır",
     hintClosed: 'Katılım, dersin başlamasından 15 dakika sonra kapanır: geç katılmak ısınmayı kaçırmak demek ve bu sakatlanma riskini artırır. Kayıt 24 saat boyunca izlenebilir.',
     noClasses: 'Henüz planlanmış bir ders yok.', today: 'Bugün', tomorrow: 'Yarın',
-    actK: 'Son 12 hafta', details: 'Detaylar', streak: 'hafta üst üste hedefe ulaştın', totalClasses: 'ders toplam', totalCoaching: 'koçluk seansı',
+    actK: 'Son 12 hafta', actSince: d => `${d} tarihinden beri`, actEmpty: d => `Grafiğin ${d} haftasında başlıyor.`, details: 'Detaylar',
+    streak: () => 'hafta üst üste hedefe ulaştın', totalClasses: () => 'ders toplam', totalCoaching: () => 'koçluk seansı',
     met: n => `hedefe ulaşıldı (${n} hafta)`, below: 'hedefin altında', now: 'şimdi', goal: n => `Hedef ${n}`,
-    progK: 'İlerleme', allBadges: (a, b) => `Tüm rozetler · ${a} / ${b}`, seeAll: 'Tümü ›', toNext: (n, unit) => `${n} ${unit} kaldı`,
-    unitClasses: 'ders', noBadges: 'İlk rozetin sadece bir ders uzağında.',
+    progK: 'İlerleme', allBadges: (a, b) => `Tüm rozetler · ${a} / ${b}`, seeAll: 'Tümü ›', toNext: n => `${n} ders kaldı`,
+    noBadges: 'İlk rozetin sadece bir ders uzağında.',
     programsK: 'Programlarım', liveClasses: 'Live Classes', liveSub: 'Haftada 4 canlı ders', coaching: 'Birebir Koçluk', coachingSub: 'Seans ayırt veya yönet',
     labSub: 'The Lab System', exploreClasses: 'Live Classes', exploreClassesSub: 'Haftada 4 kez Buse ile canlı antrenman',
     exploreCoaching: 'Birebir Online Koçluk', exploreCoachingSub: 'Buse ile kişisel seanslar',
-    ciK: 'Haftalık check-in', energy: 'Enerji', soreness: 'Kas ağrısı', motivation: 'Motivasyon', ciNote: '10 saniye sürer · sadece Buse görür', save: 'Kaydet', saved: 'Bu hafta için kaydedildi',
+    ciK: 'Haftalık check-in', energy: 'Enerji', soreness: 'Kas ağrısı', motivation: 'Motivasyon', ciPurpose: "Buse'nin antrenmanını sana göre ayarlamasına yardımcı olur. Sadece Buse görür.", ciNote: '10 saniye sürer', save: 'Kaydet', saved: 'Bu hafta için kaydedildi',
     dobK: 'Doğum günün', dobQ: 'Doğum günün ne zaman?', dobNote: 'Buse seninle kutlayabilsin diye — küçük bir hediye de var.', dobSave: 'Kaydet', dobLater: 'Şimdi değil',
     dobErr: 'Lütfen geçerli bir tarih gir.', bdayK: 'Bugün', bdayH: n => `Doğum günün kutlu olsun, <em>${n}.</em>`,
     bdayP: 'Kendin için orada olduğun bir yıl daha. Seninle gurur duyuyorum — günün tadını çıkar, dinlenmek istersen dinlen. O da sayılır.',
@@ -133,7 +136,8 @@ function ringed(id, size, value) {
 function helloCard() {
   const h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }));
   const greet = ht().greet[h < 12 ? 0 : h < 18 ? 1 : 2];
-  const name = _me.member.first_name || window._userName || '';
+  // First name from the profile only; without one the greeting is just "Good evening."
+  const name = (_me.member.first_name || '').trim();
   return `<div class="hello o-hello"><div class="hello-date">${esc(fmtDate(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
     <h1>${esc(greet)}${name ? `, <em>${esc(name)}.</em>` : '.'}</h1></div>`;
 }
@@ -228,12 +232,18 @@ function activityCard() {
   const T = ht(), weeks = _me.activity_12w || [], goal = _me.weekly_goal.goal;
   const max = Math.max(4, goal, ...weeks.map(w => w.sessions));
   const classesMember = _me.member.has_live_classes || _me.stats.classes_attended > 0;
-  return `<div class="h-card dark o-activity"><div class="h-k">${esc(T.actK)}</div>
-    <div class="act-top"><div class="streak"><b>${_me.stats.goal_streak_weeks}</b><span>${esc(T.streak)}</span></div>
-      <div class="act-total"><b>${classesMember ? _me.stats.classes_attended : _me.stats.coaching_sessions}</b>${esc(classesMember ? T.totalClasses : T.totalCoaching)}</div></div>
-    <div class="bars"><div class="goal-line" style="bottom:${(goal / max * 100).toFixed(0)}%"><span>${esc(T.goal(goal))}</span></div>
+  const total = classesMember ? _me.stats.classes_attended : _me.stats.coaching_sessions, streak = _me.stats.goal_streak_weeks || 0;
+  // The chart starts at the member's first week (never before the classes start), not 12 empty weeks back
+  const startLabel = d => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(homeLocale(), { day: 'numeric', month: 'long' }) : '');
+  const title = weeks.length && weeks.length < 12 ? T.actSince(startLabel(weeks[0].week_start || _me.activity_start)) : T.actK;
+  const chart = weeks.length ? `<div class="bars"><div class="goal-line" style="bottom:${(goal / max * 100).toFixed(0)}%"><span>${esc(T.goal(goal))}</span></div>
       ${weeks.map(w => `<div class="bar ${w.goal_met ? 'met' : ''} ${w.current ? 'now' : ''}" style="height:${(w.sessions / max * 100).toFixed(0)}%" title="${esc(w.week)}: ${w.sessions}"></div>`).join('')}</div>
-    <div class="bar-x">${weeks.map((w, i) => `<span>${i === weeks.length - 1 ? esc(T.now) : (i % 2 ? '' : esc(w.week.slice(-3)))}</span>`).join('')}</div>
+    <div class="bar-x">${weeks.map((w, i) => `<span>${i === weeks.length - 1 ? esc(T.now) : (weeks.length > 6 && i % 2 ? '' : esc(w.week.slice(-3)))}</span>`).join('')}</div>`
+    : `<div class="act-empty">${esc(T.actEmpty(startLabel(_me.activity_start)))}</div>`;
+  return `<div class="h-card dark o-activity"><div class="h-k">${esc(title)}</div>
+    <div class="act-top"><div class="streak"><b>${streak}</b><span>${esc(T.streak(streak))}</span></div>
+      <div class="act-total"><b>${total}</b>${esc(classesMember ? T.totalClasses(total) : T.totalCoaching(total))}</div></div>
+    ${chart}
     <div class="act-legend"><span><i style="background:#C8A96E"></i>${esc(T.met(_me.stats.goal_weeks_met))}</span><span><i style="background:rgba(193,132,139,.55)"></i>${esc(T.below)}</span></div></div>`;
 }
 
@@ -241,7 +251,7 @@ function progressCard() {
   const T = ht(), b = _me.badges, nb = b.next;
   const earned = b.earned || [];
   const next = nb ? `<div class="prog-next">${ringed(nb.id, 56, nb.current / nb.target)}
-      <div style="flex:1"><b>${esc(nameOf(nb.name))}</b><small>${esc(T.toNext(nb.remaining, T.unitClasses))}</small>
+      <div style="flex:1"><b>${esc(nameOf(nb.name))}</b><small>${esc(T.toNext(nb.remaining))}</small>
       <div class="prog-bar"><i style="width:${Math.min(100, nb.current / nb.target * 100).toFixed(0)}%"></i></div></div></div>` : '';
   return `<div class="h-card o-progress" id="progress"><div class="h-k">${esc(T.progK)}<button onclick="openModal('badgesModal')">${esc(T.allBadges(earned.length, b.visible_total))}</button></div>
     ${next}${earned.length ? `<div class="earned-row" id="earnedRow">${[...earned].sort((x, y) => String(y.last_earned_at).localeCompare(String(x.last_earned_at))).slice(0, 6).map(e => badgeImg(e.id, 40, { count: e.count, alt: nameOf(e.name), attr: `title="${esc(nameOf(e.name))}" data-badge="${esc(e.id)}"` })).join('')}
@@ -275,7 +285,7 @@ let _checkin = { energy: 0, soreness: 0, motivation: 0, saved: false };
 function checkinCard() {
   const T = ht();
   const row = k => `<div class="ci-row"><label>${esc(T[k])}</label><div class="ci-scale">${[1, 2, 3, 4, 5].map(n => `<button class="${_checkin[k] === n ? 'on' : ''}" onclick="pickCheckin('${k}',${n})" ${_checkin.saved ? 'disabled' : ''}>${n}</button>`).join('')}</div></div>`;
-  return `<div class="h-card o-checkin" id="homeCheckin"><div class="h-k">${esc(T.ciK)}</div>${row('energy')}${row('soreness')}${row('motivation')}
+  return `<div class="h-card o-checkin" id="homeCheckin"><div class="h-k">${esc(T.ciK)}</div><p class="ci-purpose">${esc(T.ciPurpose)}</p>${row('energy')}${row('soreness')}${row('motivation')}
     <div class="ci-foot"><span>${esc(_checkin.saved ? T.saved : T.ciNote)}</span>${_checkin.saved ? '' : `<button class="h-btn" onclick="saveCheckin(this)" ${_checkin.energy && _checkin.soreness && _checkin.motivation ? '' : 'disabled'}>${esc(T.save)}</button>`}</div></div>`;
 }
 

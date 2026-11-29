@@ -1,4 +1,4 @@
-// Member API — v1
+// Member API — v1.1
 // Source of truth: workers/member-api/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
@@ -12,7 +12,8 @@
 // Scheduled (cron "0 * * * *", hourly):
 //   completed coaching sessions → activity; birthday gifts (Stripe) + badge; birthday emails
 //   at 18:00 Berlin to members who didn't open the dashboard; annual renewal offers at 09:00
-//   Berlin; retry anything left in the outbox.
+//   Berlin; Mondays 08:00 Berlin a check-in digest to Buse (flagged members only, none = no
+//   email); retry anything left in the outbox.
 //
 // Required environment variables (Cloudflare → Worker → Settings → Variables and Secrets):
 //   SUPABASE_URL           https://<project>.supabase.co, no trailing slash
@@ -322,7 +323,7 @@ const COPY = {
   badge: {
     en: { subject: 'Congratulations, you earned a new badge!', lead: (n, b) => `Congratulations, ${n} — you earned a new badge: <b>${b}</b>.`, again: k => `That's the ${ordinal(k)} time. Consistency beats intensity.`, btn: 'See your badge →', why: 'You get this email when you earn a badge.', off: 'Turn off badge emails' },
     de: { subject: 'Glückwunsch, du hast ein neues Abzeichen verdient!', lead: (n, b) => `Glückwunsch, ${n} — du hast ein neues Abzeichen verdient: <b>${b}</b>.`, again: k => `Schon zum ${k}. Mal. Beständigkeit schlägt Intensität.`, btn: 'Zu deinem Abzeichen →', why: 'Du bekommst diese E-Mail, wenn du ein Abzeichen verdienst.', off: 'Abzeichen-E-Mails abbestellen' },
-    tr: { subject: 'Tebrikler, yeni bir rozet kazandın!', lead: (n, b) => `Tebrikler ${n}, yeni bir rozet kazandın: <b>${b}</b>.`, again: k => `Bu ${k}. kez. İstikrar, yoğunluktan her zaman daha değerlidir.`, btn: 'Rozetini gör →', why: 'Bu e-postayı bir rozet kazandığında alıyorsun.', off: 'Rozet e-postalarını kapat' },
+    tr: { subject: 'Tebrikler, yeni bir rozet kazandın!', lead: (n, b) => `Tebrikler ${n}, yeni bir rozet kazandın: <b>${b}</b>.`, again: k => `Bu ${k}. kez. Uzun vadede istikrar, yoğunluğu yener.`, btn: 'Rozetini gör →', why: 'Bu e-postayı bir rozet kazandığında alıyorsun.', off: 'Rozet e-postalarını kapat' },
   },
   cancellation: {
     en: { subject: d => `Your membership ends on ${d}`, h: n => `We're sorry to see you go, ${n}.`,
@@ -494,6 +495,20 @@ async function handleOutboxItem(env, item) {
       await sendEmail(env, p.email, c.subject(p.reference), html);
       return 'sent';
     }
+    case 'email_checkin_digest': {
+      // For Buse only: members whose energy was ≤ 2 or soreness ≥ 4 two weeks in a row
+      const members = Array.isArray(p.members) ? p.members : [];
+      if (!members.length) return 'skipped (nobody flagged)';
+      const cell = (v, bad) => `<td style="padding:4px 10px 4px 0;font-size:13px;${bad ? 'color:#B0413E;font-weight:bold;' : 'color:#2D2A2E;'}">${v ?? '–'}</td>`;
+      const blocks = members.map(m => `<div style="margin:0 0 20px;"><div style="font-size:15px;color:#2D2A2E;margin-bottom:4px;"><b>${escapeHtml(m.name || m.email)}</b>${m.name ? ` <span style="color:#9A9297;">${escapeHtml(m.email)}</span>` : ''}</div>
+        <table cellpadding="0" cellspacing="0"><tr><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Week</td><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Energy</td><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Soreness</td><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Motivation</td></tr>
+        ${(m.weeks || []).slice(0, 3).map(w => `<tr><td style="padding:4px 10px 4px 0;font-size:13px;color:#9A9297;">${escapeHtml(w.week)}</td>${cell(w.energy, w.energy != null && w.energy <= 2)}${cell(w.soreness, w.soreness != null && w.soreness >= 4)}${cell(w.motivation, false)}</tr>`).join('')}</table></div>`).join('');
+      const html = emailShell(`<div style="font-size:18px;margin-bottom:6px;color:#2D2A2E;">Check-ins: ${members.length} ${members.length === 1 ? 'member' : 'members'} to look at</div>`
+        + P('Energy ≤ 2 or soreness ≥ 4 two weeks in a row (latest check-in per week, newest first).')
+        + blocks + BTN('Open check-ins', `${SITE}/admin.html#checkins`), 'member-api · weekly check-in digest · health data, do not forward');
+      await sendEmail(env, ADMIN_EMAIL, `Check-ins: ${members.length} ${members.length === 1 ? 'member' : 'members'} to look at`, html);
+      return 'sent';
+    }
     case 'email_admin_notice': {
       const rows = Object.entries(p).filter(([k]) => k !== 'subject').map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#9A9297;font-size:13px;">${escapeHtml(k)}</td><td style="font-size:13px;">${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`).join('');
       await sendEmail(env, ADMIN_EMAIL, p.subject || 'Notice', emailShell(`<div style="font-size:18px;margin-bottom:12px;">${escapeHtml(p.subject || 'Notice')}</div><table>${rows}</table>`, 'member-api'));
@@ -622,6 +637,17 @@ async function runHourly(env) {
     for (const row of (await sbRpc(env, 'due_renewal_offers', { p_day: today })) || []) {
       await sbInsert(env, 'outbox', [{ kind: 'email_renewal_offer', user_id: row.user_id, payload: { membership_id: row.membership_id }, dedupe_key: `renewal:${row.membership_id}` }], 'dedupe_key');
       await sbPatch(env, `class_memberships?id=eq.${row.membership_id}`, { renewal_offer_sent_at: new Date().toISOString() });
+    }
+  }
+
+  // Mondays 08:00 Berlin: check-in digest for Buse, flagged members only (none flagged = no email)
+  if (hour === 8 && new Date(`${today}T12:00:00Z`).getUTCDay() === 1) {
+    const overview = (await sbRpc(env, 'checkin_overview', { p_weeks: 8 })) || [];
+    const flagged = overview.filter(m => m.flagged_now)
+      .map(m => ({ name: m.name, email: m.email, weeks: (m.weeks || []).slice(0, 3).map(w => ({ week: w.week, energy: w.energy, soreness: w.soreness, motivation: w.motivation })) }));
+    log.push(`check-in digest: ${flagged.length} flagged`);
+    if (flagged.length) {
+      await sbInsert(env, 'outbox', [{ kind: 'email_checkin_digest', payload: { members: flagged }, dedupe_key: `checkin-digest:${today}` }], 'dedupe_key');
     }
   }
 

@@ -169,6 +169,17 @@
     .tab-badge { display: inline-block; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 10px;
       background: var(--rose-dark); color: #fff; font-size: 11px; font-weight: 600; line-height: 20px; text-align: center; vertical-align: 1px; }
     .tab-badge[hidden] { display: none; }
+    .ci-explain { font-size: 13px; color: var(--charcoal-light); margin: -4px 0 16px; line-height: 1.6; }
+    .ci-flag { border-color: rgba(176,65,62,.35); box-shadow: inset 3px 0 0 #B0413E; }
+    .ci-tag { display: inline-block; margin-left: 8px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--rose-dark); background: rgba(193,132,139,.12); padding: 2px 8px; border-radius: 20px; vertical-align: middle; }
+    .ci-tag.now { color: #fff; background: #B0413E; }
+    .ci-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: lining-nums tabular-nums; }
+    .ci-table th { text-align: left; font-weight: 400; font-size: 11px; color: var(--charcoal-light); padding: 4px 8px 6px 0; }
+    .ci-table td { padding: 6px 8px 6px 0; border-top: 1px solid rgba(232,180,184,.18); }
+    .ci-table .ci-week { color: var(--charcoal-light); white-space: nowrap; }
+    .ci-table .ci-bad { color: #B0413E; font-weight: 600; }
+    .ci-table .ci-row-flag { background: rgba(176,65,62,.05); }
+    .ci-table .ci-mark { color: #B0413E; width: 20px; }
   </style>
 </head>
 <body>
@@ -205,6 +216,7 @@
       <button class="tab-btn" id="tabClassWaitlistBtn" onclick="switchTab('classwaitlist')">Class waitlist<span class="tab-badge" id="badge-classwaitlist" hidden></span></button>
       <button class="tab-btn" id="tabParticipantsBtn" onclick="switchTab('participants')">Participants</button>
       <button class="tab-btn" id="tabAssessmentsBtn" onclick="switchTab('assessments')">Assessments</button>
+      <button class="tab-btn" id="tabCheckinsBtn" onclick="switchTab('checkins')">Check-ins<span class="tab-badge" id="badge-checkins" hidden></span></button>
       <button class="tab-btn" id="tabDeletionsBtn" onclick="switchTab('deletions')">Deletions<span class="tab-badge" id="badge-deletions" hidden></span></button>
     </div>
 
@@ -281,6 +293,12 @@
       </div>
       <div class="section-label">History for This Client</div>
       <div id="assessmentsHistoryList"><div class="empty">Enter a client email above to see their assessment history.</div></div>
+    </div>
+
+    <div id="checkinsPanel" style="display:none;">
+      <div class="section-label" style="margin-top:0;">Weekly check-ins · last 8 weeks, newest first</div>
+      <p class="ci-explain">One row per week (the latest check-in of that week), 1–5. <b>Flagged</b> = energy ≤ 2 or soreness ≥ 4 two weeks in a row. Health data: only for adapting training, never shared.</p>
+      <div id="checkinsList"><div class="empty">Loading...</div></div>
     </div>
 
     <div id="deletionsPanel" style="display:none;">
@@ -368,6 +386,8 @@ function showPanel() {
   loadCorporateInquiries();
   loadClassWaitlist();
   loadDeletionRequests();
+  loadCheckins();
+  if (location.hash === '#checkins') switchTab('checkins');
 }
 
 // Count pills on the tabs for items that need attention, plus the total in the
@@ -539,6 +559,8 @@ function switchTab(tab) {
   document.getElementById('tabParticipantsBtn').classList.toggle('active', tab === 'participants');
   document.getElementById('tabAssessmentsBtn').classList.toggle('active', tab === 'assessments');
   document.getElementById('tabDeletionsBtn').classList.toggle('active', tab === 'deletions');
+  document.getElementById('tabCheckinsBtn').classList.toggle('active', tab === 'checkins');
+  document.getElementById('checkinsPanel').style.display = tab === 'checkins' ? 'block' : 'none';
   document.getElementById('bookingsPanel').style.display = tab === 'bookings' ? 'block' : 'none';
   document.getElementById('inquiriesPanel').style.display = tab === 'inquiries' ? 'block' : 'none';
   document.getElementById('corporatePanel').style.display = tab === 'corporate' ? 'block' : 'none';
@@ -551,6 +573,42 @@ function switchTab(tab) {
   if (tab === 'classwaitlist' && !classWaitlistLoaded) loadClassWaitlist();
   if (tab === 'participants' && !participantsLoaded) loadParticipants();
   if (tab === 'deletions' && !deletionsLoaded) loadDeletionRequests();
+  if (tab === 'checkins') loadCheckins();
+}
+
+// ============================================================
+// CHECK-INS TAB — weekly energy / soreness / motivation per member
+// (admin_checkins(): last 8 weeks, latest check-in per week, newest
+// first; flagged = energy ≤ 2 or soreness ≥ 4 two weeks in a row).
+// The same rule drives the Monday 08:00 digest email (member-api).
+// ============================================================
+async function loadCheckins() {
+  const list = document.getElementById('checkinsList');
+  const { data, error } = await sb.rpc('admin_checkins');
+  if (error) {
+    console.error('Failed to load check-ins:', error.message);
+    list.innerHTML = `<div class="empty">Could not load check-ins: ${escapeHtml(error.message)}</div>`;
+    return;
+  }
+  const members = Array.isArray(data) ? data : [];
+  const now = members.filter(m => m.flagged_now).length;
+  const badge = document.getElementById('badge-checkins');
+  badge.textContent = now; badge.hidden = !now;
+  if (!members.length) { list.innerHTML = `<div class="empty">No check-ins in the last 8 weeks.</div>`; return; }
+  const v = (n, bad) => `<td class="${bad ? 'ci-bad' : ''}">${n ?? '–'}</td>`;
+  list.innerHTML = members.map(m => {
+    const last = new Date(m.last_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const tag = m.flagged_now ? '<span class="ci-tag now">Flagged · this/last week</span>' : m.flagged ? '<span class="ci-tag">Flagged earlier</span>' : '';
+    return `<div class="inquiry-card ${m.flagged_now ? 'ci-flag' : ''}">
+      <div class="iq-top">
+        <div><div class="iq-name">${escapeHtml(m.name || m.email)} ${tag}</div>${m.name ? `<div class="iq-contact">${escapeHtml(m.email)}</div>` : ''}</div>
+        <div class="iq-date">last ${escapeHtml(last)}</div>
+      </div>
+      <table class="ci-table"><thead><tr><th>Week</th><th>Energy</th><th>Soreness</th><th>Motivation</th><th></th></tr></thead><tbody>
+        ${(m.weeks || []).map(w => `<tr class="${w.flagged ? 'ci-row-flag' : ''}"><td class="ci-week">${escapeHtml(w.week)}</td>${v(w.energy, w.energy != null && w.energy <= 2)}${v(w.soreness, w.soreness != null && w.soreness >= 4)}${v(w.motivation, false)}<td class="ci-mark">${w.flagged ? '⚑' : ''}</td></tr>`).join('')}
+      </tbody></table>
+    </div>`;
+  }).join('');
 }
 
 function setInquiryFilter(filter, btn) {

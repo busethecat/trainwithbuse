@@ -128,7 +128,7 @@
     </div>
     <div class="form-group">
       <label data-i18n="passwordLabel">Password</label>
-      <input type="password" id="signupPassword" data-i18n-ph="passwordPh" placeholder="Min. 8 characters" autocomplete="new-password">
+      <input type="password" id="signupPassword" minlength="8" data-i18n-ph="passwordPh" placeholder="Min. 8 characters" autocomplete="new-password">
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="form-group">
@@ -158,11 +158,11 @@
     <p style="font-size:13px;color:var(--charcoal-light);margin-bottom:18px;line-height:1.6;" data-i18n="resetIntro">Enter a new password for your account.</p>
     <div class="form-group">
       <label data-i18n="newPasswordLabel">New Password</label>
-      <input type="password" id="resetPassword" data-i18n-ph="newPasswordPh" placeholder="Min. 8 characters" autocomplete="new-password">
+      <input type="password" id="resetPassword" minlength="8" data-i18n-ph="newPasswordPh" placeholder="Min. 8 characters" autocomplete="new-password">
     </div>
     <div class="form-group">
       <label data-i18n="confirmPasswordLabel">Confirm New Password</label>
-      <input type="password" id="resetPasswordConfirm" data-i18n-ph="confirmPasswordPh" placeholder="Re-enter your new password" autocomplete="new-password">
+      <input type="password" id="resetPasswordConfirm" minlength="8" data-i18n-ph="confirmPasswordPh" placeholder="Re-enter your new password" autocomplete="new-password">
     </div>
     <button class="btn" id="resetBtn" onclick="handleReset()" data-i18n="resetBtn">Set New Password</button>
     <div id="resetMsg" class="msg"></div>
@@ -295,7 +295,8 @@ async function handleReset() {
 
   const { error } = await sb.auth.updateUser({ password: pw1 });
   if (error) {
-    showMsg('resetMsg', error.message, 'error');
+    // Supabase Auth enforces the same minimum; show its refusal in the member's language
+    showMsg('resetMsg', /password/i.test(error.message) && /(least|short|length|weak)/i.test(error.message) ? t('errPassword') : error.message, 'error');
     btn.disabled = false; btn.textContent = t('resetBtn');
     return;
   }
@@ -351,7 +352,7 @@ async function handleSignup() {
     lang: ['en', 'de', 'tr'].includes(localStorage.getItem('twb_lang')) ? localStorage.getItem('twb_lang') : 'en',
   } } });
   if (error) {
-    showMsg('signupMsg', error.message, 'error');
+    showMsg('signupMsg', /password/i.test(error.message) && /(least|short|length|weak)/i.test(error.message) ? t('errPassword') : error.message, 'error');
     btn.disabled = false; btn.textContent = t('createAccount');
     return;
   }
