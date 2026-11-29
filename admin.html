@@ -180,6 +180,12 @@
     .ci-table .ci-bad { color: #B0413E; font-weight: 600; }
     .ci-table .ci-row-flag { background: rgba(176,65,62,.05); }
     .ci-table .ci-mark { color: #B0413E; width: 20px; }
+    .ci-dots { display: flex; gap: 3px; justify-content: flex-end; margin-bottom: 4px; }
+    .ci-dot { width: 13px; height: 13px; border-radius: 4px; background: rgba(45,42,46,.08); display: block; }
+    .ci-dot.g { background: #8FA382; } .ci-dot.m { background: #E6D5AA; } .ci-dot.r { background: #D98B86; }
+    .ci-few { font-size: 10.5px; color: var(--charcoal-light); }
+    .ci-note { background: #FDF6F0; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; margin-top: 8px; }
+    .ci-private { font-size: 12px; color: var(--charcoal-light); margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -296,8 +302,8 @@
     </div>
 
     <div id="checkinsPanel" style="display:none;">
-      <div class="section-label" style="margin-top:0;">Weekly check-ins · last 8 weeks, newest first</div>
-      <p class="ci-explain">One row per week (the latest check-in of that week), 1–5. <b>Flagged</b> = energy ≤ 2 or soreness ≥ 4 two weeks in a row. Health data: only for adapting training, never shared.</p>
+      <div class="section-label" style="margin-top:0;">Daily check-ins · last 8 weeks, newest first</div>
+      <p class="ci-explain">Daily check-ins, weekly averages (1–5). A week counts with at least 3 check-ins. <b>Flagged</b> = average energy ≤ 2, stress ≥ 4, soreness ≥ 4 or sleep quality ≤ 2, two counted weeks in a row. Only notes the member shared are shown; cycle data is never visible here. Health data: only for adapting training, never shared.</p>
       <div id="checkinsList"><div class="empty">Loading...</div></div>
     </div>
 
@@ -594,21 +600,35 @@ async function loadCheckins() {
   const now = members.filter(m => m.flagged_now).length;
   const badge = document.getElementById('badge-checkins');
   badge.textContent = now; badge.hidden = !now;
-  if (!members.length) { list.innerHTML = `<div class="empty">No check-ins in the last 8 weeks.</div>`; return; }
+  // Old weekly check-ins (before the daily check-in), shown underneath
+  const { data: legacy } = await sb.rpc('admin_legacy_checkins');
+  const legacyHtml = Array.isArray(legacy) && legacy.length ? `<div class="section-label">Old weekly check-ins (before the daily check-in)</div>
+    <div class="inquiry-card"><table class="ci-table"><thead><tr><th>Member</th><th>Date</th><th>Energy</th><th>Soreness</th><th>Motivation</th></tr></thead><tbody>
+    ${legacy.map(w => `<tr><td>${escapeHtml(w.email)}</td><td class="ci-week">${new Date(w.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</td><td class="${w.energy <= 2 ? 'ci-bad' : ''}">${w.energy ?? '–'}</td><td class="${w.soreness >= 4 ? 'ci-bad' : ''}">${w.soreness ?? '–'}</td><td>${w.motivation ?? '–'}</td></tr>`).join('')}</tbody></table></div>` : '';
+  if (!members.length) { list.innerHTML = `<div class="empty">No daily check-ins in the last 8 weeks.</div>` + legacyHtml; return; }
+  const REASON = { energy: 'low energy', stress: 'high stress', soreness: 'high soreness', sleep: 'poor sleep' };
   const v = (n, bad) => `<td class="${bad ? 'ci-bad' : ''}">${n ?? '–'}</td>`;
+  const dot = d => {
+    if (d.energy == null) return '<i class="ci-dot"></i>';
+    const low = d.energy <= 2 || d.stress >= 4 || d.soreness >= 4 || d.sleep_quality <= 2;
+    const ok = d.energy >= 4 && d.stress <= 2 && d.sleep_quality >= 3;
+    return `<i class="ci-dot ${low ? 'r' : ok ? 'g' : 'm'}" title="${d.day}: sleep ${d.sleep_quality} · energy ${d.energy} · stress ${d.stress} · soreness ${d.soreness} · mood ${d.mood}"></i>`;
+  };
   list.innerHTML = members.map(m => {
-    const last = new Date(m.last_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    const tag = m.flagged_now ? '<span class="ci-tag now">Flagged · this/last week</span>' : m.flagged ? '<span class="ci-tag">Flagged earlier</span>' : '';
+    const tag = m.flagged_now ? `<span class="ci-tag now">Flagged · ${escapeHtml((m.reasons_now || []).map(r => REASON[r] || r).join(', '))}</span>` : m.flagged ? '<span class="ci-tag">Flagged earlier</span>' : '';
+    const last = m.last_at ? new Date(m.last_at + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '–';
     return `<div class="inquiry-card ${m.flagged_now ? 'ci-flag' : ''}">
       <div class="iq-top">
         <div><div class="iq-name">${escapeHtml(m.name || m.email)} ${tag}</div>${m.name ? `<div class="iq-contact">${escapeHtml(m.email)}</div>` : ''}</div>
-        <div class="iq-date">last ${escapeHtml(last)}</div>
+        <div style="text-align:right"><div class="ci-dots" title="Last 7 days">${(m.last7 || []).map(dot).join('')}</div><div class="iq-date">last ${escapeHtml(last)}</div></div>
       </div>
-      <table class="ci-table"><thead><tr><th>Week</th><th>Energy</th><th>Soreness</th><th>Motivation</th><th></th></tr></thead><tbody>
-        ${(m.weeks || []).map(w => `<tr class="${w.flagged ? 'ci-row-flag' : ''}"><td class="ci-week">${escapeHtml(w.week)}</td>${v(w.energy, w.energy != null && w.energy <= 2)}${v(w.soreness, w.soreness != null && w.soreness >= 4)}${v(w.motivation, false)}<td class="ci-mark">${w.flagged ? '⚑' : ''}</td></tr>`).join('')}
+      <table class="ci-table"><thead><tr><th>Week (averages)</th><th>Check-ins</th><th>Sleep</th><th>Energy</th><th>Stress</th><th>Soreness</th><th>Mood</th><th></th></tr></thead><tbody>
+        ${(m.weeks || []).map(w => `<tr class="${w.flagged ? 'ci-row-flag' : ''}"><td class="ci-week">${escapeHtml(w.week)}</td><td>${w.n}${w.n < 3 ? ' <span class="ci-few">(too few to flag)</span>' : ''}</td>${v(w.sleep_quality, w.sleep_quality <= 2)}${v(w.energy, w.energy <= 2)}${v(w.stress, w.stress >= 4)}${v(w.soreness, w.soreness >= 4)}${v(w.mood, false)}<td class="ci-mark">${w.flagged ? '⚑' : ''}</td></tr>`).join('')}
       </tbody></table>
+      ${(m.shared_notes || []).map(n => `<div class="ci-note"><b>Shared note · ${new Date(n.day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}:</b> ${escapeHtml(n.body)}</div>`).join('')}
+      ${m.private_notes ? `<div class="ci-private">🔒 ${m.private_notes} private ${m.private_notes === 1 ? 'note' : 'notes'} — not shown</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('') + legacyHtml;
 }
 
 function setInquiryFilter(filter, btn) {

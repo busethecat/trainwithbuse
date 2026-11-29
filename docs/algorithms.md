@@ -1,6 +1,6 @@
 # Wellbeing algorithms
 
-Status: **design, not built yet.** Every rule below runs on the server (Supabase SQL functions), so the website, a future iOS/watchOS app and the emails all show the same result. The preview in `design-preview/wellbeing.html` runs the same steps on mock data.
+Status: **built** (migration `20261213_wellbeing.sql`, `dashboard-wellbeing.js`). Every rule below runs on the server (Supabase SQL functions), so the website, a future iOS/watchOS app and the emails all show the same result. The preview in `design-preview/wellbeing.html` runs the same steps on mock data.
 
 All dates and times are Berlin time. A "day" is a Berlin calendar day. Check-in values use one fixed 1–5 scale. Sleep quality, energy and mood: higher is better. Stress and soreness: higher is heavier.
 
@@ -108,7 +108,7 @@ Evidence note: McNulty et al. (2020), *Sports Medicine*, a systematic review and
 ## 4. Patterns engine
 
 - **Unlock:** at least 14 check-ins in total.
-- **Window:** the last 90 days. Recalculated once a day; also on read if older than 24 h.
+- **Window:** the last 90 days. Calculated on read (the data per member is small), so it is always current.
 - **Comparisons (group A vs group B → metric):**
 
   | Comparison | Groups | Metric(s) |
@@ -130,7 +130,7 @@ Evidence note: McNulty et al. (2020), *Sports Medicine*, a systematic review and
 The server picks the first rule that applies. The line stays the same for the day unless it no longer applies.
 
 1. **Sleep plan:** debt ≥ 45 min, or the regularity nudge applies. Shown from 17:00, or in the morning after a night shorter than 85 % of need.
-2. **Pattern:** a pattern the member hasn't been shown in the last 7 days.
+2. **Pattern:** one of the member's patterns, rotating by day of year (built this way instead of tracking which pattern was shown in the last 7 days).
 3. **Context:** after today's check-in (see 6.1).
 4. **Fallback:** a short warm line in Buse's voice from a fixed list (EN/DE/TR), rotating by day of year.
 

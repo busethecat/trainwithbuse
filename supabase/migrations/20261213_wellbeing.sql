@@ -545,7 +545,9 @@ begin
 
   return jsonb_build_object(
     'today', v_today,
-    'consent', jsonb_build_object('checkin', v_ci, 'cycle', v_cy),
+    'consent', jsonb_build_object('checkin', v_ci, 'cycle', v_cy,
+      'checkin_since', case when v_ci then (select max(created_at) from public.health_consents where user_id = v_user and purpose = 'checkin' and given) end,
+      'cycle_since', case when v_cy then (select max(created_at) from public.health_consents where user_id = v_user and purpose = 'cycle' and given) end),
     'checkin', case when v_ci then jsonb_build_object(
         'today', case when v_row.id is not null then jsonb_build_object('sleep_quality', v_row.sleep_quality, 'energy', v_row.energy,
                    'stress', v_row.stress, 'soreness', v_row.soreness, 'mood', v_row.mood, 'sleep_minutes', v_row.sleep_minutes,

@@ -17,7 +17,7 @@
 const VIEW_T = {
   en: { classes: 'Classes & Coaching', classesSub: 'Four live classes a week and 1:1 sessions with Buse · Berlin time', tSchedule: 'Schedule', tUpcoming: 'Upcoming', tCoaching: '1:1 Coaching',
         coachingH: 'Personal sessions with Buse', coachingP: 'Online via Zoom or in person in Berlin. Request a time and Buse confirms it by email.',
-        progress: 'Progress', progressSub: 'Badges, lessons, notes and your report', tBadges: 'Badges', tLessons: 'Completed lessons', tNotes: 'Notes & body', tReport: 'Share report',
+        progress: 'Progress', progressSub: 'Badges, lessons, your journal and your report', tBadges: 'Badges', tLessons: 'Completed lessons', tNotes: 'Journal', tCycle: 'Cycle', tReport: 'Share report',
         labs: 'Labs', labsSub: 'The Lab System', tDiscover: 'Discover', tPurchases: 'My purchases', tFavs: 'Favorites', tRemaining: 'Remaining lessons',
         discoverH: 'Four Labs, three levels each', discoverP: 'Movement, Sculpt, Strength and Metabolic — each Lab has Foundation, Intermediate and Advanced, with 12 lessons per level.', discoverBtn: 'Explore all Labs',
         inbox: 'Inbox', inboxSub: 'Messages from Buse', profile: 'Profile', kPersonal: 'Personal info', kLang: 'Language', kEmail: 'Email preferences',
@@ -27,7 +27,7 @@ const VIEW_T = {
         privacy: 'Privacy', myData: 'My data', myDataSub: 'View or delete your data', signOut: 'Sign out' },
   de: { classes: 'Classes & Coaching', classesSub: 'Vier Live-Classes pro Woche und 1:1-Sessions mit Buse · Berliner Zeit', tSchedule: 'Zeitplan', tUpcoming: 'Demnächst', tCoaching: '1:1 Coaching',
         coachingH: 'Persönliche Sessions mit Buse', coachingP: 'Online über Zoom oder vor Ort in Berlin. Frag einen Termin an, Buse bestätigt ihn per E-Mail.',
-        progress: 'Fortschritt', progressSub: 'Abzeichen, Lektionen, Notizen und dein Bericht', tBadges: 'Abzeichen', tLessons: 'Abgeschlossene Lektionen', tNotes: 'Notizen & Körper', tReport: 'Bericht teilen',
+        progress: 'Fortschritt', progressSub: 'Abzeichen, Lektionen, dein Journal und dein Bericht', tBadges: 'Abzeichen', tLessons: 'Abgeschlossene Lektionen', tNotes: 'Journal', tCycle: 'Zyklus', tReport: 'Bericht teilen',
         labs: 'Labs', labsSub: 'The Lab System', tDiscover: 'Entdecken', tPurchases: 'Meine Käufe', tFavs: 'Favoriten', tRemaining: 'Offene Lektionen',
         discoverH: 'Vier Labs mit je drei Stufen', discoverP: 'Movement, Sculpt, Strength und Metabolic — jedes Lab hat Foundation, Intermediate und Advanced mit je 12 Lektionen.', discoverBtn: 'Alle Labs ansehen',
         inbox: 'Postfach', inboxSub: 'Nachrichten von Buse', profile: 'Profil', kPersonal: 'Persönliche Daten', kLang: 'Sprache', kEmail: 'E-Mail-Einstellungen',
@@ -37,7 +37,7 @@ const VIEW_T = {
         privacy: 'Datenschutz', myData: 'Meine Daten', myDataSub: 'Daten ansehen oder löschen', signOut: 'Abmelden' },
   tr: { classes: 'Dersler & Koçluk', classesSub: 'Haftada dört canlı ders ve Buse ile birebir seanslar · Berlin saati', tSchedule: 'Program', tUpcoming: 'Yaklaşan', tCoaching: 'Birebir Koçluk',
         coachingH: 'Buse ile kişisel seanslar', coachingP: "Zoom üzerinden online ya da Berlin'de yüz yüze. Bir zaman talep et, Buse e-postayla onaylar.",
-        progress: 'İlerleme', progressSub: 'Rozetler, dersler, notlar ve raporun', tBadges: 'Rozetler', tLessons: 'Tamamlanan dersler', tNotes: 'Notlar & vücut', tReport: 'Raporu paylaş',
+        progress: 'İlerleme', progressSub: 'Rozetler, dersler, günlüğün ve raporun', tBadges: 'Rozetler', tLessons: 'Tamamlanan dersler', tNotes: 'Günlük', tCycle: 'Döngü', tReport: 'Raporu paylaş',
         labs: "Lab'ler", labsSub: 'The Lab System', tDiscover: 'Keşfet', tPurchases: 'Satın aldıklarım', tFavs: 'Favoriler', tRemaining: 'Kalan dersler',
         discoverH: "Dört Lab, her biri üç seviye", discoverP: "Movement, Sculpt, Strength ve Metabolic — her Lab'de Foundation, Intermediate ve Advanced seviyeleri, seviye başına 12 ders.", discoverBtn: "Tüm Lab'leri keşfet",
         inbox: 'Gelen kutusu', inboxSub: "Buse'den mesajlar", profile: 'Profil', kPersonal: 'Kişisel bilgiler', kLang: 'Dil', kEmail: 'E-posta tercihleri',
@@ -61,20 +61,21 @@ const MODAL_ROUTES = {
   purchasesModal: 'labs/purchases', favsModal: 'labs/favorites', remainingModal: 'labs/remaining',
   profileModal: 'profile', referralModal: 'profile',
 };
-const TABS = { classes: ['schedule', 'upcoming', 'coaching'], progress: ['badges', 'lessons', 'notes', 'report'], labs: ['discover', 'purchases', 'favorites', 'remaining'] };
+const TABS = { classes: ['schedule', 'upcoming', 'coaching'], progress: ['badges', 'lessons', 'notes', 'cycle', 'report'], labs: ['discover', 'purchases', 'favorites', 'remaining'] };
 // What each page / tab draws when it is shown (the same functions the pop-ups used)
 const PANEL_RENDER = {
   'classes/schedule': () => renderLiveClasses(),
   'classes/upcoming': () => renderUpcomingModal(),
   'progress/badges': () => renderBadgesModal(),
   'progress/lessons': () => renderCompleted(),
-  'progress/notes': () => renderNotes(),
+  'progress/notes': () => wbRenderJournal(),
+  'progress/cycle': () => wbRenderCycle(),
   'progress/report': () => renderProgressReport(),
   'labs/purchases': () => renderPurchases(),
   'labs/favorites': () => renderFavs(),
   'labs/remaining': () => renderRemaining(),
   inbox: () => markInboxRead(),
-  profile: () => { loadProfile(); renderReferralModal(); renderPrefs(); },
+  profile: () => { loadProfile(); renderReferralModal(); renderPrefs(); wbRenderProfile(); },
   me: () => renderMe(),
 };
 
@@ -151,7 +152,18 @@ function renderPrefs() {
   const T = vt(), st = (typeof _me !== 'undefined' && _me && _me.member.settings) || { badge_emails: true, birthday_emails: true };
   const row = (key, label, sub) => `<label class="vswitch"><span>${esc(label)}<small>${esc(sub)}</small></span>
     <input type="checkbox" ${st[key] !== false ? 'checked' : ''} onchange="savePref('${key}', this)"></label>`;
-  document.getElementById('prefsBox').innerHTML = row('badge_emails', T.badgeEmails, T.badgeEmailsSub) + row('birthday_emails', T.bdayEmails, T.bdayEmailsSub);
+  const reviewOn = typeof W !== 'undefined' && W ? W.review_emails !== false : true, R = typeof wt === 'function' ? wt() : null;
+  document.getElementById('prefsBox').innerHTML = row('badge_emails', T.badgeEmails, T.badgeEmailsSub) + row('birthday_emails', T.bdayEmails, T.bdayEmailsSub)
+    + (R ? `<label class="vswitch"><span>${esc(R.reviewEmails)}<small>${esc(R.reviewEmailsS)}</small></span><input type="checkbox" ${reviewOn ? 'checked' : ''} onchange="saveReviewPref(this)"></label>` : '');
+}
+async function saveReviewPref(input) {
+  const T = vt(), msg = document.getElementById('prefsMsg');
+  input.disabled = true;
+  const { error } = await sb.rpc('set_review_emails', { p_on: input.checked });
+  input.disabled = false;
+  if (error) { input.checked = !input.checked; msg.textContent = T.saveErr; return; }
+  if (W) W.review_emails = input.checked;
+  msg.textContent = T.saved; setTimeout(() => { msg.textContent = ''; }, 2500);
 }
 async function savePref(key, input) {
   const T = vt(), msg = document.getElementById('prefsMsg');

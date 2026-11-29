@@ -105,7 +105,9 @@ let _homeTick = null;
 
 async function loadHome() {
   sb.rpc('touch_dashboard').then(() => {}, () => {});
-  const { data, error } = await sb.rpc('api_me_dashboard');
+  // Two server views in parallel: the dashboard (goal, badges, classes, membership) and
+  // wellbeing (check-in, sleep, cycle, patterns, Today's note) — dashboard-wellbeing.js
+  const [{ data, error }] = await Promise.all([sb.rpc('api_me_dashboard'), typeof loadWellbeing === 'function' ? loadWellbeing() : null]);
   if (error) {
     console.error('Dashboard load failed:', error.message);
     document.getElementById('home').innerHTML = `<div class="h-card" style="grid-column:1/-1">${esc(ht().loadError)}</div>`;
@@ -115,6 +117,8 @@ async function loadHome() {
   renderHome();
   if (!_homeTick) _homeTick = setInterval(() => { if (_me) renderNextClass(); }, 30000);
   playUnlocks((_me.badges && _me.badges.unseen) || []);
+  if (typeof wbAutoPrompts === 'function') setTimeout(wbAutoPrompts, 600);
+  if (typeof wbSyncTabs === 'function') wbSyncTabs();
 }
 
 // ── badge art ────────────────────────────────────────────────────────────
@@ -138,8 +142,9 @@ function helloCard() {
   const greet = ht().greet[h < 12 ? 0 : h < 18 ? 1 : 2];
   // First name from the profile only; without one the greeting is just "Good evening."
   const name = (_me.member.first_name || '').trim();
+  const wb = typeof wbGoalLine === 'function' ? wbGoalLine() + wbCycleChip() + wbTodayNote() : '';
   return `<div class="hello o-hello"><div class="hello-date">${esc(fmtDate(new Date().toISOString(), { weekday: 'long', day: 'numeric', month: 'long' }))}</div>
-    <h1>${esc(greet)}${name ? `, <em>${esc(name)}.</em>` : '.'}</h1></div>`;
+    <h1>${esc(greet)}${name ? `, <em>${esc(name)}.</em>` : '.'}</h1>${wb}</div>`;
 }
 
 function dobCard() {
@@ -185,7 +190,7 @@ function goalCard() {
       <div class="goal-num"><div><b>${wg.done_this_week || 0}<span style="font-size:22px;color:rgba(240,235,228,.5)">/${goal}</span></b><small>${esc(T.thisWeek)}</small></div></div></div>
     <div><div class="h-k">${esc(T.goalK)}</div><h3>${esc(left > 0 ? T.goalLeft(left) : T.goalMet)}</h3><p>${esc(left > 0 ? T.goalSub : T.goalMetSub)}</p>
       <div class="week">${days.map((d, i) => `<div class="${(wg.days_done || []).includes(i) ? 'done' : ''} ${i === wg.today_index ? 'today' : ''}">${d}<i></i></div>`).join('')}</div></div>
-    <div class="goal-set">${esc(T.goalSet)}: ${[1, 2, 3, 4].map(n => `<button class="${n === goal ? 'on' : ''}" onclick="setWeeklyGoal(${n})" aria-pressed="${n === goal}">${n}</button>`).join('')}</div></div>`;
+    <div class="goal-set">${typeof wbOpenGoalSetup === 'function' ? `<button class="goal-change" onclick="wbOpenGoalSetup()">${esc(wt().changeGoal)} ›</button>` : ''}</div></div>`;
 }
 
 // Join window, computed from the server's times each render (button opens / closes on its own)
@@ -293,9 +298,11 @@ function renderHome() {
   if (!_me) return;
   const showNext = _me.member.has_live_classes;
   const prompt = _me.member.is_birthday_today ? birthdayCard() : _me.member.needs_birthday ? dobCard() : '';
+  const wb = typeof W !== 'undefined' && W && typeof wbCheckinCard === 'function';
+  const review = wb && W.weekly_review ? wbReviewCard(W.weekly_review) : '';
   document.getElementById('home').innerHTML = `${helloCard()}
-    <div class="col">${prompt}${goalCard()}${showNext ? `<div class="h-card o-next" id="homeNext">${nextClassHtml()}</div>` : ''}${checkinCard()}</div>
-    <div class="col">${activityCard()}${progressCard()}${programsCard()}</div>`;
+    <div class="col">${review}${prompt}${wb ? wbCheckinCard() : ''}${goalCard()}${showNext ? `<div class="h-card o-next" id="homeNext">${nextClassHtml()}</div>` : ''}${wb ? wbWeekStrip() : ''}</div>
+    <div class="col">${wb ? wbTonight() : ''}${activityCard()}${progressCard()}${wb ? wbPatternsCard() + wbBreatheCard() : ''}${programsCard()}</div>`;
 }
 
 // ── actions ──────────────────────────────────────────────────────────────
@@ -331,7 +338,10 @@ async function saveCheckin(btn) {
   document.getElementById('homeCheckin').outerHTML = checkinCard();
 }
 // This week's check-in already saved? (same table and week key as before)
-async function loadCheckinState() {
+// The weekly check-in card was replaced by the daily check-in (dashboard-wellbeing.js);
+// old weekly answers stay readable in the Journal.
+async function loadCheckinState() { return; }
+async function loadCheckinStateOld() {
   try {
     const { data } = await sb.from('checkins').select('energy,soreness,motivation,created_at').eq('email', currentUser.email).order('created_at', { ascending: false }).limit(1);
     const last = data && data[0];

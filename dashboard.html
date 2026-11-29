@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="dashboard-home.css">
 <link rel="stylesheet" href="member-shell.css">
+<link rel="stylesheet" href="dashboard-wellbeing.css">
 <script src="member-shell.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2D2A2E">
@@ -641,10 +642,11 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
 
   <section class="view" data-view="progress" hidden>
     <div class="view-head"><h1 data-vt="progress"></h1><p data-vt="progressSub"></p></div>
-    <div class="vtabs" role="tablist" data-tabs="progress"><button role="tab" data-tab="badges" data-vt="tBadges"></button><button role="tab" data-tab="lessons" data-vt="tLessons"></button><button role="tab" data-tab="notes" data-vt="tNotes"></button><button role="tab" data-tab="report" data-vt="tReport"></button></div>
+    <div class="vtabs" role="tablist" data-tabs="progress"><button role="tab" data-tab="badges" data-vt="tBadges"></button><button role="tab" data-tab="lessons" data-vt="tLessons"></button><button role="tab" data-tab="notes" data-vt="tNotes"></button><button role="tab" data-tab="cycle" data-vt="tCycle" hidden></button><button role="tab" data-tab="report" data-vt="tReport"></button></div>
     <div class="vpanel vcard" role="tabpanel" data-panel="progress/badges" id="hostBadges"></div>
     <div class="vpanel vcard" role="tabpanel" data-panel="progress/lessons" id="hostCompleted"></div>
     <div class="vpanel vcard" role="tabpanel" data-panel="progress/notes" id="hostNotes"></div>
+    <div class="vpanel vcard" role="tabpanel" data-panel="progress/cycle" id="hostCycle"></div>
     <div class="vpanel vcard" role="tabpanel" data-panel="progress/report" id="hostReport"></div>
   </section>
 
@@ -672,6 +674,8 @@ body.theme-male .buse-msg-full{border-top-color:#2A2420}
       </div></div>
     <div class="vcard"><div class="vcard-k" data-vt="kEmail"></div><div id="prefsBox"></div><div class="vmsg" id="prefsMsg" role="status"></div></div>
     <div class="vcard"><div class="vcard-k" data-vt="kInvite"></div><div id="hostReferral"></div></div>
+    <!-- goals, check-in data, cycle tracking, wake times (dashboard-wellbeing.js) -->
+    <div id="wbProfile"></div>
     <div class="vcard"><div class="vcard-k" data-vt="kHelp"></div>
       <div class="vlist"><button type="button" onclick="openModal('faqModal')"><span>FAQ</span><span class="go">›</span></button>
         <a href="mailto:hello@trainwithbuse.com"><div><span data-vt="contact"></span><small>hello@trainwithbuse.com</small></div><span class="go">›</span></a>
@@ -2873,6 +2877,8 @@ function toggleBuseMsg(id){
 async function logout(){await sb.auth.signOut();localStorage.removeItem('twb_theme_gender');window.location.href='index.html';}
 </script>
 <script src="dashboard-home.js"></script>
+<script src="today-lines.js"></script>
+<script src="dashboard-wellbeing.js"></script>
 <script src="dashboard-views.js"></script>
 
 <!-- ========== BOOKING MODAL ========== -->
