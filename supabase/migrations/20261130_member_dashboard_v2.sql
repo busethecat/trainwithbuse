@@ -216,6 +216,23 @@ end $$;
 revoke all on function public.upsert_class_membership(jsonb) from public, anon, authenticated;
 grant execute on function public.upsert_class_membership(jsonb) to service_role;
 
+-- Records Lab / coaching purchases for an account; repeated calls (Stripe retries) add nothing
+create or replace function public.record_purchases(p_user uuid, p_courses text[])
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  n integer;
+begin
+  with ins as (
+    insert into public.purchases (user_id, course_id, created_at)
+    select p_user, c, now() from unnest(p_courses) as c
+    where not exists (select 1 from public.purchases pu where pu.user_id::text = p_user::text and pu.course_id = c)
+    returning 1)
+  select count(*) into n from ins;
+  return n;
+end $$;
+revoke all on function public.record_purchases(uuid, text[]) from public, anon, authenticated;
+grant execute on function public.record_purchases(uuid, text[]) to service_role;
+
 -- Start of a newly bought annual year: today, or the end of the year already paid
 -- for (renewing early never loses days). Matched by user ID, or by email before linking.
 create or replace function public.annual_period_start(p_user uuid, p_email text)
@@ -526,6 +543,7 @@ create table if not exists public.outbox (
   created_at timestamptz not null default now(),
   attempts integer not null default 0,
   last_error text,
+  claimed_at timestamptz,                   -- set while a Worker run is sending it
   done_at timestamptz
 );
 create index if not exists outbox_pending_idx on public.outbox (created_at) where done_at is null;
