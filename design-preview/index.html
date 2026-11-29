@@ -387,7 +387,7 @@ button { font-family: inherit; cursor: pointer; }
   <p class="pv-note">Silhouette + finish say the category; a sport object says the milestone. The number sits on a small engraved plate on the lower rim (readable at 64 px, allowed to vanish at 40 px). Every badge is a separate file, <code>badges/&lt;badge-id&gt;.svg</code> — the 3D renders replace them one-to-one. Repeat counts (“×8”) are drawn by the app, never baked into the art.</p>
   <div class="cats">
     <div><b>Live Classes · the athlete's journey</b>Circle · rose gold · starting blocks → shoe → stopwatch → podium → torch → laurel → trophy</div>
-    <div><b>The Lab System · one per Lab</b>Hexagon · gunmetal with champagne inlay · motion arc, muscle contours, kettlebell, flame + heart rate</div>
+    <div><b>The Lab System · per level</b>Hexagon · gunmetal with champagne inlay · one glyph per Lab; level 1–3 as marks on the rim, a star when the Lab is complete</div>
     <div><b>Coaching · the summit journey</b>Shield · antique gold on plum · key → compass → path → mountain → summit flag → sunrise</div>
     <div><b>Consistency</b>Rounded square · champagne · raised check (repeatable)</div>
     <div><b>Birthday</b>Ten-point rosette · pearl rose · cake (hidden until earned)</div>
@@ -555,9 +555,11 @@ const STORIES = [
     ['first-class', '1 Class', 'Starting blocks'], ['classes-10', '10 Classes', 'Running shoe'], ['classes-25', '25 Classes', 'Stopwatch'],
     ['classes-50', '50 Classes', 'Podium'], ['classes-100', '100 Classes', 'Torch'], ['classes-200', '200 Classes', 'Laurel wreath'],
     ['classes-500', '500 Classes', 'Trophy · how the story extends', true]] },
-  { name: 'The Lab System', note: 'one badge per completed Lab', items: [
-    ['lab-movement-complete', 'Movement Lab', 'Motion arc / joint angle'], ['lab-sculpt-complete', 'Sculpt Lab', 'Muscle contours'],
-    ['lab-strength-complete', 'Strength Lab', 'Kettlebell'], ['lab-metabolic-complete', 'Metabolic Lab', 'Flame + heart-rate line']] },
+  { name: 'The Lab System', note: 'per level (12 lessons) · per Lab (3 levels) · levels 2–3 hidden until live', items: [
+    ['lab-movement-level-1', 'Movement · Foundation', 'Motion arc · one mark'], ['lab-movement-level-2', 'Movement · Intermediate', 'two marks · hidden until live', true],
+    ['lab-movement-level-3', 'Movement · Advanced', 'three marks · hidden until live', true], ['lab-movement-complete', 'Movement Lab complete', 'star plate · all 36 lessons', true],
+    ['lab-sculpt-level-1', 'Sculpt · Foundation', 'Muscle contours'], ['lab-strength-level-1', 'Strength · Foundation', 'Kettlebell'],
+    ['lab-metabolic-level-1', 'Metabolic · Foundation', 'Flame + heart-rate line'], ['lab-all-complete', 'All Labs', 'all four Labs complete', true]] },
   { name: 'Coaching', note: 'completed 1:1 sessions — the summit journey', items: [
     ['coaching-first-session', 'First session', 'Key'], ['coaching-first-week', 'First week', 'Compass'], ['coaching-first-month', 'First month', 'Path'],
     ['coaching-5-sessions', '5 sessions', 'Mountain'], ['coaching-3-months', '3 months', 'Summit flag'], ['coaching-10-sessions', '10 sessions', 'Sunrise over the summit']] },

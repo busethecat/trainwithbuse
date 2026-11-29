@@ -398,8 +398,9 @@ async function renderBadgesModal() {
   const body = document.getElementById('badgesBody') || document.querySelector('#badgesModal .modal-b');
   if (!body) return;
   const T = ht();
-  const { data: defs, error } = await sb.from('badge_definitions').select('id,category,name,description,hidden_until_earned,sort').eq('active', true).order('sort');
-  if (error) { body.textContent = T.loadError; return; }
+  // Only badges whose content is live (e.g. Lab levels 2–3 stay out until launched)
+  const { data: defs, error } = await sb.rpc('api_badges');
+  if (error || !Array.isArray(defs)) { body.textContent = T.loadError; return; }
   const earned = new Map(((_me && _me.badges.earned) || []).map(e => [e.id, e]));
   const labsVisible = (typeof LAB_SALES_OPEN !== 'undefined' && LAB_SALES_OPEN) || [...earned.keys()].some(id => id.startsWith('lab-'));
   const cats = ['classes', 'consistency', 'coaching', 'lab', 'birthday'];

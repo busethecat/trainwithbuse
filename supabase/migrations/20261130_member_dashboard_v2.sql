@@ -59,19 +59,23 @@ declare
   meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
   full_name text := coalesce(meta ->> 'full_name', meta ->> 'name', '');
 begin
-  insert into public.user_profiles (user_id, email, first_name, last_name, date_of_birth, gender, lang, updated_at)
-  values (
-    new.id, new.email,
-    nullif(split_part(full_name, ' ', 1), ''),
-    nullif(substr(full_name, length(split_part(full_name, ' ', 1)) + 2), ''),
-    case when (meta ->> 'date_of_birth') ~ '^\d{4}-\d{2}-\d{2}$' then (meta ->> 'date_of_birth')::date end,
-    nullif(meta ->> 'gender', ''),
-    case when meta ->> 'lang' in ('en', 'de', 'tr') then meta ->> 'lang' end,
-    now())
-  on conflict (user_id) do update set
-    date_of_birth = coalesce(public.user_profiles.date_of_birth, excluded.date_of_birth),
-    lang = coalesce(public.user_profiles.lang, excluded.lang);
-  perform public.link_member_records(new.id);
+  begin
+    insert into public.user_profiles (user_id, email, first_name, last_name, date_of_birth, gender, lang, updated_at)
+    values (
+      new.id, new.email,
+      nullif(split_part(full_name, ' ', 1), ''),
+      nullif(substr(full_name, length(split_part(full_name, ' ', 1)) + 2), ''),
+      case when (meta ->> 'date_of_birth') ~ '^\d{4}-\d{2}-\d{2}$' then (meta ->> 'date_of_birth')::date end,
+      nullif(meta ->> 'gender', ''),
+      case when meta ->> 'lang' in ('en', 'de', 'tr') then meta ->> 'lang' end,
+      now())
+    on conflict (user_id) do update set
+      date_of_birth = coalesce(public.user_profiles.date_of_birth, excluded.date_of_birth),
+      lang = coalesce(public.user_profiles.lang, excluded.lang);
+    perform public.link_member_records(new.id);
+  exception when others then
+    raise warning 'handle_new_user failed for %: %', new.id, sqlerrm;
+  end;
   return new;
 end $$;
 
@@ -80,13 +84,17 @@ end $$;
 create or replace function public.handle_user_email_change()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if new.email is distinct from old.email then
-    update public.user_profiles set email = new.email, updated_at = now() where user_id = new.id;
-    insert into public.outbox (kind, user_id, payload, dedupe_key)
-    values ('stripe_customer_email', new.id, jsonb_build_object('email', new.email),
-            'stripe_customer_email:' || new.id || ':' || new.email)
-    on conflict (dedupe_key) do nothing;
-  end if;
+  begin
+    if new.email is distinct from old.email then
+      update public.user_profiles set email = new.email, updated_at = now() where user_id = new.id;
+      insert into public.outbox (kind, user_id, payload, dedupe_key)
+      values ('stripe_customer_email', new.id, jsonb_build_object('email', new.email),
+              'stripe_customer_email:' || new.id || ':' || new.email)
+      on conflict (dedupe_key) do nothing;
+    end if;
+  exception when others then
+    raise warning 'handle_user_email_change failed for %: %', new.id, sqlerrm;
+  end;
   return new;
 end $$;
 
@@ -288,21 +296,30 @@ alter table public.bookings add column if not exists duration_min smallint not n
 create or replace function public.activity_from_class_attendance()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.activity_events (user_id, source, type, occurred_at, ref, metadata)
-  select new.user_id, 'class', 'class_attended', s.starts_at, new.id::text, jsonb_build_object('format', s.format, 'session_id', s.id)
-  from public.class_sessions s where s.id = new.session_id
-  on conflict (source, ref) do nothing;
+  begin
+    insert into public.activity_events (user_id, source, type, occurred_at, ref, metadata)
+    select new.user_id, 'class', 'class_attended', s.starts_at, new.id::text, jsonb_build_object('format', s.format, 'session_id', s.id)
+    from public.class_sessions s where s.id = new.session_id
+    on conflict (source, ref) do nothing;
+  exception when others then
+    raise warning 'activity_from_class_attendance failed for %: %', new.id, sqlerrm;
+  end;
   return new;
 end $$;
 
 create or replace function public.activity_from_lesson_progress()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.activity_events (user_id, source, type, occurred_at, ref, metadata)
-  values (new.user_id::text::uuid, 'lab', 'lesson_completed', coalesce(new.completed_at, now()),
-          new.user_id::text || ':' || new.course_id || ':' || new.lesson_id::text,
-          jsonb_build_object('course_id', new.course_id, 'lesson_id', new.lesson_id, 'lab', split_part(new.course_id, '-', 1)))
-  on conflict (source, ref) do nothing;
+  begin
+    insert into public.activity_events (user_id, source, type, occurred_at, ref, metadata)
+    values (new.user_id::text::uuid, 'lab', 'lesson_completed', coalesce(new.completed_at, now()),
+            new.user_id::text || ':' || new.course_id || ':' || new.lesson_id::text,
+            jsonb_build_object('course_id', new.course_id, 'lesson_id', new.lesson_id, 'lab', split_part(new.course_id, '-', 1),
+                               'level', coalesce(substring(new.course_id from '-lab-([0-9]+)$')::int, 1)))
+    on conflict (source, ref) do nothing;
+  exception when others then
+    raise warning 'activity_from_lesson_progress failed for %: %', new.id, sqlerrm;
+  end;
   return new;
 end $$;
 
@@ -337,11 +354,28 @@ create policy "Members see their own activity" on public.activity_events
   for select to authenticated using (user_id = auth.uid() or public.is_admin());
 
 
+-- ── 4a. Lab levels: which Lab content is live (drives which Lab badges exist) ──
+-- Each Lab has 3 levels (Foundation / Intermediate / Advanced) × 12 lessons.
+-- To launch a level:  update public.lab_levels set live = true where lab = 'movement' and level = 2;
+create table if not exists public.lab_levels (
+  lab text not null check (lab in ('movement', 'sculpt', 'strength', 'metabolic')),
+  level smallint not null check (level between 1 and 3),
+  lessons smallint not null default 12,
+  live boolean not null default false,
+  primary key (lab, level)
+);
+insert into public.lab_levels (lab, level, live)
+select l, v, v = 1 from unnest(array['movement', 'sculpt', 'strength', 'metabolic']) l, generate_series(1, 3) v
+on conflict (lab, level) do nothing;
+alter table public.lab_levels enable row level security;
+drop policy if exists "Everyone signed in sees Lab levels" on public.lab_levels;
+create policy "Everyone signed in sees Lab levels" on public.lab_levels for select to authenticated using (true);
+
 -- ── 4. Badges (all automatic) ───────────────────────────────────────────────
 create table if not exists public.badge_definitions (
   id text primary key,                      -- also the art file: badges/<id>.png
   category text not null check (category in ('classes', 'lab', 'coaching', 'consistency', 'birthday')),
-  metric text not null check (metric in ('classes_attended', 'lab_lessons', 'labs_completed', 'coaching_sessions', 'coaching_days_since_first', 'weekly_goal_met', 'birthday')),
+  metric text not null check (metric in ('classes_attended', 'lab_level_lessons', 'lab_lessons', 'labs_completed', 'coaching_sessions', 'coaching_days_since_first', 'weekly_goal_met', 'birthday')),
   threshold integer not null default 1,
   metric_param text,                        -- e.g. the Lab ('movement') for lab_lessons
   repeatable boolean not null default false,
@@ -352,6 +386,12 @@ create table if not exists public.badge_definitions (
   description jsonb not null,
   active boolean not null default true
 );
+alter table public.badge_definitions add column if not exists lab text;
+alter table public.badge_definitions add column if not exists lab_level smallint;
+-- older copies of this table had a narrower metric list
+alter table public.badge_definitions drop constraint if exists badge_definitions_metric_check;
+alter table public.badge_definitions add constraint badge_definitions_metric_check check (metric in (
+  'classes_attended', 'lab_level_lessons', 'lab_lessons', 'labs_completed', 'coaching_sessions', 'coaching_days_since_first', 'weekly_goal_met', 'birthday'));
 
 insert into public.badge_definitions (id, category, metric, threshold, metric_param, repeatable, hidden_until_earned, email_on_earns, sort, name, description, active) values
   ('first-class',  'classes', 'classes_attended', 1,   null, false, false, '{1}', 10,
@@ -368,16 +408,7 @@ insert into public.badge_definitions (id, category, metric, threshold, metric_pa
    '{"en":"200 Classes","de":"200 Classes","tr":"200 Ders"}', '{"en":"Two hundred live classes joined.","de":"200 Live-Classes.","tr":"İki yüz canlı ders."}', true),
   ('classes-500',  'classes', 'classes_attended', 500, null, false, false, '{1}', 16,
    '{"en":"500 Classes","de":"500 Classes","tr":"500 Ders"}', '{"en":"Five hundred live classes joined.","de":"500 Live-Classes.","tr":"Beş yüz canlı ders."}', true),
-  -- Lab: 4 Labs, 12 lessons each (no levels); complete = all 12 lessons
-  ('lab-movement-complete',  'lab', 'lab_lessons', 12, 'movement',  false, false, '{1}', 20,
-   '{"en":"Movement Lab","de":"Movement Lab","tr":"Movement Lab"}', '{"en":"Every lesson of the Movement Lab.","de":"Alle Lektionen des Movement Lab.","tr":"Movement Lab’in tüm dersleri."}', true),
-  ('lab-sculpt-complete',    'lab', 'lab_lessons', 12, 'sculpt',    false, false, '{1}', 21,
-   '{"en":"Sculpt Lab","de":"Sculpt Lab","tr":"Sculpt Lab"}', '{"en":"Every lesson of the Sculpt Lab.","de":"Alle Lektionen des Sculpt Lab.","tr":"Sculpt Lab’in tüm dersleri."}', true),
-  ('lab-strength-complete',  'lab', 'lab_lessons', 12, 'strength',  false, false, '{1}', 22,
-   '{"en":"Strength Lab","de":"Strength Lab","tr":"Strength Lab"}', '{"en":"Every lesson of the Strength Lab.","de":"Alle Lektionen des Strength Lab.","tr":"Strength Lab’in tüm dersleri."}', true),
-  ('lab-metabolic-complete', 'lab', 'lab_lessons', 12, 'metabolic', false, false, '{1}', 23,
-   '{"en":"Metabolic Lab","de":"Metabolic Lab","tr":"Metabolic Lab"}', '{"en":"Every lesson of the Metabolic Lab.","de":"Alle Lektionen des Metabolic Lab.","tr":"Metabolic Lab’in tüm dersleri."}', true),
-  ('lab-all-complete', 'lab', 'labs_completed', 4, null, false, false, '{1}', 24,
+  ('lab-all-complete', 'lab', 'labs_completed', 4, null, false, false, '{1}', 39,
    '{"en":"All Labs","de":"Alle Labs","tr":"Tüm Lab’ler"}', '{"en":"All four Labs complete.","de":"Alle vier Labs abgeschlossen.","tr":"Dört Lab’in hepsini tamamladın."}', true),
   ('weekly-goal',  'consistency', 'weekly_goal_met', 1, null, true, false, '{1,3,6,12}', 30,
    '{"en":"Weekly Goal","de":"Wochenziel","tr":"Haftalık Hedef"}', '{"en":"Weekly goal met.","de":"Wochenziel erreicht.","tr":"Haftalık hedefine ulaştın."}', true),
@@ -403,6 +434,38 @@ on conflict (id) do update set
   metric_param = excluded.metric_param, repeatable = excluded.repeatable,
   hidden_until_earned = excluded.hidden_until_earned, email_on_earns = excluded.email_on_earns,
   sort = excluded.sort, name = excluded.name, description = excluded.description;
+
+-- Lab badges: one per level (12 lessons) and one per Lab (all 3 levels, 36 lessons)
+with labs(lab, name_en, name_de, name_tr, n) as (values
+  ('movement', 'Movement Lab', 'Movement Lab', 'Movement Lab', 0), ('sculpt', 'Sculpt Lab', 'Sculpt Lab', 'Sculpt Lab', 1),
+  ('strength', 'Strength Lab', 'Strength Lab', 'Strength Lab', 2), ('metabolic', 'Metabolic Lab', 'Metabolic Lab', 'Metabolic Lab', 3)
+), levels(level, en, de, tr) as (values
+  (1, 'Foundation', 'Foundation', 'Foundation'), (2, 'Intermediate', 'Intermediate', 'Intermediate'), (3, 'Advanced', 'Advanced', 'Advanced')
+)
+insert into public.badge_definitions (id, category, metric, threshold, metric_param, lab, lab_level, repeatable, hidden_until_earned, email_on_earns, sort, name, description, active)
+select 'lab-' || lab || '-level-' || level, 'lab', 'lab_level_lessons', 12, lab, lab, level::smallint, false, false, '{1}'::integer[], 20 + n * 4 + level,
+       jsonb_build_object('en', name_en || ' · ' || levels.en, 'de', name_de || ' · ' || levels.de, 'tr', name_tr || ' · ' || levels.tr),
+       jsonb_build_object('en', 'All 12 lessons of ' || name_en || ' ' || levels.en || '.', 'de', 'Alle 12 Lektionen von ' || name_de || ' ' || levels.de || '.',
+                          'tr', name_tr || ' ' || levels.tr || ' seviyesinin 12 dersinin hepsi.'), true
+from labs, levels
+union all
+select 'lab-' || lab || '-complete', 'lab', 'lab_lessons', 36, lab, lab, null::smallint, false, false, '{1}'::integer[], 24 + n * 4,
+       jsonb_build_object('en', name_en || ' complete', 'de', name_de || ' abgeschlossen', 'tr', name_tr || ' tamamlandı'),
+       jsonb_build_object('en', 'All three levels of the ' || name_en || '.', 'de', 'Alle drei Level des ' || name_de || '.', 'tr', name_tr || '’in üç seviyesinin hepsi.'), true
+from labs
+on conflict (id) do update set
+  category = excluded.category, metric = excluded.metric, threshold = excluded.threshold, metric_param = excluded.metric_param,
+  lab = excluded.lab, lab_level = excluded.lab_level, sort = excluded.sort, name = excluded.name, description = excluded.description;
+
+-- A badge exists for members only once its content is live (Lab levels per lab_levels)
+create or replace function public.badge_visible(p_metric text, p_lab text, p_level smallint)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case p_metric
+    when 'lab_level_lessons' then exists (select 1 from public.lab_levels where lab = p_lab and level = p_level and live)
+    when 'lab_lessons' then not exists (select 1 from public.lab_levels where lab = p_lab and not live)
+    when 'labs_completed' then not exists (select 1 from public.lab_levels where not live)
+    else true end;
+$$;
 
 create table if not exists public.badge_awards (
   id uuid primary key default gen_random_uuid(),
@@ -478,15 +541,19 @@ begin
   select coalesce(weekly_goal, 2) into v_goal from public.user_profiles where user_id = p_user;
   v_goal := coalesce(v_goal, 2);
 
-  for d in select * from public.badge_definitions where active order by sort loop
+  for d in select * from public.badge_definitions where active and public.badge_visible(metric, lab, lab_level) order by sort loop
     if (d.metric = 'classes_attended' and v_classes >= d.threshold)
        or (d.metric = 'coaching_sessions' and v_coaching >= d.threshold)
        or (d.metric = 'coaching_days_since_first' and exists (
              select 1 from public.activity_events
              where user_id = p_user and source = 'coaching'
                and occurred_at >= v_first_coaching + make_interval(days => d.threshold)))
-       or (d.metric = 'lab_lessons' and (
+       or (d.metric = 'lab_level_lessons' and (
              select count(distinct metadata ->> 'lesson_id') from public.activity_events
+             where user_id = p_user and source = 'lab' and metadata ->> 'lab' = d.metric_param
+               and coalesce((metadata ->> 'level')::int, 1) = d.lab_level) >= d.threshold)
+       or (d.metric = 'lab_lessons' and (
+             select count(distinct coalesce(metadata ->> 'level', '1') || ':' || (metadata ->> 'lesson_id')) from public.activity_events
              where user_id = p_user and source = 'lab' and metadata ->> 'lab' = d.metric_param) >= d.threshold)
        or (d.metric = 'labs_completed' and (
              select count(*) from public.badge_awards a join public.badge_definitions x on x.id = a.badge_id
@@ -507,7 +574,11 @@ grant execute on function public.evaluate_badges(uuid, date) to service_role;
 create or replace function public.badges_after_activity()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  perform public.evaluate_badges(new.user_id, public.berlin_week_start(new.occurred_at));
+  begin
+    perform public.evaluate_badges(new.user_id, public.berlin_week_start(new.occurred_at));
+  exception when others then
+    raise warning 'badges_after_activity failed for %: %', new.id, sqlerrm;
+  end;
   return new;
 end $$;
 
@@ -518,15 +589,19 @@ declare
   d public.badge_definitions;
   p public.user_profiles;
 begin
-  select * into d from public.badge_definitions where id = new.badge_id;
-  select * into p from public.user_profiles where user_id = new.user_id;
-  if new.earn_number = any (d.email_on_earns) and coalesce(p.badge_emails, true) then
-    insert into public.outbox (kind, user_id, payload, dedupe_key)
-    values ('email_badge_earned', new.user_id,
-            jsonb_build_object('award_id', new.id, 'badge_id', new.badge_id, 'earn_number', new.earn_number),
-            'badge:' || new.id)
-    on conflict (dedupe_key) do nothing;
-  end if;
+  begin
+    select * into d from public.badge_definitions where id = new.badge_id;
+    select * into p from public.user_profiles where user_id = new.user_id;
+    if new.earn_number = any (d.email_on_earns) and coalesce(p.badge_emails, true) then
+      insert into public.outbox (kind, user_id, payload, dedupe_key)
+      values ('email_badge_earned', new.user_id,
+              jsonb_build_object('award_id', new.id, 'badge_id', new.badge_id, 'earn_number', new.earn_number),
+              'badge:' || new.id)
+      on conflict (dedupe_key) do nothing;
+    end if;
+  exception when others then
+    raise warning 'badge_award_email failed for %: %', new.id, sqlerrm;
+  end;
   return new;
 end $$;
 
@@ -754,8 +829,8 @@ begin
     'badges', jsonb_build_object(
       'earned', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'category', category, 'name', name, 'count', times,
                                                               'last_earned_at', last_earned_at) order by sort), '[]'::jsonb) from earned),
-      'visible_total', (select count(*) from public.badge_definitions d where d.active and (not d.hidden_until_earned
-                         or exists (select 1 from earned e where e.id = d.id))
+      'visible_total', (select count(*) from public.badge_definitions d where d.active and public.badge_visible(d.metric, d.lab, d.lab_level)
+                         and (not d.hidden_until_earned or exists (select 1 from earned e where e.id = d.id))
                          and (d.category <> 'lab' or exists (select 1 from public.activity_events where user_id = v_user and source = 'lab'))),
       'next', (select jsonb_build_object('id', id, 'name', name, 'current', current, 'target', threshold,
                                          'remaining', threshold - current) from next_badge),
@@ -791,6 +866,17 @@ end $$;
 revoke all on function public.api_me_dashboard() from public, anon;
 grant execute on function public.api_me_dashboard() to authenticated;
 
+
+-- Badge catalogue for the "All badges" view: only badges whose content is live
+create or replace function public.api_badges()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'category', category, 'name', name, 'description', description,
+                                               'hidden_until_earned', hidden_until_earned, 'lab', lab, 'lab_level', lab_level) order by sort), '[]'::jsonb)
+  from public.badge_definitions
+  where active and public.badge_visible(metric, lab, lab_level);
+$$;
+revoke all on function public.api_badges() from public, anon;
+grant execute on function public.api_badges() to authenticated;
 
 -- ── 8. Jobs (called by the member-api Worker cron with the service key) ─────
 -- Birthdays today (Berlin) for members who want birthday emails; the Worker
@@ -927,7 +1013,8 @@ on conflict (source, ref) do nothing;
 insert into public.activity_events (user_id, source, type, occurred_at, ref, metadata)
 select lp.user_id::text::uuid, 'lab', 'lesson_completed', coalesce(lp.completed_at, now()),
        lp.user_id::text || ':' || lp.course_id || ':' || lp.lesson_id::text,
-       jsonb_build_object('course_id', lp.course_id, 'lesson_id', lp.lesson_id, 'lab', split_part(lp.course_id, '-', 1))
+       jsonb_build_object('course_id', lp.course_id, 'lesson_id', lp.lesson_id, 'lab', split_part(lp.course_id, '-', 1),
+                             'level', coalesce(substring(lp.course_id from '-lab-([0-9]+)$')::int, 1))
 from public.lesson_progress lp
 on conflict (source, ref) do nothing;
 

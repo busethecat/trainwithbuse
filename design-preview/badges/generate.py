@@ -302,7 +302,20 @@ def medal(badge_id, shape, finish, glyph, number=None, scale=1.0, cy=108):
     motif = relief(fill, f'{uid}m1' if cut else None) + (relief(detail, f'{uid}m2' if detail_cut else None) if detail else '')
 
     plaque = ''
-    if number:
+    if number and (number.startswith('marks:') or number == 'star'):
+        # Lab level marks (1–3 raised bars) or a star for a completed Lab, on the rim plate
+        if number == 'star':
+            w = 52
+            inner = '<path d="M0,-11 L3.2,-3.5 L11,-3.4 L4.9,1.6 L7.1,9.3 L0,4.8 L-7.1,9.3 L-4.9,1.6 L-11,-3.4 L-3.2,-3.5 Z"/>'
+        else:
+            k = int(number.split(':')[1]); w = 34 + 16 * k
+            inner = ''.join(f'<rect x="{-((k - 1) * 16) / 2 + i * 16 - 4:.1f}" y="-9" width="8" height="18" rx="3"/>' for i in range(k))
+        plaque = (f'<g transform="translate(120,192)">'
+                  f'<rect x="{-w/2}" y="-20" width="{w}" height="40" rx="20" fill="url(#{uid}bz)" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" filter="url(#{uid}ds)"/>'
+                  f'<rect x="{-w/2+3}" y="-17" width="{w-6}" height="34" rx="17" fill="none" stroke="#000" stroke-opacity=".14"/>'
+                  f'<g fill="#fff" opacity=".65" transform="translate(0,1.3)">{inner}</g>'
+                  f'<g fill="{f["plaque_ink"]}">{inner}</g></g>')
+    elif number:
         # Engraved number plate on the lower rim: readable at 64 px, may vanish at 40 px
         w = 34 + 19 * len(number)
         plaque = (f'<g transform="translate(120,192)">'
@@ -336,10 +349,12 @@ def medal(badge_id, shape, finish, glyph, number=None, scale=1.0, cy=108):
 </svg>
 '''
 
-for name, ink in {'rose-gold': '#6E3D31', 'gunmetal': '#3A373D', 'champagne': '#6E562A', 'antique': '#5A3F1B', 'pearl-rose': '#8A5252', 'satin': '#777'}.items():
+for name, ink in {'rose-gold': '#6E3D31', 'gunmetal': '#E6CF96', 'champagne': '#6E562A', 'antique': '#5A3F1B', 'pearl-rose': '#8A5252', 'satin': '#777'}.items():
     FINISH[name]['plaque_ink'] = ink
 
-# id: (shape, finish, glyph, engraved number on the plaque, glyph scale)
+LABS = [('movement', g_motion_arc, 1.0), ('sculpt', g_muscle, .98), ('strength', g_kettlebell, .98), ('metabolic', g_flame_hr, .98)]
+
+# id: (shape, finish, glyph, plate: engraved number / 'marks:N' / 'star' / None, glyph scale)
 BADGES = {
     # Live Classes — the athlete's journey (extends: 500 = trophy)
     'first-class':  ('circle', 'rose-gold', g_starting_blocks, '1', 1.0),
@@ -349,12 +364,10 @@ BADGES = {
     'classes-100':  ('circle', 'rose-gold', g_torch, '100', .95),
     'classes-200':  ('circle', 'rose-gold', g_laurel, '200', .98),
     'classes-500':  ('circle', 'rose-gold', g_trophy, '500', .98),
-    # The Lab System — one glyph per Lab
-    'lab-movement-complete':  ('hexagon', 'gunmetal', g_motion_arc, None, 1.15),
-    'lab-sculpt-complete':    ('hexagon', 'gunmetal', g_muscle, None, 1.12),
-    'lab-strength-complete':  ('hexagon', 'gunmetal', g_kettlebell, None, 1.12),
-    'lab-metabolic-complete': ('hexagon', 'gunmetal', g_flame_hr, None, 1.12),
-    'lab-all-complete':       ('hexagon', 'gunmetal', g_all_labs, None, 1.15),
+    # The Lab System — one glyph per Lab; levels 1–3 as marks on the rim, complete = star plate
+    **{f'lab-{lab}-level-{lv}': ('hexagon', 'gunmetal', g, f'marks:{lv}', s) for lab, g, s in LABS for lv in (1, 2, 3)},
+    **{f'lab-{lab}-complete': ('hexagon', 'gunmetal', g, 'star', s) for lab, g, s in LABS},
+    'lab-all-complete':       ('hexagon', 'gunmetal', g_all_labs, 'star', 1.05),
     # Consistency
     'weekly-goal':  ('squircle', 'champagne', g_check, None, 1.25),
     # Coaching — the summit journey
