@@ -254,6 +254,64 @@ button { cursor: pointer; }
 .vrow .go { margin-left: auto; color: var(--ink-soft); }
 .danger { color: var(--rose-dark); }
 
+/* today's note, cycle chip, context */
+.tnote { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; background: #fff; border-radius: 16px; padding: 11px 13px; box-shadow: var(--shadow); font-size: 13px; color: var(--charcoal-2); line-height: 1.5; }
+.tnote .src { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 2px; }
+.tnote .ic { width: 26px; height: 26px; border-radius: 50%; background: rgba(200,169,110,.16); color: var(--gold-deep); display: grid; place-items: center; flex: none; font-size: 13px; }
+.cchip { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--rose-dark); background: rgba(193,132,139,.1); border-radius: 50px; padding: 4px 10px; margin-top: 8px; }
+.cchip i { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); display: block; }
+.ctx { font-size: 12.5px; color: var(--charcoal-2); margin-top: 8px; padding: 0 4px; }
+.streak { display: flex; gap: 3px; align-items: center; margin-top: 6px; padding: 0 4px; font-size: 11.5px; color: var(--ink-soft); }
+.streak i { width: 9px; height: 9px; border-radius: 3px; background: var(--line-2); display: block; }
+.streak i.f { background: var(--gold); }
+.streak span { margin-left: 8px; }
+/* sleep */
+.times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tstep { border: 1px solid var(--line-2); border-radius: 14px; padding: 8px 10px; display: grid; gap: 2px; }
+.tstep small { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); }
+.tstep div { display: flex; align-items: center; justify-content: space-between; }
+.tstep b { font-family: 'Cormorant Garamond'; font-size: 24px; font-weight: 500; }
+.tstep button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; font-size: 13px; }
+.slept { font-size: 12.5px; color: var(--charcoal-2); margin-top: 6px; }
+.targets { display: grid; gap: 6px; margin-top: 12px; }
+.target { display: flex; align-items: center; gap: 10px; background: rgba(240,235,228,.06); border-radius: 12px; padding: 9px 12px; }
+.target b { font-family: 'Cormorant Garamond'; font-size: 24px; font-weight: 500; min-width: 64px; }
+.target small { font-size: 11.5px; color: rgba(240,235,228,.65); display: block; }
+.target.main { background: rgba(200,169,110,.18); box-shadow: inset 0 0 0 1px rgba(200,169,110,.45); }
+.reg svg { width: 100%; height: 64px; display: block; margin-top: 6px; }
+.doc { font-size: 12px; color: rgba(240,235,228,.75); border-top: 1px solid rgba(240,235,228,.12); margin-top: 12px; padding-top: 10px; }
+.wake-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.wake-row:last-child { border-bottom: 0; }
+.wake-row b { font-family: 'Cormorant Garamond'; font-size: 20px; font-weight: 500; }
+/* cycle */
+.cyc-strip { display: grid; gap: 2px; margin-top: 12px; }
+.cyc-strip i { height: 22px; border-radius: 4px; display: block; position: relative; }
+.cyc-strip i.today { box-shadow: 0 0 0 2px var(--charcoal); }
+.cyc-strip i.est { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.45) 0 3px, transparent 3px 6px); }
+.cyc-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-soft); margin-top: 8px; }
+.cyc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.cyc-next { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-size: 13px; }
+.cyc-next b { font-family: 'Cormorant Garamond'; font-size: 22px; font-weight: 500; }
+.cyc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.symptoms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.symptoms button { border: 1px solid var(--line-2); background: #fff; border-radius: 50px; padding: 7px 12px; font-size: 12.5px; color: var(--charcoal); }
+.symptoms button.on { background: var(--rose-dark); border-color: var(--rose-dark); color: #fff; }
+.only-you { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--ink-soft); margin-top: 10px; }
+.not-tool { font-size: 11.5px; color: var(--rose-dark); margin-top: 8px; }
+.yn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.yn button { border: 1px solid var(--line-2); background: #fff; border-radius: 14px; padding: 12px; font-size: 14px; }
+.yn button.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+/* patterns */
+.pat { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pat:last-child { border-bottom: 0; }
+.pat p { font-size: 14px; color: var(--charcoal); line-height: 1.45; }
+.pat small { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+.pat .bars2 { display: grid; grid-template-columns: 72px 1fr 34px; gap: 6px 8px; align-items: center; margin-top: 8px; font-size: 11px; color: var(--ink-soft); }
+.pat .bars2 i { height: 7px; border-radius: 4px; background: var(--gold); display: block; }
+.pat .bars2 i.b { background: var(--line-2); }
+.lockbar { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 10px; }
+.lockbar i { display: block; height: 100%; background: var(--gold); }
+
 /* email */
 .mail { width: 560px; max-width: 100%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); font-family: Arial, sans-serif; }
 .mail-top { background: #2D2A2E; padding: 22px 30px; font-family: Georgia, serif; color: #FDF6F0; letter-spacing: 3px; font-size: 20px; }
@@ -266,7 +324,7 @@ button { cursor: pointer; }
   <div class="pv-brand">BUSE <small>Daily check-in · preview</small></div>
   <nav class="pv-nav">
     <a href="#today">Today</a><a href="#consent">Consent</a><a href="#goals">Goals</a><a href="#review">Weekly review</a>
-    <a href="#breathe">Breathe</a><a href="#journal">Journal</a><a href="#privacy">Privacy &amp; data</a><a href="#admin">Admin</a><a href="#data">Data &amp; API</a><a href="index.html">← v2 preview</a>
+    <a href="#breathe">Breathe</a><a href="#journal">Journal</a><a href="#sleep">Sleep</a><a href="#cycle">Cycle</a><a href="#patterns">Patterns</a><a href="#note">Today's note</a><a href="#privacy">Privacy &amp; data</a><a href="#admin">Admin</a><a href="#data">Data &amp; API</a><a href="index.html">← v2 preview</a>
   </nav>
   <div class="pv-lang"><button data-l="en" class="on">EN</button><button data-l="de">DE</button><button data-l="tr">TR</button></div>
 </div></header>
@@ -275,12 +333,16 @@ button { cursor: pointer; }
 <section class="pv-section" id="today">
   <div class="pv-kicker">1 · Today</div>
   <h2 class="pv-h">Daily check-in on Today</h2>
-  <p class="pv-note">The daily check-in replaces the weekly card. Under the greeting: the member's goal and focus, and a quiet <b>Breathe</b> entry. When stress is 4 or 5, the check-in itself offers a breathing session. After saving, the card collapses to a chip showing today's values; tapping it reopens the card until midnight Berlin time. On Mondays the weekly review sits at the top (section 4).</p>
+  <p class="pv-note"><b>Update:</b> under the greeting there is now one data-driven line, "Today's note". It is chosen on the server from the sleep plan, a pattern, today's context, or (as a fallback) a short warm line in Buse's voice. It replaces the old generic "Daily motto" lines (section 13). Opted-in members also see a small cycle-day chip that only they can see. After saving the check-in, the chip shows one context line and a gentle record of logged days. The sleep question now asks for bedtime and wake time (section 10).<br><br>The daily check-in replaces the weekly card. Under the greeting: the member's goal and focus, and a quiet <b>Breathe</b> entry. When stress is 4 or 5, the check-in itself offers a breathing session. After saving, the card collapses to a chip showing today's values; tapping it reopens the card until midnight Berlin time. On Mondays the weekly review sits at the top (section 4).</p>
   <div class="pv-controls"><span>State</span>
     <button class="pv-pill on" data-today="open">Check-in open</button>
     <button class="pv-pill" data-today="stress">Stress 4 → breathe offer</button>
     <button class="pv-pill" data-today="logged">Logged (chip)</button>
     <button class="pv-pill" data-today="monday">Monday (review + check-in)</button>
+  </div>
+  <div class="pv-controls"><span>Today's note from</span>
+    <button class="pv-pill on" data-note="plan">Sleep plan</button><button class="pv-pill" data-note="pattern">Pattern</button><button class="pv-pill" data-note="context">Context</button><button class="pv-pill" data-note="fallback">Fallback (Buse)</button>
+    <span style="margin-left:14px">Cycle tracking</span><button class="pv-pill on" data-cyc="on">Opted in</button><button class="pv-pill" data-cyc="off">Off</button>
   </div>
   <div class="pv-row">
     <div><div class="pv-caption">Mobile · Today</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="todayPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
@@ -350,6 +412,68 @@ button { cursor: pointer; }
   </div>
 </section>
 
+<!-- ═════════ 10. SLEEP PLANNER ═════════ -->
+<section class="pv-section" id="sleep">
+  <div class="pv-kicker">10 · Sleep planner</div>
+  <h2 class="pv-h">Bedtime from your own sleep need</h2>
+  <p class="pv-note">The check-in asks for bedtime and wake time (filled in from the last entry) plus sleep quality. The <b>Tonight</b> card on Today shows three bedtime targets for tomorrow's usual wake time (set per weekday in Profile), the sleep debt and the week's bedtime spread. Everything is calculated on the server (<code>docs/algorithms.md</code>); the numbers below come from that algorithm run on the mock data. The +15 min after a session is labelled as a rule of thumb. After three weeks of mostly poor sleep, one gentle line suggests talking to a doctor.</p>
+  <div class="pv-controls"><span>State</span><button class="pv-pill on" data-doc="0">Normal</button><button class="pv-pill" data-doc="1">3 weeks of mostly poor sleep</button></div>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · check-in sleep question</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="sleepQPhone"></div></div></div></div>
+    <div><div class="pv-caption">Mobile · Tonight card (Today)</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="tonightPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
+    <div><div class="pv-caption">Mobile · Profile → usual wake time</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="wakePhone"></div><nav class="tabbar" data-tabbar="me"></nav></div></div></div>
+    <div class="spec" style="max-width:420px"><h3>This example, step by step</h3><div id="sleepMath"></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 11. CYCLE ═════════ -->
+<section class="pv-section" id="cycle">
+  <div class="pv-kicker">11 · Cycle tracking (opt-in, private)</div>
+  <h2 class="pv-h">Only the member sees it</h2>
+  <p class="pv-note">Optional, with its own explicit consent, separate from the check-in consent. Cycle data is <b>never</b> visible to Buse: not in admin, not in the digest, not in shared notes, and the database gives the admin no access at all. Members on hormonal contraception get logging and symptom patterns, but no phase predictions. Phases are always labelled as estimates. There are no general "train like this in phase X" rules. After 2 or more cycles, only the member's own patterns are shown. "Not a contraception or fertility tool." appears on every cycle screen.</p>
+  <div class="pv-controls"><span>State</span><button class="pv-pill on" data-cstate="regular">Regular (4 cycles)</button><button class="pv-pill" data-cstate="irregular">Irregular (SD &gt; 7 days)</button><button class="pv-pill" data-cstate="hormonal">Hormonal contraception</button><button class="pv-pill" data-cstate="new">First cycle (default 28)</button></div>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · consent + one question</div><div class="phone"><div class="phone-screen" id="cycConsentPhone"></div></div></div>
+    <div><div class="pv-caption">Mobile · Progress → Cycle</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="cycPhone"></div><nav class="tabbar" data-tabbar="progress"></nav></div></div></div>
+    <div><div class="pv-caption">Mobile · log period / symptoms</div><div class="phone"><div class="phone-screen" id="cycLogPhone"></div></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 12. PATTERNS ═════════ -->
+<section class="pv-section" id="patterns">
+  <div class="pv-kicker">12 · Patterns</div>
+  <h2 class="pv-h">What tends to go together, for you</h2>
+  <p class="pv-note">Unlocks after 14 check-ins. A pattern is only shown when each group has at least 5 days and the difference is at least 0.5 on the 1–5 scale. Wording is always "tends to" / "on days when", never a cause and never medical. Cycle patterns appear only for members who opted in, and only to them. At most 4 patterns are shown, largest difference first, each with how many days it is based on.</p>
+  <div class="pv-controls"><span>State</span><button class="pv-pill" data-pat="locked">Locked (9 of 14)</button><button class="pv-pill on" data-pat="open">Unlocked</button></div>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · Progress → Journal → Patterns</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="patPhone"></div><nav class="tabbar" data-tabbar="progress"></nav></div></div></div>
+    <div class="spec" style="max-width:520px"><h3>Comparisons checked</h3><table>
+      <tr><td>sleep → next day</td><td>nights ≥ personal need vs shorter → energy, mood, stress the next day</td></tr>
+      <tr><td>sleep quality</td><td>quality 4–5 vs 1–2 → energy, mood</td></tr>
+      <tr><td>training day</td><td>days with a session vs without → mood, stress the same day; soreness and energy the next day</td></tr>
+      <tr><td>breathing</td><td>days with a breathing session vs without → stress at the next check-in</td></tr>
+      <tr><td>stress</td><td>stress 4–5 vs 1–2 → sleep quality that night</td></tr>
+      <tr><td>cycle day (opt-in)</td><td>cycle days 1–2, 3–5, estimated luteal vs the member's own average → energy, mood, soreness, sleep. Needs ≥ 2 cycles</td></tr>
+      <tr><td>rules</td><td>≥ 14 check-ins in total · ≥ 5 days in each group · |difference| ≥ 0.5 · last 90 days · recalculated once a day</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ═════════ 13. TODAY'S NOTE ═════════ -->
+<section class="pv-section" id="note">
+  <div class="pv-kicker">13 · Today's note, context line, logged days</div>
+  <h2 class="pv-h">One line, chosen from your data</h2>
+  <div class="grid2">
+    <div class="spec"><h3>How the line is chosen (server)</h3><ol>
+      <li><b>Sleep plan</b>: when the sleep debt is ≥ 45 min, or the bedtime spread is over ±30 min this week. Shown in the evening (from 17:00) or on the morning after a short night.</li>
+      <li><b>Pattern</b>: a pattern the member hasn't seen in the last 7 days.</li>
+      <li><b>Context</b>: after today's check-in, the value furthest from the member's 14-day average (only if it differs by at least 1).</li>
+      <li><b>Fallback</b>: a short warm line in Buse's voice from a fixed list, rotating by day.</li>
+    </ol><p style="margin-top:10px">One line per day, which stays the same until it no longer applies. No streak pressure and no "you broke your streak". The logged-days row counts days logged in the last 14 and only mentions a run when it is 3 or more.</p></div>
+    <div class="spec"><h3>Examples (current language)</h3><div id="noteExamples"></div></div>
+  </div>
+</section>
+
 <!-- ═════════ 7. PRIVACY ═════════ -->
 <section class="pv-section" id="privacy">
   <div class="pv-kicker">7 · Privacy &amp; data (Profile)</div>
@@ -401,6 +525,19 @@ button { cursor: pointer; }
       <tr><td>log_breathing(technique, seconds)</td><td>Writes the activity event (server checks ≥ 30 s, ≤ 15 min).</td></tr>
       <tr><td>admin_checkins() v2 · checkin_overview() v2</td><td>Daily data, weekly averages and flags; private notes removed on the server.</td></tr>
       <tr><td>member-api</td><td>Monday 08:00: digest (new rule) + weekly review emails (outbox kind <code>email_weekly_review</code>, respects <code>review_emails</code>).</td></tr>
+      <tr><td>api_me_dashboard() +</td><td><code>sleep</code> {need_min, need_source, debt_min, targets, bedtime_spread_min, doctor_hint} · <code>cycle</code> (only for the member, only if opted in) {day, phase_estimate, next_range, irregular} · <code>today_note</code> {source, text} · <code>checkin.context</code> · <code>checkin.logged_14</code>.</td></tr>
+      <tr><td>save_daily_checkin(…)</td><td>Now also <code>bedtime, wake_time</code> (sleep minutes calculated on the server).</td></tr>
+      <tr><td>set_wake_times(jsonb)</td><td>Usual wake time per weekday.</td></tr>
+      <tr><td>cycle: set_cycle_consent · set_cycle_settings · log_period(start|end, day) · log_symptoms(day, list) · api_cycle()</td><td>Own rows only; never callable by the admin.</td></tr>
+      <tr><td>api_patterns()</td><td>The member's patterns (cycle patterns only with cycle consent).</td></tr>
+    </table></div>
+    <div class="spec"><h3>New tables (round 2)</h3><table>
+      <tr><td>daily_checkins +</td><td><code>bedtime</code>, <code>wake_time</code> (timestamptz), <code>sleep_minutes</code> (generated). <code>sleep_hours</code> is dropped in favour of these.</td></tr>
+      <tr><td>user_profiles +</td><td><code>wake_times</code> jsonb {mon…sun: "06:30"}.</td></tr>
+      <tr><td>cycle_settings</td><td><code>user_id, hormonal_contraception</code> bool, <code>tracking_on</code>. Consent in <code>health_consents</code> with purpose <code>'cycle'</code>.</td></tr>
+      <tr><td>cycle_periods</td><td><code>user_id, start_day, end_day</code> (null while ongoing).</td></tr>
+      <tr><td>cycle_symptoms</td><td><code>user_id, day, symptoms</code> text[] (cramps, headache, bloating, low_mood, tender_breasts, other) · <code>other_text</code>.</td></tr>
+      <tr><td>RLS</td><td>Cycle tables: the member only. No admin policy, no service-role reads except export and delete for that member.</td></tr>
     </table></div>
     <div class="spec"><h3>Readiness — prepared, not built</h3>
       <p>The check-in columns are designed to feed a later score. <code>sleep_quality</code>, <code>sleep_hours</code>, <code>energy</code>, <code>stress</code> and <code>soreness</code> are stored per day on one fixed 1–5 scale. A view <code>readiness_inputs</code> (user, day, values, the member's own 28-day mean and spread) will be added now, so the score can later be a single function that compares today with the member's own normal rather than a fixed scale. Nothing on screen yet, and no intensity suggestions.</p>
@@ -413,6 +550,10 @@ button { cursor: pointer; }
       <li><b>Withdrawing consent:</b> ask "also delete my data?" (proposal), or always delete?</li>
       <li><b>Goal setup for existing members:</b> show once to everyone after release (proposal), or only new members?</li>
       <li><b>Digest and shared notes:</b> keep note text out of the email (proposal) and show it only in admin?</li>
+      <li><b>Sleep targets:</b> as specified, "Good / Get by" are 85 / 70 % of the sleep need (here 7 h 15 → 6 h 10 / 5 h 05 of sleep, bedtimes 00:05 / 01:10). Keep that, or apply the percentages to the full-recovery total (debt and training included), which gives earlier, gentler targets?</li>
+      <li><b>Sleep debt weights:</b> last night 1.0 down to 0.4 for 7 nights ago (−0.1 per night). OK?</li>
+      <li><b>Old cycle data:</b> the old tracker kept <code>{startDate, cycleLength}</code> in the browser only. Offer a one-time import (start date → first logged period) after cycle consent, or start fresh?</li>
+      <li><b>Context line and streak:</b> I used "context = the value furthest from your 14-day average" and "logged days = N of the last 14, a run is mentioned from 3". Your earlier description isn't in this thread; tell me if it differed.</li>
     </ol></div>
   </div>
 </section>
@@ -561,7 +702,8 @@ const ME = {
 };
 const QS = ["sleep_quality", "energy", "stress", "soreness", "mood"];
 const REVERSED = { stress: true, soreness: true };   // higher = heavier
-let draft = { sleep_quality: 4, energy: 3, stress: 2, soreness: 2, mood: 4, hours: 7.5, note: "", share: false };
+let draft = { sleep_quality: 4, energy: 3, stress: 2, soreness: 2, mood: 4, bed: 23 * 60 + 20, wake: 6 * 60 + 30, note: "", share: false };
+const sleptMin = () => ((draft.wake - draft.bed + 1440) % 1440);
 
 // 30 days of mock check-ins (deterministic)
 const JOURNAL = (() => {
@@ -633,7 +775,7 @@ function checkinCard(opts = {}) {
   const T_ = t(), d = draft;
   const q = (k) => `<div class="ci-q"><div class="ci-head">${esc(T_.q[k])}<span>${d[k] ? esc(T_.scale[k][d[k] - 1]) : ""}</span></div>
     <div class="ci-scale">${[1, 2, 3, 4, 5].map((n) => `<button class="${d[k] === n ? "on" : ""}" onclick="pick('${k}',${n})">${n}<small>${esc(T_.scale[k][n - 1])}</small></button>`).join("")}</div>
-    ${k === "sleep_quality" ? `<div class="ci-hours">${esc(T_.hours)}<button onclick="hrs(-.5)">−</button><b>${d.hours ? d.hours.toLocaleString(L === "en" ? "en-GB" : L) + " " + T_.hoursUnit : "–"}</b><button onclick="hrs(.5)">+</button></div>` : ""}
+    ${k === "sleep_quality" ? sleepTimes() : ""}
     ${k === "stress" && d.stress >= 4 ? `<div class="nudge"><div class="breathe-dot"></div><span style="flex:1">${esc(T_.nudge)}</span><button class="btn small gold" onclick="location.hash='breathe'">${esc(T_.nudgeBtn)}</button></div>` : ""}</div>`;
   return `<div class="card"><div class="k">${esc(T_.ciK)}</div><h3>${esc(T_.ciTitle)}</h3><p class="muted" style="margin-top:4px">${esc(T_.ciPurpose)}</p>
     ${QS.map(q).join("")}
@@ -670,13 +812,12 @@ function pick(k, n) { draft[k] = n; renderAll(); }
 function hrs(d) { draft.hours = Math.max(0, Math.min(14, (draft.hours || 7) + d)); renderAll(); }
 function todayBody(desktop) {
   const monday = todayState === "monday";
-  const ci = todayState === "logged" ? loggedChip() : checkinCard();
+  const ci = todayState === "logged" ? loggedChip() + contextLine() : checkinCard();
   if (desktop) {
-    return `${hello()}<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start">
-      <div style="display:grid;gap:18px">${monday ? reviewCard() : ""}${ci}</div><div style="display:grid;gap:18px">${breatheCard()}
-      <div class="card dark" style="min-height:180px"><div class="k">${L === "de" ? "Wochenziel" : L === "tr" ? "Haftalık hedef" : "Weekly goal"}</div><h3 style="margin-top:8px">2 / ${ME.goal.sessions}</h3><p class="muted" style="color:rgba(240,235,228,.6);margin-top:6px">(${L === "de" ? "bestehende Karten unverändert" : L === "tr" ? "mevcut kartlar değişmiyor" : "existing cards unchanged"})</p></div></div></div>`;
+    return `${hello()}${cycleChip()}${todayNote()}<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start">
+      <div style="display:grid;gap:18px">${monday ? reviewCard() : ""}${ci}</div><div style="display:grid;gap:18px">${tonightCard(false)}${breatheCard()}</div></div>`;
   }
-  return `${topbar()}<div class="pad">${hello()}${monday ? reviewCard() : ""}${ci}${breatheCard()}</div>`;
+  return `${topbar()}<div class="pad"><div>${hello()}${cycleChip()}${todayNote()}</div>${monday ? reviewCard() : ""}${ci}${tonightCard(false)}${breatheCard()}</div>`;
 }
 function renderToday() {
   document.getElementById("todayPhone").innerHTML = todayBody(false);
@@ -883,6 +1024,311 @@ function renderAdmin() {
     <div class="muted">Dots: green = average of the day's values ok · gold = mixed · red = energy ≤ 2, stress ≥ 4 or soreness ≥ 4 · empty = no check-in.</div>`;
 }
 
+
+// ─────────────────────────────────────────────────────────────
+// Round 2 copy: sleep planner, cycle, patterns, today's note
+// ─────────────────────────────────────────────────────────────
+const T2 = {
+  en: {
+    dur: (m) => `${Math.floor(m / 60)} h${m % 60 ? " " + String(m % 60).padStart(2, "0") : ""}`,
+    bedLbl: "Bedtime", wakeLbl: "Wake time", prefill: "Filled in from your last entry", inBed: (d) => `${d} in bed`,
+    tonightK: "Tonight", inBedBy: (t) => `In bed by ${t}`,
+    plan: (wake, debt, bed, part) => (debt ? `To wake at ${wake} and cover ${part ? "part of " : ""}your ${debt} sleep debt, aim to be in bed by ${bed}.` : `To wake at ${wake} rested, aim to be in bed by ${bed}.`),
+    tFull: "Full recovery", tGood: "Good", tGetBy: "Get by",
+    tFullS: (d, need, debt) => `${d} of sleep · your need ${need} + ${debt} of your debt + 15 min after training (rule of thumb)`,
+    tPctS: (d, p) => `${d} of sleep · ${p} % of your need`,
+    needLbl: "Sleep need", needOwn: (n) => `your own, from ${n} nights`, needDefault: "default until 14 nights", debtLbl: "Sleep debt (7 nights)",
+    wakeFrom: (t, d) => `Wake ${t} · ${d} (from Profile)`, regK: "Bedtimes this week", regS: (d, med) => `Spread ${d}. Aim for ±30 min around ${med}.`,
+    doctor: "Your sleep has been mostly rough for three weeks. If it stays like this, it can help to talk to a doctor.",
+    wakeK: "Usual wake time", wakeS: "Used for tonight's bedtime targets. Change it any time.",
+    ctx: (lbl, v, u, higher) => `${lbl} ${v} today — ${higher ? "higher" : "lower"} than your usual ${u}.`, ctxPlan: " Tonight's plan is on Today.", ctxSteady: "Close to your usual on all five today.",
+    loggedDays: (n, run) => `${n} of the last 14 days logged${run >= 3 ? ` · ${run} days in a row` : ""}`,
+    noteSrc: { plan: "From your sleep plan", pattern: "A pattern in your data", context: "Today's check-in", fallback: "From Buse" },
+    fallback: ["Showing up for yourself counts, even on slow days.", "Small and steady beats big and rare.", "Rest is part of the plan, not a break from it."],
+    cycK: "Cycle", phases: { menstrual: "period", follicular: "follicular", ovulation: "ovulation window", luteal: "luteal" },
+    legend: { menstrual: "Period", follicular: "Follicular (est.)", ovulation: "Ovulation window (est.)", luteal: "Luteal (est.)" },
+    chipPhase: (d, ph) => `Day ${d} · estimated ${ph}`, chipDay: (d) => `Day ${d}`, chipHormonal: (d) => `Day ${d} since your last bleed`, irregular: "Irregular",
+    nextK: "Next period (estimate)", nextIrr: "Your cycles vary a lot, so this is a wide range", nextNew: "Based on a 28-day default until 2 cycles are logged",
+    hormonalP: "With hormonal contraception we don't predict phases or dates. Log bleeding and symptoms to see your own patterns.",
+    avgLen: (n, c) => `Average cycle ${n} days · last ${c} cycles`,
+    started: "Period started", ended: "Period ended", symptomsBtn: "Symptoms",
+    onlyYou: "Only you can see this. Not visible to Buse.", notTool: "Not a contraception or fertility tool.",
+    cycPatK: "Your cycle patterns", cycPat1: "On cycle days 1–2, your energy tends to be 0.8 below your average.", cycPat1S: "6 days over 3 cycles",
+    cycPat2: "In your estimated luteal phase, your soreness tends to be 0.6 higher.", cycPat2S: "31 days over 3 cycles", cycPatWait: "Your own patterns appear after 2 cycles.",
+    symptoms: { cramps: "Cramps", headache: "Headache", bloating: "Bloating", low_mood: "Low mood", tender_breasts: "Tender breasts", other: "Other" },
+    cConsentK: "Cycle tracking", cConsentH: "Optional and only for you", cConsentP: "Log your period and symptoms to see your own patterns over time.",
+    cConsentList: ["Only you can see this data. Buse cannot see it, and it never appears in check-in summaries or emails.", "Phases and dates are estimates from your own logs.", "Not a contraception or fertility tool.", "Turn it off and delete everything at any time in Profile."],
+    cConsentBox: "I agree that Train With Buse stores and uses my cycle data (health data) to show me my own cycle and patterns (Art. 9(2)(a) GDPR).",
+    cStart: "Turn on cycle tracking", hcQ: "Do you use hormonal contraception?", hcNote: "If yes, you can log and see patterns, but there are no phase estimates.", yes: "Yes", no: "No",
+    logH: "Log today", logDate: "Monday, 18 January", periodK: "Period", otherPh: "Other (optional)",
+    patK: "Patterns", patLocked: "Patterns unlock after 14 check-ins.", patProg: (n) => `${n} of 14`,
+    pat1: (need) => `On days after you slept at least your usual ${need}, your energy tends to be 0.9 higher.`, pat1S: "Based on 11 vs 8 days",
+    pat2: "On days with a breathing session, your stress at the next check-in tends to be 0.6 lower.", pat2S: "Based on 6 vs 13 days",
+    pat3: "On training days, your mood tends to be 0.5 higher.", pat3S: "Based on 9 vs 10 days",
+    patFoot: "Patterns describe your own data. They show what tends to go together, not what causes what.", with: "with", without: "without",
+  },
+  de: {
+    dur: (m) => `${Math.floor(m / 60)} Std.${m % 60 ? " " + String(m % 60).padStart(2, "0") + " Min." : ""}`,
+    bedLbl: "Ins Bett", wakeLbl: "Aufgewacht", prefill: "Aus deinem letzten Eintrag übernommen", inBed: (d) => `${d} im Bett`,
+    tonightK: "Heute Nacht", inBedBy: (t) => `Im Bett bis ${t}`,
+    plan: (wake, debt, bed, part) => (debt ? `Um ${wake} aufzustehen und ${part ? "einen Teil deines Schlafdefizits" : "dein Schlafdefizit"} von ${debt} auszugleichen, geh am besten bis ${bed} ins Bett.` : `Um ${wake} ausgeruht aufzustehen, geh am besten bis ${bed} ins Bett.`),
+    tFull: "Volle Erholung", tGood: "Gut", tGetBy: "Reicht zur Not",
+    tFullS: (d, need, debt) => `${d} Schlaf · dein Bedarf ${need} + ${debt} vom Defizit + 15 Min. nach dem Training (Faustregel)`,
+    tPctS: (d, p) => `${d} Schlaf · ${p} % deines Bedarfs`,
+    needLbl: "Schlafbedarf", needOwn: (n) => `dein eigener Wert, aus ${n} Nächten`, needDefault: "Standardwert bis 14 Nächte", debtLbl: "Schlafdefizit (7 Nächte)",
+    wakeFrom: (t, d) => `Aufstehen ${t} · ${d} (aus dem Profil)`, regK: "Zubettgehzeiten diese Woche", regS: (d, med) => `Spanne ${d}. Ziel: ±30 Min. um ${med}.`,
+    doctor: "Dein Schlaf war drei Wochen lang meist unruhig. Wenn das so bleibt, kann ein Gespräch mit einer Ärztin oder einem Arzt helfen.",
+    wakeK: "Übliche Aufstehzeit", wakeS: "Wird für die Zubettgeh-Ziele genutzt. Jederzeit änderbar.",
+    ctx: (lbl, v, u, higher) => `${lbl} heute ${v} — ${higher ? "höher" : "niedriger"} als dein üblicher Wert von ${u}.`, ctxPlan: " Den Plan für heute Nacht findest du unter Heute.", ctxSteady: "Heute liegst du bei allen fünf Werten nah an deinem Üblichen.",
+    loggedDays: (n, run) => `${n} der letzten 14 Tage eingetragen${run >= 3 ? ` · ${run} Tage in Folge` : ""}`,
+    noteSrc: { plan: "Aus deinem Schlafplan", pattern: "Ein Muster in deinen Daten", context: "Dein Check-in heute", fallback: "Von Buse" },
+    fallback: ["Für dich da sein zählt, auch an langsamen Tagen.", "Klein und regelmäßig schlägt groß und selten.", "Erholung gehört zum Plan, sie ist keine Pause davon."],
+    cycK: "Zyklus", phases: { menstrual: "Periode", follicular: "Follikelphase", ovulation: "Eisprung-Fenster", luteal: "Lutealphase" },
+    legend: { menstrual: "Periode", follicular: "Follikelphase (geschätzt)", ovulation: "Eisprung-Fenster (geschätzt)", luteal: "Lutealphase (geschätzt)" },
+    chipPhase: (d, ph) => `Tag ${d} · geschätzt ${ph}`, chipDay: (d) => `Tag ${d}`, chipHormonal: (d) => `Tag ${d} seit deiner letzten Blutung`, irregular: "Unregelmäßig",
+    nextK: "Nächste Periode (Schätzung)", nextIrr: "Deine Zyklen schwanken stark, daher nur ein breiter Zeitraum", nextNew: "Auf Basis von 28 Tagen, bis 2 Zyklen eingetragen sind",
+    hormonalP: "Bei hormoneller Verhütung schätzen wir keine Phasen oder Termine. Trag Blutungen und Symptome ein, um deine eigenen Muster zu sehen.",
+    avgLen: (n, c) => `Durchschnittlicher Zyklus ${n} Tage · letzte ${c} Zyklen`,
+    started: "Periode begonnen", ended: "Periode beendet", symptomsBtn: "Symptome",
+    onlyYou: "Nur du siehst das. Buse sieht es nicht.", notTool: "Kein Verhütungs- oder Fruchtbarkeitsinstrument.",
+    cycPatK: "Deine Zyklusmuster", cycPat1: "An Zyklustag 1–2 liegt deine Energie tendenziell 0,8 unter deinem Durchschnitt.", cycPat1S: "6 Tage aus 3 Zyklen",
+    cycPat2: "In deiner geschätzten Lutealphase ist dein Muskelkater tendenziell 0,6 stärker.", cycPat2S: "31 Tage aus 3 Zyklen", cycPatWait: "Deine eigenen Muster erscheinen nach 2 Zyklen.",
+    symptoms: { cramps: "Krämpfe", headache: "Kopfschmerzen", bloating: "Blähungen", low_mood: "Gedrückte Stimmung", tender_breasts: "Empfindliche Brüste", other: "Anderes" },
+    cConsentK: "Zyklus-Tracking", cConsentH: "Freiwillig und nur für dich", cConsentP: "Trag deine Periode und Symptome ein, um mit der Zeit deine eigenen Muster zu sehen.",
+    cConsentList: ["Nur du siehst diese Daten. Buse sieht sie nicht, und sie erscheinen nie in Check-in-Übersichten oder E-Mails.", "Phasen und Termine sind Schätzungen aus deinen eigenen Einträgen.", "Kein Verhütungs- oder Fruchtbarkeitsinstrument.", "Du kannst es jederzeit im Profil ausschalten und alles löschen."],
+    cConsentBox: "Ich willige ein, dass Train With Buse meine Zyklusdaten (Gesundheitsdaten) speichert und nutzt, um mir meinen eigenen Zyklus und meine Muster zu zeigen (Art. 9 Abs. 2 lit. a DSGVO).",
+    cStart: "Zyklus-Tracking einschalten", hcQ: "Verwendest du hormonelle Verhütung?", hcNote: "Wenn ja, kannst du eintragen und Muster sehen, aber es gibt keine Phasen-Schätzungen.", yes: "Ja", no: "Nein",
+    logH: "Heute eintragen", logDate: "Montag, 18. Januar", periodK: "Periode", otherPh: "Anderes (optional)",
+    patK: "Muster", patLocked: "Muster werden nach 14 Check-ins freigeschaltet.", patProg: (n) => `${n} von 14`,
+    pat1: (need) => `An Tagen, nachdem du mindestens deine üblichen ${need} geschlafen hast, ist deine Energie tendenziell 0,9 höher.`, pat1S: "Auf Basis von 11 gegen 8 Tage",
+    pat2: "An Tagen mit einer Atemübung ist dein Stress beim nächsten Check-in tendenziell 0,6 niedriger.", pat2S: "Auf Basis von 6 gegen 13 Tage",
+    pat3: "An Trainingstagen ist deine Stimmung tendenziell 0,5 höher.", pat3S: "Auf Basis von 9 gegen 10 Tage",
+    patFoot: "Muster beschreiben deine eigenen Daten. Sie zeigen, was oft zusammen auftritt, nicht was was verursacht.", with: "mit", without: "ohne",
+  },
+  tr: {
+    dur: (m) => `${Math.floor(m / 60)} sa${m % 60 ? " " + String(m % 60).padStart(2, "0") + " dk" : ""}`,
+    bedLbl: "Yatış", wakeLbl: "Uyanış", prefill: "Son kaydından dolduruldu", inBed: (d) => `yatakta ${d}`,
+    tonightK: "Bu gece", inBedBy: (t) => `Yatma saati ${t}`,
+    plan: (wake, debt, bed, part) => (debt ? `Yarın saat ${wake} uyanmak ve ${debt} uyku açığının ${part ? "bir kısmını" : "tamamını"} kapatmak için hedef yatma saatin: ${bed}.` : `Yarın saat ${wake} dinlenmiş uyanmak için hedef yatma saatin: ${bed}.`),
+    tFull: "Tam toparlanma", tGood: "İyi", tGetBy: "İdare eder",
+    tFullS: (d, need, debt) => `${d} uyku · ihtiyacın ${need} + açığından ${debt} + antrenman sonrası 15 dk (pratik kural)`,
+    tPctS: (d, p) => `${d} uyku · ihtiyacının %${p}'i`,
+    needLbl: "Uyku ihtiyacı", needOwn: (n) => `${n} geceden hesaplanan kişisel değerin`, needDefault: "14 geceye kadar varsayılan", debtLbl: "Uyku açığı (7 gece)",
+    wakeFrom: (t, d) => `Uyanış ${t} · ${d} (Profil'den)`, regK: "Bu haftaki yatış saatlerin", regS: (d, med) => `Aralık ${d}. ${med} civarında ±30 dk hedefle.`,
+    doctor: "Üç haftadır uykun çoğunlukla zor geçiyor. Böyle devam ederse bir doktorla konuşmak iyi gelebilir.",
+    wakeK: "Her zamanki uyanış saati", wakeS: "Bu geceki yatış hedefleri için kullanılır. İstediğin zaman değiştirebilirsin.",
+    ctx: (lbl, v, u, higher) => `Bugün ${lbl.toLocaleLowerCase("tr")} ${v} — her zamanki ${u} değerinden daha ${higher ? "yüksek" : "düşük"}.`, ctxPlan: " Bu geceki planın Bugün sayfasında.", ctxSteady: "Bugün beş değerin de her zamankine yakın.",
+    loggedDays: (n, run) => `Son 14 günün ${n} gününde kayıt var${run >= 3 ? ` · ${run} gün üst üste` : ""}`,
+    noteSrc: { plan: "Uyku planından", pattern: "Verilerindeki bir örüntü", context: "Bugünkü check-in", fallback: "Buse'den" },
+    fallback: ["Yavaş günlerde bile kendin için orada olman sayılır.", "Küçük ve düzenli, büyük ve seyrekten iyidir.", "Dinlenmek planın bir parçası, ondan bir mola değil."],
+    cycK: "Döngü", phases: { menstrual: "regl", follicular: "foliküler evre", ovulation: "yumurtlama aralığı", luteal: "luteal evre" },
+    legend: { menstrual: "Regl", follicular: "Foliküler (tahmini)", ovulation: "Yumurtlama aralığı (tahmini)", luteal: "Luteal (tahmini)" },
+    chipPhase: (d, ph) => `${d}. gün · tahmini ${ph}`, chipDay: (d) => `${d}. gün`, chipHormonal: (d) => `Son kanamadan bu yana ${d}. gün`, irregular: "Düzensiz",
+    nextK: "Sonraki regl (tahmini)", nextIrr: "Döngülerin çok değişken, bu yüzden geniş bir aralık", nextNew: "2 döngü kaydedilene kadar 28 günlük varsayılana göre",
+    hormonalP: "Hormonal doğum kontrolü kullanıyorsan evre veya tarih tahmini yapmayız. Kendi örüntülerini görmek için kanama ve belirtileri kaydedebilirsin.",
+    avgLen: (n, c) => `Ortalama döngü ${n} gün · son ${c} döngü`,
+    started: "Regl başladı", ended: "Regl bitti", symptomsBtn: "Belirtiler",
+    onlyYou: "Bunu sadece sen görürsün. Buse göremez.", notTool: "Doğum kontrolü veya doğurganlık aracı değildir.",
+    cycPatK: "Döngü örüntülerin", cycPat1: "Döngünün 1–2. günlerinde enerjin genellikle ortalamandan 0,8 daha düşük oluyor.", cycPat1S: "3 döngüdeki 6 güne göre",
+    cycPat2: "Tahmini luteal evrende kas ağrın genellikle 0,6 daha fazla oluyor.", cycPat2S: "3 döngüdeki 31 güne göre", cycPatWait: "Kendi örüntülerin 2 döngüden sonra görünür.",
+    symptoms: { cramps: "Kramp", headache: "Baş ağrısı", bloating: "Şişkinlik", low_mood: "Düşük ruh hali", tender_breasts: "Göğüslerde hassasiyet", other: "Diğer" },
+    cConsentK: "Döngü takibi", cConsentH: "İsteğe bağlı ve sadece senin için", cConsentP: "Zamanla kendi örüntülerini görmek için reglini ve belirtilerini kaydet.",
+    cConsentList: ["Bu verileri sadece sen görürsün. Buse göremez; check-in özetlerinde veya e-postalarda asla yer almaz.", "Evreler ve tarihler kendi kayıtlarından yapılan tahminlerdir.", "Doğum kontrolü veya doğurganlık aracı değildir.", "Profil'den istediğin zaman kapatabilir ve her şeyi silebilirsin."],
+    cConsentBox: "Train With Buse'nin döngü verilerimi (sağlık verileri) bana kendi döngümü ve örüntülerimi göstermek amacıyla saklamasına ve kullanmasına açıkça onay veriyorum (GDPR md. 9/2-a).",
+    cStart: "Döngü takibini aç", hcQ: "Hormonal doğum kontrolü kullanıyor musun?", hcNote: "Evet ise kayıt tutabilir ve örüntüleri görebilirsin, ama evre tahmini yapılmaz.", yes: "Evet", no: "Hayır",
+    logH: "Bugünü kaydet", logDate: "18 Ocak Pazartesi", periodK: "Regl", otherPh: "Diğer (isteğe bağlı)",
+    patK: "Örüntüler", patLocked: "Örüntüler 14 check-in'den sonra açılır.", patProg: (n) => `${n} / 14`,
+    pat1: (need) => `En az her zamanki ${need} uyuduğun gecelerin ertesi günü enerjin genellikle 0,9 daha yüksek oluyor.`, pat1S: "11 ve 8 günlük veriye göre",
+    pat2: "Nefes egzersizi yaptığın günlerde bir sonraki check-in'de stresin genellikle 0,6 daha düşük oluyor.", pat2S: "6 ve 13 günlük veriye göre",
+    pat3: "Antrenman yaptığın günlerde ruh halin genellikle 0,5 daha yüksek oluyor.", pat3S: "9 ve 10 günlük veriye göre",
+    patFoot: "Örüntüler kendi verilerini anlatır: neyin neyle birlikte görüldüğünü gösterir, neyin neye yol açtığını değil.", with: "var", without: "yok",
+  },
+};
+for (const l of ["en", "de", "tr"]) Object.assign(T[l], T2[l]);
+const hhmm = (m) => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String(((m % 60) + 60) % 60).padStart(2, "0")}`;
+const num = (v) => v.toLocaleString(L === "en" ? "en-GB" : L);
+
+// ─────────────────────────────────────────────────────────────
+// Sleep planner — same steps as docs/algorithms.md
+// ─────────────────────────────────────────────────────────────
+// Last 7 nights, newest first (bedtime / wake as minutes of the day)
+const NIGHTS = [
+  { bed: 23 * 60 + 40, wake: 6 * 60 + 30 }, { bed: 15, wake: 6 * 60 + 30 }, { bed: 23 * 60 + 5, wake: 6 * 60 + 45 },
+  { bed: 22 * 60 + 50, wake: 6 * 60 + 30 }, { bed: 23 * 60 + 55, wake: 7 * 60 + 30 }, { bed: 30, wake: 8 * 60 + 15 }, { bed: 23 * 60 + 20, wake: 6 * 60 + 30 },
+];
+const SLEEP = { needMin: 435, needNights: 22, sessionToday: true, wakeTomorrow: 6 * 60 + 30, tomorrowIdx: 1, latency: 15 };
+const WAKE_TIMES = ["06:30", "06:30", "06:30", "06:30", "07:00", "08:30", "08:30"];
+let showDoctor = false;
+function sleepPlan() {
+  const slept = NIGHTS.map((n) => (n.wake - n.bed + 1440) % 1440);
+  const weights = [1, .9, .8, .7, .6, .5, .4];
+  const debt = Math.round(slept.reduce((a, m, i) => a + weights[i] * Math.max(0, SLEEP.needMin - m), 0));
+  const adj = SLEEP.sessionToday ? 15 : 0, debtUsed = Math.min(debt, 60);
+  const full = SLEEP.needMin + debtUsed + adj, good = Math.round(SLEEP.needMin * .85), getby = Math.round(SLEEP.needMin * .70);
+  const bedFor = (m) => SLEEP.wakeTomorrow - m - SLEEP.latency;
+  const beds = NIGHTS.map((n) => (n.bed < 12 * 60 ? n.bed + 1440 : n.bed));
+  const sorted = [...beds].sort((a, b) => a - b), median = sorted[3], spread = sorted[6] - sorted[0];
+  return { slept, debt, debtUsed, adj, full, good, getby, bedFull: bedFor(full), bedGood: bedFor(good), bedGetby: bedFor(getby), beds, median, spread };
+}
+function planSentence() {
+  const T_ = t(), P = sleepPlan();
+  return T_.plan(hhmm(SLEEP.wakeTomorrow), P.debt ? T_.dur(P.debt) : "", hhmm(P.bedFull), P.debt > 60);
+}
+function sleepTimes() {
+  const T_ = t();
+  const step = (lbl, key) => `<div class="tstep"><small>${esc(lbl)}</small><div><button onclick="tstep('${key}',-15)">−</button><b>${hhmm(draft[key])}</b><button onclick="tstep('${key}',15)">+</button></div></div>`;
+  return `<div class="times">${step(T_.bedLbl, "bed")}${step(T_.wakeLbl, "wake")}</div><div class="slept">${esc(T_.inBed(T_.dur(sleptMin())))} · <span class="muted">${esc(T_.prefill)}</span></div>`;
+}
+function tstep(k, d) { draft[k] = (draft[k] + d + 1440) % 1440; renderAll(); }
+function regSvg(P, dark) {
+  const x = (m) => 10 + (m - 21 * 60) / (5 * 60) * 280;   // 21:00 – 02:00
+  const ink = dark ? "rgba(240,235,228," : "rgba(45,42,46,";
+  const ticks = [21, 22, 23, 24, 25, 26].map((h) => `<text x="${x(h * 60)}" y="60" font-size="9" text-anchor="middle" fill="${ink}.45)">${String(h % 24).padStart(2, "0")}</text>`).join("");
+  return `<svg viewBox="0 0 300 64"><rect x="${x(P.median - 30)}" y="12" width="${x(P.median + 30) - x(P.median - 30)}" height="30" rx="8" fill="rgba(200,169,110,.22)"/>
+    <line x1="10" x2="290" y1="27" y2="27" stroke="${ink}.15)"/>${P.beds.map((b, i) => `<circle cx="${x(b)}" cy="27" r="${i === 0 ? 6 : 4.5}" fill="${Math.abs(b - P.median) > 30 ? "#E8B4B8" : "#C8A96E"}" ${i === 0 ? `stroke="${dark ? "#fff" : "#2D2A2E"}" stroke-width="1.5"` : ""}/>`).join("")}${ticks}</svg>`;
+}
+function tonightCard(full) {
+  const T_ = t(), P = sleepPlan();
+  const row = (cls, name, bed, sub) => `<div class="target ${cls}"><b>${hhmm(bed)}</b><div><div style="font-size:13px">${esc(name)}</div><small>${esc(sub)}</small></div></div>`;
+  return `<div class="card dark"><div class="k">${esc(T_.tonightK)}</div><h3>${esc(T_.inBedBy(hhmm(P.bedFull)))}</h3>
+    <p style="font-size:13px;color:rgba(240,235,228,.8);margin-top:6px">${esc(planSentence())}</p>
+    <div class="targets">${row("main", T_.tFull, P.bedFull, T_.tFullS(T_.dur(P.full), T_.dur(SLEEP.needMin), T_.dur(P.debtUsed)))}
+      ${row("", T_.tGood, P.bedGood, T_.tPctS(T_.dur(P.good), 85))}${row("", T_.tGetBy, P.bedGetby, T_.tPctS(T_.dur(P.getby), 70))}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:11.5px;color:rgba(240,235,228,.65)"><span>${esc(T_.needLbl)} ${esc(T_.dur(SLEEP.needMin))} · ${esc(T_.needOwn(SLEEP.needNights))}</span><span>${esc(T_.debtLbl)} ${esc(T_.dur(P.debt))}</span></div>
+    <div style="font-size:11.5px;color:rgba(240,235,228,.65);margin-top:4px">${esc(T_.wakeFrom(hhmm(SLEEP.wakeTomorrow), T_.days[SLEEP.tomorrowIdx]))}</div>
+    ${full ? `<div class="reg"><div class="k" style="margin-top:14px">${esc(T_.regK)}</div>${regSvg(P, true)}<div style="font-size:12px;color:rgba(240,235,228,.75)">${esc(T_.regS(T_.dur(P.spread), hhmm(P.median)))}</div></div>` : ""}
+    ${showDoctor ? `<div class="doc">${esc(T_.doctor)}</div>` : ""}</div>`;
+}
+function renderSleep() {
+  const T_ = t(), P = sleepPlan();
+  document.getElementById("sleepQPhone").innerHTML = `${topbar()}<div class="pad"><div class="card"><div class="k">${esc(T_.ciK)}</div>
+    <div class="ci-q"><div class="ci-head">${esc(T_.q.sleep_quality)}<span>${esc(T_.scale.sleep_quality[draft.sleep_quality - 1])}</span></div>${sleepTimes()}
+    <div class="ci-scale">${[1, 2, 3, 4, 5].map((n) => `<button class="${draft.sleep_quality === n ? "on" : ""}" onclick="pick('sleep_quality',${n})">${n}<small>${esc(T_.scale.sleep_quality[n - 1])}</small></button>`).join("")}</div></div></div></div>`;
+  document.getElementById("tonightPhone").innerHTML = `${topbar()}<div class="pad">${tonightCard(true)}</div>`;
+  document.getElementById("wakePhone").innerHTML = `${topbar()}<div class="pad"><h1 style="font-size:30px">${esc(T_.nav.profile)}</h1><div class="card"><div class="k">${esc(T_.wakeK)}</div><p class="muted" style="margin:4px 0 6px">${esc(T_.wakeS)}</p>
+    ${T_.days.map((d, i) => `<div class="wake-row"><span>${esc(d)}</span><b>${WAKE_TIMES[i]}</b></div>`).join("")}</div></div>`;
+  const w = [1, .9, .8, .7, .6, .5, .4];
+  document.getElementById("sleepMath").innerHTML = `<table>
+    <tr><td>need</td><td>${T_.dur(SLEEP.needMin)} — mean sleep of nights followed by energy ≥ 4 (here ${SLEEP.needNights} nights logged), clamped to 7–9 h</td></tr>
+    <tr><td>last 7 nights</td><td>${P.slept.map((m) => T_.dur(m)).join(" · ")}</td></tr>
+    <tr><td>debt</td><td>Σ wᵢ · max(0, need − sleptᵢ), w = ${w.join(" / ")} → <b>${T_.dur(P.debt)}</b></td></tr>
+    <tr><td>adjustment</td><td>+15 min (session today; rule of thumb)</td></tr>
+    <tr><td>full recovery</td><td>${hhmm(SLEEP.wakeTomorrow)} − (${T_.dur(SLEEP.needMin)} + min(debt, 60 min) ${T_.dur(P.debtUsed)} + 15 min) − 15 min latency = <b>${hhmm(P.bedFull)}</b></td></tr>
+    <tr><td>good / get by</td><td>85 % / 70 % of need (${T_.dur(P.good)} / ${T_.dur(P.getby)}) − 15 min latency → <b>${hhmm(P.bedGood)} / ${hhmm(P.bedGetby)}</b></td></tr>
+    <tr><td>regularity</td><td>bedtime spread ${T_.dur(P.spread)} around a median of ${hhmm(P.median)}; nudge when any night is more than 30 min off</td></tr>
+    <tr><td>doctor line</td><td>3 weeks in a row with ≥ 4 logged nights and more than half of them quality ≤ 2</td></tr></table>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Cycle
+// ─────────────────────────────────────────────────────────────
+let cycOn = true, cState = "regular", hcAnswer = null, cycConsent = false, symp = new Set(["cramps"]);
+const CYC = {
+  regular: { lengths: [29, 28, 29], day: 12, len: 29, periodDays: 5, next: [Date.UTC(2027, 1, 3), Date.UTC(2027, 1, 7)] },
+  irregular: { lengths: [24, 41, 30], day: 12, len: 32, periodDays: 5, next: [Date.UTC(2027, 0, 31), Date.UTC(2027, 1, 17)] },
+  hormonal: { lengths: [28, 28, 28], day: 12, len: 28, periodDays: 4, next: null },
+  new: { lengths: [], day: 12, len: 28, periodDays: 5, next: [Date.UTC(2027, 1, 2), Date.UTC(2027, 1, 6)] },
+};
+const PH_COL = { menstrual: "#C1848B", follicular: "#E6D5AA", ovulation: "#9B6B6F", luteal: "#D4A89A" };
+function phaseOf(d, c) {
+  if (d <= c.periodDays) return "menstrual";
+  const ov = c.len - 14;                    // estimated ovulation = next start − 14
+  if (d >= ov - 2 && d <= ov + 2) return "ovulation";
+  return d < ov - 2 ? "follicular" : "luteal";
+}
+const fmtD = (ms) => new Date(ms).toLocaleDateString(L === "en" ? "en-GB" : L, { day: "numeric", month: "short", timeZone: "UTC" });
+function cycleChip() {
+  if (!cycOn) return "";
+  const T_ = t(), c = CYC[cState];
+  const txt = cState === "hormonal" ? T_.chipHormonal(c.day) : cState === "irregular" ? `${T_.chipDay(c.day)} · ${T_.irregular}` : T_.chipPhase(c.day, T_.phases[phaseOf(c.day, c)]);
+  return `<div class="cchip"><i></i>${esc(txt)} <span style="opacity:.6">${I.lock}</span></div>`;
+}
+function renderCycle() {
+  const T_ = t(), c = CYC[cState], policy = L === "en" ? "policy.html" : `policy-${L}.html`;
+  document.getElementById("cycConsentPhone").innerHTML = `<div class="sheet"><div class="k">${esc(T_.cConsentK)}</div><h2>${esc(T_.cConsentH)}</h2><p>${esc(T_.cConsentP)}</p>
+    <ul>${T_.cConsentList.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <label class="consent-box"><input type="checkbox" ${cycConsent ? "checked" : ""} onchange="cycConsent=this.checked;renderCycle()"><span>${esc(T_.cConsentBox)} <a href="../${policy}" target="_blank" style="color:var(--rose-dark)">${esc(T_.policy)}</a></span></label>
+    <div style="margin-top:14px;font-size:14px">${esc(T_.hcQ)}</div><div class="yn"><button class="${hcAnswer === true ? "on" : ""}" onclick="hcAnswer=true;renderCycle()">${esc(T_.yes)}</button><button class="${hcAnswer === false ? "on" : ""}" onclick="hcAnswer=false;renderCycle()">${esc(T_.no)}</button></div>
+    <p class="muted" style="margin-top:6px">${esc(T_.hcNote)}</p>
+    <div class="actions"><button class="btn" ${cycConsent && hcAnswer !== null ? "" : "disabled"}>${esc(T_.cStart)}</button><button class="btn ghost">${esc(T_.notNow)}</button></div></div>`;
+  const phased = cState === "regular" || cState === "new";
+  const strip = `<div class="cyc-strip" style="grid-template-columns:repeat(${c.len},1fr)">${Array.from({ length: c.len }, (_, i) => {
+    const d = i + 1, ph = phased ? phaseOf(d, c) : d <= c.periodDays ? "menstrual" : null;
+    return `<i class="${d === c.day ? "today" : ""} ${ph && ph !== "menstrual" ? "est" : ""}" style="background-color:${ph ? PH_COL[ph] : "var(--line)"}" title="${d}"></i>`; }).join("")}</div>`;
+  const legend = `<div class="cyc-legend">${(phased ? ["menstrual", "follicular", "ovulation", "luteal"] : ["menstrual"]).map((k) => `<span><i style="background:${PH_COL[k]}"></i>${esc(T_.legend[k])}</span>`).join("")}</div>`;
+  const next = cState === "hormonal" ? `<p class="muted" style="margin-top:12px">${esc(T_.hormonalP)}</p>`
+    : `<div class="cyc-next"><span>${esc(T_.nextK)}</span><b>${esc(fmtD(c.next[0]))} – ${esc(fmtD(c.next[1]))}</b></div>
+       <div class="muted" style="margin-top:2px">${esc(cState === "irregular" ? T_.nextIrr : cState === "new" ? T_.nextNew : T_.avgLen(num(28.7), 3))}</div>`;
+  const pats = cState === "new" ? `<p class="muted">${esc(T_.cycPatWait)}</p>`
+    : `<div class="pat"><p>${esc(T_.cycPat1)}</p><small>${esc(T_.cycPat1S)}</small></div>${cState === "regular" ? `<div class="pat"><p>${esc(T_.cycPat2)}</p><small>${esc(T_.cycPat2S)}</small></div>` : ""}`;
+  document.getElementById("cycPhone").innerHTML = `${topbar()}<div class="pad"><div><h1 style="font-size:30px">${esc(T_.jTitle)}</h1>
+    <div class="tabs">${[T_.jTabs[0], T_.jTabs[2], T_.cycK, T_.jTabs[3]].map((x, i) => `<button class="${i === 2 ? "on" : ""}">${esc(x)}</button>`).join("")}</div></div>
+    <div class="card"><div class="k">${esc(T_.cycK)}</div><h3>${esc(cState === "hormonal" ? T_.chipHormonal(c.day) : cState === "irregular" ? T_.chipDay(c.day) + " · " + T_.irregular : T_.chipPhase(c.day, T_.phases[phaseOf(c.day, c)]))}</h3>
+      ${strip}${legend}${next}
+      <div class="cyc-actions"><button class="btn small">${esc(T_.started)}</button><button class="btn small ghost">${esc(T_.ended)}</button></div>
+      <div class="only-you">${I.lock} ${esc(T_.onlyYou)}</div><div class="not-tool">${esc(T_.notTool)}</div></div>
+    <div class="card"><div class="k">${esc(T_.cycPatK)}</div>${pats}</div></div>`;
+  document.getElementById("cycLogPhone").innerHTML = `<div class="sheet"><div class="k">${esc(T_.cycK)}</div><h2>${esc(T_.logH)}</h2><p>${esc(T_.logDate)}</p>
+    <div class="k" style="margin-top:16px">${esc(T_.periodK)}</div><div class="yn"><button class="on">${esc(T_.started)}</button><button>${esc(T_.ended)}</button></div>
+    <div class="k" style="margin-top:18px">${esc(T_.symptomsBtn)}</div><div class="symptoms">${Object.keys(T_.symptoms).map((k) => `<button class="${symp.has(k) ? "on" : ""}" onclick="symp.has('${k}')?symp.delete('${k}'):symp.add('${k}');renderCycle()">${esc(T_.symptoms[k])}</button>`).join("")}</div>
+    ${symp.has("other") ? `<input class="win" placeholder="${esc(T_.otherPh)}">` : ""}
+    <div class="only-you">${I.lock} ${esc(T_.onlyYou)}</div>
+    <div class="actions"><button class="btn">${esc(T_.save)}</button></div></div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Patterns
+// ─────────────────────────────────────────────────────────────
+let patState = "open";
+function renderPatterns() {
+  const T_ = t();
+  const bars = (a, b) => `<div class="bars2"><span>${esc(T_.with)}</span><i style="width:${a / 5 * 100}%"></i><span>${num(a)}</span><span>${esc(T_.without)}</span><i class="b" style="width:${b / 5 * 100}%"></i><span>${num(b)}</span></div>`;
+  const body = patState === "locked"
+    ? `<div class="card"><div class="k">${esc(T_.patK)}</div><h3 style="margin-top:6px">${esc(T_.patLocked)}</h3><div class="lockbar"><i style="width:${9 / 14 * 100}%"></i></div><div class="muted" style="margin-top:6px">${esc(T_.patProg(9))}</div></div>`
+    : `<div class="card"><div class="k">${esc(T_.patK)}</div>
+        <div class="pat"><p>${esc(T_.pat1(T_.dur(SLEEP.needMin)))}</p>${bars(3.9, 3.0)}<small>${esc(T_.pat1S)}</small></div>
+        <div class="pat"><p>${esc(T_.pat2)}</p>${bars(2.1, 2.7)}<small>${esc(T_.pat2S)}</small></div>
+        <div class="pat"><p>${esc(T_.pat3)}</p>${bars(3.9, 3.4)}<small>${esc(T_.pat3S)}</small></div>
+        ${cycOn ? `<div class="pat"><p>${esc(T_.cycPat1)} <span class="tag" style="background:rgba(193,132,139,.12);color:var(--rose-dark)">${I.lock}</span></p><small>${esc(T_.cycPat1S)} · ${esc(T_.onlyYou)}</small></div>` : ""}
+        <p class="muted" style="margin-top:10px">${esc(T_.patFoot)}</p></div>`;
+  document.getElementById("patPhone").innerHTML = `${topbar()}<div class="pad"><div><h1 style="font-size:30px">${esc(T_.jTitle)}</h1>
+    <div class="tabs">${T_.jTabs.map((x, i) => `<button class="${i === 2 ? "on" : ""}">${esc(x)}</button>`).join("")}</div></div>${body}</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Today's note, context line, logged days
+// ─────────────────────────────────────────────────────────────
+let noteSrc = "plan";
+const USUAL = { sleep_quality: 3.6, energy: 3.3, stress: 2.4, soreness: 2.2, mood: 3.5 };
+function contextText() {
+  const T_ = t();
+  let best = null;
+  for (const k of QS) { const d = draft[k] - USUAL[k]; if (Math.abs(d) >= 1 && (!best || Math.abs(d) > Math.abs(best.d))) best = { k, d }; }
+  if (!best) return T_.ctxSteady;
+  return T_.ctx(T_.short[best.k], draft[best.k], num(USUAL[best.k]), best.d > 0) + (best.k === "sleep_quality" && best.d < 0 ? T_.ctxPlan : "");
+}
+function noteText(src) {
+  const T_ = t();
+  if (src === "plan") return planSentence();
+  if (src === "pattern") return T_.pat1(T_.dur(SLEEP.needMin));
+  if (src === "context") return contextText();
+  return T_.fallback[0];
+}
+function todayNote() {
+  const T_ = t(), icon = { plan: "☾", pattern: "≈", context: "✓", fallback: "✦" }[noteSrc];
+  return `<div class="tnote"><span class="ic">${icon}</span><div><span class="src">${esc(T_.noteSrc[noteSrc])}</span>${esc(noteText(noteSrc))}</div></div>`;
+}
+function contextLine() {
+  const T_ = t(), days = [1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1];
+  return `<div class="ctx">${esc(contextText())}</div><div class="streak">${days.map((d) => `<i class="${d ? "f" : ""}"></i>`).join("")}<span>${esc(T_.loggedDays(12, 5))}</span></div>`;
+}
+function renderNoteExamples() {
+  const T_ = t();
+  document.getElementById("noteExamples").innerHTML = `<table>${["plan", "pattern", "context", "fallback"].map((k) => `<tr><td>${esc(T_.noteSrc[k])}</td><td>${esc(noteText(k))}</td></tr>`).join("")}
+    <tr><td>${esc(T_.noteSrc.fallback)} (2–3)</td><td>${T_.fallback.slice(1).map(esc).join("<br>")}</td></tr>
+    <tr><td>logged days</td><td>${esc(T_.loggedDays(12, 5))}<br>${esc(T_.loggedDays(4, 1))}</td></tr></table>`;
+}
+
 // ─────────────────────────────────────────────────────────────
 // API mock + render all
 // ─────────────────────────────────────────────────────────────
@@ -892,14 +1338,25 @@ function renderApi() {
     goal: { sessions: 3, focus: "mobility", month_win: "Three classes a week, even the busy ones", needs_setup: false },
     weekly_review: { week: "2027-W02", sessions: 3, goal: 3, goal_met: true, avg: { sleep_quality: 3.9, energy: 3.6, stress: 2.4 }, prev: { sleep_quality: 3.4, energy: 3.2, stress: 3.1 }, best_day: "2027-01-13", journal_entries: 6, badges: ["weekly-goal"] },
     breathing: { minutes_this_week: 8 },
+    sleep: { need_min: 435, need_source: "personal", need_nights: 22, debt_min: 81, adjustment_min: 15, wake_tomorrow: "06:30", targets: { full: "21:45", good: "00:05", get_by: "01:10" }, bedtime_spread_min: 100, bedtime_median: "23:40", doctor_hint: false },
+    cycle: { day: 12, phase_estimate: "follicular", next_range: ["2027-02-03", "2027-02-07"], irregular: false, hormonal_contraception: false, visible_to: "member only" },
+    today_note: { source: "sleep_plan", text_key: "plan", params: { wake: "06:30", debt_min: 81, bed: "21:45" } },
   }, null, 1);
 }
 function renderAll() {
   renderToday(); renderConsent(); renderGoal(); renderReview(); renderBreathePick(); idleBreathe(); renderJournal(); renderPrivacy(); renderAdmin(); renderApi();
+  renderSleep(); renderCycle(); renderPatterns(); renderNoteExamples();
   document.querySelectorAll("[data-tabbar]").forEach((n) => (n.innerHTML = tabbar(n.dataset.tabbar)));
   document.querySelectorAll("[data-side]").forEach((n) => (n.innerHTML = sidebar(n.dataset.side)));
 }
 document.querySelectorAll("[data-today]").forEach((b) => b.addEventListener("click", () => setToday(b.dataset.today)));
+const pillGroup = (attr, fn) => document.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(`[${attr}]`).forEach((x) => x.classList.toggle("on", x === b)); fn(b.getAttribute(attr)); renderAll(); }));
+pillGroup("data-note", (v) => { noteSrc = v; });
+pillGroup("data-cyc", (v) => { cycOn = v === "on"; });
+pillGroup("data-doc", (v) => { showDoctor = v === "1"; });
+pillGroup("data-cstate", (v) => { cState = v; });
+pillGroup("data-pat", (v) => { patState = v; });
 document.querySelectorAll(".pv-lang button").forEach((b) => b.addEventListener("click", () => {
   L = b.dataset.l; document.documentElement.lang = L;
   document.querySelectorAll(".pv-lang button").forEach((x) => x.classList.toggle("on", x === b));
