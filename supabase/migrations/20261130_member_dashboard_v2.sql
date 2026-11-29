@@ -46,6 +46,8 @@ alter table public.user_profiles add column if not exists weekly_goal smallint n
 alter table public.user_profiles add column if not exists badge_emails boolean not null default true;
 alter table public.user_profiles add column if not exists birthday_emails boolean not null default true;
 alter table public.user_profiles add column if not exists email_prefs_token uuid not null default gen_random_uuid();
+alter table public.user_profiles add column if not exists dob_prompt_dismissed_at timestamptz;
+alter table public.user_profiles add column if not exists last_dashboard_at timestamptz;
 create unique index if not exists user_profiles_email_prefs_token_key on public.user_profiles (email_prefs_token);
 
 -- Creates the profile from the sign-up form's metadata (works even when email
@@ -97,10 +99,11 @@ create table if not exists public.stripe_customers (
   created_at timestamptz not null default now()
 );
 create index if not exists stripe_customers_user_idx on public.stripe_customers (user_id);
+alter table public.stripe_customers enable row level security;   -- service key only
 
 alter table public.class_memberships add column if not exists user_id uuid references auth.users (id) on delete set null;
 alter table public.class_memberships add column if not exists stripe_subscription_id text;
-alter table public.class_memberships add column if not exists billing_interval text check (billing_interval in ('month', 'year', 'one_time'));
+alter table public.class_memberships add column if not exists billing_interval text check (billing_interval in ('month', 'year'));  -- year = one-off payment, 12 months, never auto-charged
 alter table public.class_memberships add column if not exists cancel_requested_at timestamptz;
 alter table public.class_memberships add column if not exists cancel_source text check (cancel_source in ('dashboard', 'portal', 'public_form', 'annual_auto'));
 alter table public.class_memberships add column if not exists cancel_reason text check (cancel_reason in ('no_time', 'price', 'not_expected', 'other'));
@@ -124,6 +127,7 @@ create table if not exists public.pending_purchases (
   claimed_at timestamptz,
   unique (stripe_session_id, course_id)
 );
+alter table public.pending_purchases enable row level security;  -- service key only
 
 -- Links records that were bought with this account's email before it existed.
 -- Used once per account (at sign-up); afterwards everything is matched by ID.
@@ -159,41 +163,70 @@ from auth.users u
 where m.user_id is null and lower(u.email) = lower(m.email);
 
 -- Membership writes from the Stripe webhook. Matched by stripe_ref (subscription
--- ID, or checkout session ID for a one-time payment); never by email.
+-- ID, or checkout session ID for a one-time payment); never by email. Events older
+-- than the last one applied are ignored, so a late "updated" can't undo a "deleted".
 create or replace function public.upsert_class_membership(p jsonb)
 returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_ref text := p ->> 'stripe_ref';
+  v_event timestamptz := (p ->> 'event_at')::timestamptz;
+  v_cancel boolean := coalesce((p ->> 'cancel_at_period_end')::boolean, false);
+  m public.class_memberships;
 begin
-  insert into public.class_memberships as m (
-    stripe_ref, stripe_subscription_id, stripe_customer_id, user_id, email, plan, billing_interval, status,
-    current_period_start, current_period_end, cancel_at_period_end, ended_at, last_event_at)
-  values (
-    p ->> 'stripe_ref', p ->> 'stripe_subscription_id', p ->> 'stripe_customer_id', (p ->> 'user_id')::uuid,
-    p ->> 'email', p ->> 'plan', p ->> 'billing_interval', p ->> 'status',
-    (p ->> 'current_period_start')::timestamptz, (p ->> 'current_period_end')::timestamptz,
-    coalesce((p ->> 'cancel_at_period_end')::boolean, false), (p ->> 'ended_at')::timestamptz,
-    (p ->> 'event_at')::timestamptz)
-  on conflict (stripe_ref) do update set
-    stripe_subscription_id = coalesce(m.stripe_subscription_id, excluded.stripe_subscription_id),
-    stripe_customer_id = coalesce(m.stripe_customer_id, excluded.stripe_customer_id),
-    user_id = coalesce(m.user_id, excluded.user_id),
-    email = coalesce(m.email, excluded.email),
-    plan = coalesce(excluded.plan, m.plan),
-    billing_interval = coalesce(excluded.billing_interval, m.billing_interval),
-    status = excluded.status,
-    current_period_start = coalesce(excluded.current_period_start, m.current_period_start),
-    current_period_end = coalesce(excluded.current_period_end, m.current_period_end),
-    cancel_at_period_end = excluded.cancel_at_period_end,
-    -- a renewal / undo clears the recorded cancellation
-    cancel_requested_at = case when excluded.cancel_at_period_end then m.cancel_requested_at end,
-    cancel_source = case when excluded.cancel_at_period_end then m.cancel_source end,
-    cancel_reason = case when excluded.cancel_at_period_end then m.cancel_reason end,
-    ended_at = excluded.ended_at,
-    last_event_at = excluded.last_event_at,
-    updated_at = now()
-  where m.last_event_at <= excluded.last_event_at;
+  for attempt in 1..2 loop
+    select * into m from public.class_memberships where stripe_ref = v_ref for update;
+    if found then
+      if m.last_event_at > v_event then return; end if;
+      update public.class_memberships set
+        stripe_subscription_id = coalesce(stripe_subscription_id, p ->> 'stripe_subscription_id'),
+        stripe_customer_id = coalesce(stripe_customer_id, p ->> 'stripe_customer_id'),
+        user_id = coalesce(user_id, (p ->> 'user_id')::uuid),
+        email = coalesce(email, p ->> 'email'),
+        plan = coalesce(p ->> 'plan', plan),
+        billing_interval = coalesce(p ->> 'billing_interval', billing_interval),
+        status = coalesce(p ->> 'status', status),
+        current_period_start = coalesce((p ->> 'current_period_start')::timestamptz, current_period_start),
+        current_period_end = coalesce((p ->> 'current_period_end')::timestamptz, current_period_end),
+        cancel_at_period_end = v_cancel,
+        -- a renewal / undo clears the recorded cancellation
+        cancel_requested_at = case when v_cancel then cancel_requested_at end,
+        cancel_source = case when v_cancel then cancel_source end,
+        cancel_reason = case when v_cancel then cancel_reason end,
+        ended_at = (p ->> 'ended_at')::timestamptz,
+        last_event_at = v_event,
+        updated_at = now()
+      where id = m.id;
+      return;
+    end if;
+    begin
+      insert into public.class_memberships (
+        stripe_ref, stripe_subscription_id, stripe_customer_id, user_id, email, plan, billing_interval, status,
+        current_period_start, current_period_end, cancel_at_period_end, ended_at, last_event_at)
+      values (
+        v_ref, p ->> 'stripe_subscription_id', p ->> 'stripe_customer_id', (p ->> 'user_id')::uuid,
+        p ->> 'email', p ->> 'plan', p ->> 'billing_interval', p ->> 'status',
+        (p ->> 'current_period_start')::timestamptz, (p ->> 'current_period_end')::timestamptz,
+        v_cancel, (p ->> 'ended_at')::timestamptz, v_event);
+      return;
+    exception when unique_violation then
+      -- created by a concurrent event a moment ago: loop once more and update it
+    end;
+  end loop;
 end $$;
 revoke all on function public.upsert_class_membership(jsonb) from public, anon, authenticated;
 grant execute on function public.upsert_class_membership(jsonb) to service_role;
+
+-- Start of a newly bought annual year: today, or the end of the year already paid
+-- for (renewing early never loses days). Matched by user ID, or by email before linking.
+create or replace function public.annual_period_start(p_user uuid, p_email text)
+returns timestamptz language sql stable security definer set search_path = public as $$
+  select greatest(now(), coalesce(max(m.current_period_end), now()))
+  from public.class_memberships m
+  where m.billing_interval = 'year' and m.status = 'paid' and m.current_period_end > now()
+    and (m.user_id = p_user or (p_user is null and lower(m.email) = lower(p_email)));
+$$;
+revoke all on function public.annual_period_start(uuid, text) from public, anon, authenticated;
+grant execute on function public.annual_period_start(uuid, text) to service_role;
 
 -- Last day of paid access, as a Berlin date: the day before the renewal date.
 -- One definition for the card, the cancel sheet and every email.
@@ -291,7 +324,7 @@ create policy "Members see their own activity" on public.activity_events
 create table if not exists public.badge_definitions (
   id text primary key,                      -- also the art file: badges/<id>.png
   category text not null check (category in ('classes', 'lab', 'coaching', 'consistency', 'birthday')),
-  metric text not null check (metric in ('classes_attended', 'lab_lessons', 'coaching_sessions', 'coaching_days_since_first', 'weekly_goal_met', 'birthday')),
+  metric text not null check (metric in ('classes_attended', 'lab_lessons', 'labs_completed', 'coaching_sessions', 'coaching_days_since_first', 'weekly_goal_met', 'birthday')),
   threshold integer not null default 1,
   metric_param text,                        -- e.g. the Lab ('movement') for lab_lessons
   repeatable boolean not null default false,
@@ -318,15 +351,17 @@ insert into public.badge_definitions (id, category, metric, threshold, metric_pa
    '{"en":"200 Classes","de":"200 Classes","tr":"200 Ders"}', '{"en":"Two hundred live classes joined.","de":"200 Live-Classes.","tr":"İki yüz canlı ders."}', true),
   ('classes-500',  'classes', 'classes_attended', 500, null, false, false, '{1}', 16,
    '{"en":"500 Classes","de":"500 Classes","tr":"500 Ders"}', '{"en":"Five hundred live classes joined.","de":"500 Live-Classes.","tr":"Beş yüz canlı ders."}', true),
-  -- Lab: complete = every lesson of all three levels (3 × 12); adjust threshold if the Labs change
-  ('lab-movement-complete',  'lab', 'lab_lessons', 36, 'movement',  false, false, '{1}', 20,
+  -- Lab: 4 Labs, 12 lessons each (no levels); complete = all 12 lessons
+  ('lab-movement-complete',  'lab', 'lab_lessons', 12, 'movement',  false, false, '{1}', 20,
    '{"en":"Movement Lab","de":"Movement Lab","tr":"Movement Lab"}', '{"en":"Every lesson of the Movement Lab.","de":"Alle Lektionen des Movement Lab.","tr":"Movement Lab’in tüm dersleri."}', true),
-  ('lab-sculpt-complete',    'lab', 'lab_lessons', 36, 'sculpt',    false, false, '{1}', 21,
+  ('lab-sculpt-complete',    'lab', 'lab_lessons', 12, 'sculpt',    false, false, '{1}', 21,
    '{"en":"Sculpt Lab","de":"Sculpt Lab","tr":"Sculpt Lab"}', '{"en":"Every lesson of the Sculpt Lab.","de":"Alle Lektionen des Sculpt Lab.","tr":"Sculpt Lab’in tüm dersleri."}', true),
-  ('lab-strength-complete',  'lab', 'lab_lessons', 36, 'strength',  false, false, '{1}', 22,
+  ('lab-strength-complete',  'lab', 'lab_lessons', 12, 'strength',  false, false, '{1}', 22,
    '{"en":"Strength Lab","de":"Strength Lab","tr":"Strength Lab"}', '{"en":"Every lesson of the Strength Lab.","de":"Alle Lektionen des Strength Lab.","tr":"Strength Lab’in tüm dersleri."}', true),
-  ('lab-metabolic-complete', 'lab', 'lab_lessons', 36, 'metabolic', false, false, '{1}', 23,
+  ('lab-metabolic-complete', 'lab', 'lab_lessons', 12, 'metabolic', false, false, '{1}', 23,
    '{"en":"Metabolic Lab","de":"Metabolic Lab","tr":"Metabolic Lab"}', '{"en":"Every lesson of the Metabolic Lab.","de":"Alle Lektionen des Metabolic Lab.","tr":"Metabolic Lab’in tüm dersleri."}', true),
+  ('lab-all-complete', 'lab', 'labs_completed', 4, null, false, false, '{1}', 24,
+   '{"en":"All Labs","de":"Alle Labs","tr":"Tüm Lab’ler"}', '{"en":"All four Labs complete.","de":"Alle vier Labs abgeschlossen.","tr":"Dört Lab’in hepsini tamamladın."}', true),
   ('weekly-goal',  'consistency', 'weekly_goal_met', 1, null, true, false, '{1,3,6,12}', 30,
    '{"en":"Weekly Goal","de":"Wochenziel","tr":"Haftalık Hedef"}', '{"en":"Weekly goal met.","de":"Wochenziel erreicht.","tr":"Haftalık hedefine ulaştın."}', true),
   -- Coaching: sessions count when completed; "first week / month / 3 months" = a completed
@@ -426,7 +461,7 @@ begin
   select coalesce(weekly_goal, 2) into v_goal from public.user_profiles where user_id = p_user;
   v_goal := coalesce(v_goal, 2);
 
-  for d in select * from public.badge_definitions where active loop
+  for d in select * from public.badge_definitions where active order by sort loop
     if (d.metric = 'classes_attended' and v_classes >= d.threshold)
        or (d.metric = 'coaching_sessions' and v_coaching >= d.threshold)
        or (d.metric = 'coaching_days_since_first' and exists (
@@ -434,8 +469,11 @@ begin
              where user_id = p_user and source = 'coaching'
                and occurred_at >= v_first_coaching + make_interval(days => d.threshold)))
        or (d.metric = 'lab_lessons' and (
-             select count(distinct ref) from public.activity_events
+             select count(distinct metadata ->> 'lesson_id') from public.activity_events
              where user_id = p_user and source = 'lab' and metadata ->> 'lab' = d.metric_param) >= d.threshold)
+       or (d.metric = 'labs_completed' and (
+             select count(*) from public.badge_awards a join public.badge_definitions x on x.id = a.badge_id
+             where a.user_id = p_user and x.metric = 'lab_lessons') >= d.threshold)
     then
       if public.award_badge(p_user, d.id, 'once') then v_awarded := v_awarded + 1; end if;
     elsif d.metric = 'weekly_goal_met' and public.weekly_sessions(p_user, v_week) >= v_goal then
@@ -481,7 +519,7 @@ create table if not exists public.outbox (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in (
     'email_badge_earned', 'email_cancellation', 'email_renewal_offer', 'email_birthday',
-    'email_public_cancellation', 'stripe_customer_email')),
+    'email_public_cancellation', 'email_admin_notice', 'stripe_customer_email')),
   user_id uuid references auth.users (id) on delete cascade,
   payload jsonb not null default '{}'::jsonb,
   dedupe_key text not null unique,
@@ -531,6 +569,9 @@ create table if not exists public.birthday_gifts (
   code text,
   stripe_subscription_id text,
   expires_at timestamptz,
+  code_coaching text,                       -- second code when the gift offers classes OR coaching
+  stripe_promotion_code_id_coaching text,
+  emailed_at timestamptz,
   created_at timestamptz not null default now(),
   unique (user_id, year)
 );
@@ -577,12 +618,20 @@ grant execute on function public.email_opt_out(uuid, text) to anon, authenticate
 
 
 -- ── 7. Member settings + the dashboard API ──────────────────────────────────
+drop function if exists public.set_member_settings(integer, boolean, boolean, text);
 create or replace function public.set_member_settings(p_weekly_goal integer default null, p_badge_emails boolean default null,
-                                                     p_birthday_emails boolean default null, p_lang text default null)
+                                                     p_birthday_emails boolean default null, p_lang text default null,
+                                                     p_date_of_birth date default null, p_dismiss_dob_prompt boolean default null)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if p_date_of_birth is not null and (p_date_of_birth > (now() at time zone 'Europe/Berlin')::date - interval '13 years'
+                                      or p_date_of_birth < date '1900-01-01') then
+    raise exception 'invalid_date_of_birth';
+  end if;
   update public.user_profiles set
+    date_of_birth = coalesce(date_of_birth, p_date_of_birth),
+    dob_prompt_dismissed_at = case when p_dismiss_dob_prompt then coalesce(dob_prompt_dismissed_at, now()) else dob_prompt_dismissed_at end,
     weekly_goal = coalesce(least(greatest(p_weekly_goal, 1), 4), weekly_goal),
     badge_emails = coalesce(p_badge_emails, badge_emails),
     birthday_emails = coalesce(p_birthday_emails, birthday_emails),
@@ -590,8 +639,17 @@ begin
     updated_at = now()
   where user_id = auth.uid();
 end $$;
-revoke all on function public.set_member_settings(integer, boolean, boolean, text) from public, anon;
-grant execute on function public.set_member_settings(integer, boolean, boolean, text) to authenticated;
+revoke all on function public.set_member_settings(integer, boolean, boolean, text, date, boolean) from public, anon;
+grant execute on function public.set_member_settings(integer, boolean, boolean, text, date, boolean) to authenticated;
+
+-- Called once per dashboard visit (the birthday email only goes to members who
+-- haven't opened the dashboard on their birthday)
+create or replace function public.touch_dashboard()
+returns void language sql security definer set search_path = public as $$
+  update public.user_profiles set last_dashboard_at = now() where user_id = auth.uid();
+$$;
+revoke all on function public.touch_dashboard() from public, anon;
+grant execute on function public.touch_dashboard() to authenticated;
 
 -- Marks unlock animations as played
 create or replace function public.mark_badges_seen(p_award_ids uuid[])
@@ -658,6 +716,7 @@ begin
       'is_birthday_today', v_profile.date_of_birth is not null
         and to_char(v_profile.date_of_birth, 'MM-DD') = to_char((now() at time zone 'Europe/Berlin')::date, 'MM-DD'),
       'has_live_classes', public.has_live_classes_access(v_user),
+      'needs_birthday', v_profile.date_of_birth is null and v_profile.dob_prompt_dismissed_at is null,
       'settings', jsonb_build_object('weekly_goal', v_goal, 'badge_emails', coalesce(v_profile.badge_emails, true),
                                      'birthday_emails', coalesce(v_profile.birthday_emails, true))),
     'weekly_goal', jsonb_build_object(
@@ -700,9 +759,11 @@ begin
         'next_renewal', case when not m.cancel_at_period_end and m.billing_interval = 'month'
                              then (m.current_period_end at time zone 'Europe/Berlin')::date end,
         'ends_on', public.membership_last_day(m.current_period_end),
+        'can_cancel', m.billing_interval = 'month' and m.status in ('active', 'trialing', 'past_due') and not m.cancel_at_period_end,
         'can_undo', m.cancel_at_period_end and m.billing_interval = 'month' and m.current_period_end > now())
       from membership m),
-    'birthday_gift', (select jsonb_build_object('kind', g.kind, 'offer', g.offer, 'code', g.code, 'expires_at', g.expires_at)
+    'birthday_gift', (select jsonb_build_object('kind', g.kind, 'offer', g.offer, 'code', g.code, 'code_coaching', g.code_coaching,
+                                                'expires_at', g.expires_at)
                       from public.birthday_gifts g where g.user_id = v_user
                         and g.year = extract(year from (now() at time zone 'Europe/Berlin'))::int)
   ) into v_result;
@@ -729,13 +790,78 @@ $$;
 revoke all on function public.due_birthdays(date) from public, anon, authenticated;
 grant execute on function public.due_birthdays(date) to service_role;
 
+-- Today's birthday gifts whose email hasn't gone out, for members who haven't
+-- opened the dashboard today (Berlin) and want birthday emails
+create or replace function public.due_birthday_emails(p_day date default (now() at time zone 'Europe/Berlin')::date)
+returns table (gift_id uuid, user_id uuid)
+language sql stable security definer set search_path = public as $$
+  select g.id, g.user_id
+  from public.birthday_gifts g join public.user_profiles p on p.user_id = g.user_id
+  where g.year = extract(year from p_day)::int and g.emailed_at is null
+    and (g.created_at at time zone 'Europe/Berlin')::date = p_day
+    and p.birthday_emails
+    and (p.last_dashboard_at is null or (p.last_dashboard_at at time zone 'Europe/Berlin')::date < p_day);
+$$;
+revoke all on function public.due_birthday_emails(date) from public, anon, authenticated;
+grant execute on function public.due_birthday_emails(date) to service_role;
+
+-- Stripe webhook: a membership was set to end at period end (from our sheet, the
+-- portal or the public form) → remember when/where and queue the cancellation email
+create or replace function public.membership_cancellation_scheduled(p_stripe_ref text, p_source text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  m public.class_memberships;
+begin
+  update public.class_memberships set
+    cancel_requested_at = coalesce(cancel_requested_at, now()),
+    cancel_source = coalesce(cancel_source, p_source)
+  where stripe_ref = p_stripe_ref
+  returning * into m;
+  if m.id is null or m.user_id is null then return; end if;
+  insert into public.outbox (kind, user_id, payload, dedupe_key)
+  values ('email_cancellation', m.user_id, jsonb_build_object('membership_id', m.id),
+          'cancellation:' || m.id || ':' || coalesce(m.current_period_end::text, ''))
+  on conflict (dedupe_key) do nothing;
+end $$;
+revoke all on function public.membership_cancellation_scheduled(text, text) from public, anon, authenticated;
+grant execute on function public.membership_cancellation_scheduled(text, text) to service_role;
+
+-- "Accept this time" link in the alternative-time email (no login; token in the link)
+alter table public.bookings add column if not exists alternative_token uuid not null default gen_random_uuid();
+create unique index if not exists bookings_alternative_token_key on public.bookings (alternative_token);
+
+create or replace function public.accept_alternative_booking(p_token uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  b record;
+begin
+  select * into b from public.bookings where alternative_token = p_token;
+  if b.id is null then return jsonb_build_object('ok', false, 'reason', 'not_found'); end if;
+  if b.status = 'confirmed' then
+    return jsonb_build_object('ok', true, 'already', true, 'date', b.confirmed_date, 'time', b.confirmed_time);
+  end if;
+  if b.status <> 'alternative_proposed' or b.alternative_date is null or b.alternative_time is null then
+    return jsonb_build_object('ok', false, 'reason', 'not_open');
+  end if;
+  update public.bookings set status = 'confirmed', confirmed_date = alternative_date, confirmed_time = alternative_time
+  where id = b.id;
+  insert into public.outbox (kind, user_id, payload, dedupe_key)
+  values ('email_admin_notice', null,
+          jsonb_build_object('subject', 'Alternative time accepted', 'client', b.user_email,
+                             'date', b.alternative_date, 'time', b.alternative_time),
+          'alt-accepted:' || b.id::text)
+  on conflict (dedupe_key) do nothing;
+  return jsonb_build_object('ok', true, 'date', b.alternative_date, 'time', b.alternative_time);
+end $$;
+grant execute on function public.accept_alternative_booking(uuid) to anon, authenticated;
+
 -- Annual memberships whose last day is 30 days away and no offer was sent yet
 create or replace function public.due_renewal_offers(p_day date default (now() at time zone 'Europe/Berlin')::date)
 returns table (membership_id uuid, user_id uuid, email text, ends_on date)
 language sql stable security definer set search_path = public as $$
   select m.id, m.user_id, m.email, public.membership_last_day(m.current_period_end)
   from public.class_memberships m
-  where m.billing_interval in ('year', 'one_time') and m.plan = 'annual'
+  where m.billing_interval = 'year' and m.status = 'paid'
     and m.renewal_offer_sent_at is null
     and public.membership_last_day(m.current_period_end) = p_day + 30;
 $$;
@@ -790,6 +916,23 @@ select public.record_completed_coaching_sessions();
 update public.badge_awards set seen_at = coalesce(seen_at, now());
 
 alter table public.badge_awards enable trigger email_on_badge_award;
+
+-- Profiles for accounts created before this trigger existed, then link their Stripe records
+insert into public.user_profiles (user_id, email, first_name, last_name, date_of_birth, updated_at)
+select u.id, u.email,
+       nullif(split_part(coalesce(u.raw_user_meta_data ->> 'full_name', ''), ' ', 1), ''),
+       nullif(substr(coalesce(u.raw_user_meta_data ->> 'full_name', ''), length(split_part(coalesce(u.raw_user_meta_data ->> 'full_name', ''), ' ', 1)) + 2), ''),
+       case when (u.raw_user_meta_data ->> 'date_of_birth') ~ '^\d{4}-\d{2}-\d{2}$' then (u.raw_user_meta_data ->> 'date_of_birth')::date end,
+       now()
+from auth.users u
+where not exists (select 1 from public.user_profiles p where p.user_id = u.id);
+
+select public.link_member_records(id) from auth.users;
+
+-- Service-only tables: no direct access with the public key or a member session
+revoke all on public.outbox, public.stripe_customers, public.pending_purchases from anon, authenticated;
+revoke insert, update, delete on public.activity_events, public.badge_awards, public.badge_definitions,
+  public.cancellation_requests, public.cancellation_feedback, public.birthday_gifts from anon, authenticated;
 
 -- Make the new functions visible to the API right away
 notify pgrst, 'reload schema';
