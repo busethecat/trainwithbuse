@@ -12,6 +12,7 @@ None of this is medical advice. Copy describes the member's own data and uses ne
 
 - One row per member per day (`daily_checkins`, unique `user_id, day`). It can be edited until 23:59 the same day; the server refuses edits after midnight.
 - Fields: `sleep_quality`, `energy`, `stress`, `soreness`, `mood` (1–5), and `bedtime` and `wake_time`. `sleep_minutes = wake_time − bedtime`.
+- Flow: one question per screen (sleep → energy → stress → soreness → mood → end). Tapping an answer moves on by itself. The check-in has **no note field**; notes are written in the Journal only.
 - The bedtime and wake fields are filled in from the member's previous entry.
 - Requires the check-in consent (`health_consents`, purpose `checkin`, not withdrawn).
 
@@ -37,24 +38,21 @@ Nights without an entry count as 0 shortfall: we don't guess. The result is roun
 ### 2.3 Training adjustment (rule of thumb)
 **+15 min** on a day with at least one session that counts towards the weekly goal (live class, coaching session or Lab lesson; not breathing). It is shown in the UI as a "rule of thumb", not as science.
 
-### 2.4 Tonight's targets
+### 2.4 Tonight's targets (never below 7 h)
 `wake` = tomorrow's usual wake time for that weekday (Profile; if it isn't set, the median wake time of the last 14 entries for that weekday, else 07:00). `latency` = 15 min to fall asleep.
 
 ```
-full    = need + min(debt, 60 min) + adjustment       → bedtime = wake − full − latency
-good    = 85 % of need                                → bedtime = wake − good − latency
-get by  = 70 % of need                                → bedtime = wake − get_by − latency
+full recovery = need + min(debt, 60 min) + adjustment
+good          = need + adjustment
+minimum       = max(7 h 00, need − 30 min)
+bedtime       = wake − target − latency          (rounded to 5 min)
 ```
-
-All bedtimes are rounded to 5 min.
 
 Worked example (as in the preview):
 - Inputs: need 7 h 15, debt 1 h 21, a session today, wake 06:30.
-- Full recovery: 7 h 15 + 1 h 00 + 15 min = 8 h 30, so the bedtime is **21:45**.
-- Good: 6 h 10 of sleep, bedtime **00:05**.
-- Get by: 5 h 05 of sleep, bedtime **01:10**.
-
-*Open question, see the preview's decision list:* applying the 85 / 70 % to the full-recovery total instead of the bare need would give earlier targets.
+- Full recovery: 8 h 30 of sleep, bedtime **21:45**.
+- Good: 7 h 30 of sleep, bedtime **22:45**.
+- Minimum: 7 h 00 of sleep, bedtime **23:15**.
 
 ### 2.5 Bedtime regularity
 - Take the bedtimes of the last 7 logged nights. Times before noon count as the previous evening (00:30 → 24:30).
@@ -140,12 +138,15 @@ It replaces the old generic "Daily motto" list.
 
 ## 6. After the check-in
 
-### 6.1 Context line
-- Compare today's five values with the member's own 14-day average, excluding today.
-- Take the one with the largest absolute difference, if it is ≥ 1. Example: "Sleep 2 today — lower than your usual 3.6."
-  - If it is low sleep, add: "Tonight's plan is on Today."
-- If no value differs by ≥ 1: "Close to your usual on all five today."
-- Needs at least 5 earlier check-ins; otherwise nothing is shown.
+### 6.1 Context line (end of the check-in, and Today's note "context")
+The first rule that applies wins:
+1. energy ≤ 2 → "Low-energy day? A Mobility or Pilates class still counts. You got this."
+2. stress ≥ 4 → "Stress feels high today. Want to take a few slow breaths first?" plus the Breathe button. The Breathe offer is shown whenever stress ≥ 4, also together with rule 1.
+3. sleep quality ≥ 4 and energy ≥ 4 → "Good day for Strength or HIIT."
+4. The value furthest from the member's own 14-day average (excluding today), if the difference is ≥ 1. Example: "Sleep 2 today — lower than your usual 3.6."; for low sleep, add "Tonight's plan is on Today." It needs at least 5 earlier check-ins.
+5. Otherwise, a warm positive line: "You showed up for yourself today — that counts."
+
+On low-energy days (energy ≤ 2) the end screen also repeats the member's own "why" from the goal setup, if they gave one.
 
 ### 6.2 Logged days (gentle streak)
 - Show 14 small squares for the last 14 days and "{n} of the last 14 days logged".
@@ -155,18 +156,46 @@ It replaces the old generic "Daily motto" list.
 ## 7. Admin flags and the Monday digest (daily data)
 
 - For each member and ISO week, take the averages of energy, stress and soreness. Only weeks with **≥ 3 check-ins** count.
-- A week is **low** when: average energy ≤ 2, or stress ≥ 4, or soreness ≥ 4.
+- A week is **low** when: average energy ≤ 2, or stress ≥ 4, or soreness ≥ 4, or **sleep quality ≤ 2**.
 - A member is **flagged** when two consecutive counted weeks are low.
-- The digest (Mondays 08:00) lists members whose flagged pair includes last week. It shows averages and the reason only, never note text and never cycle data.
+- The digest (Mondays 08:00) lists members whose flagged pair includes last week. It shows counts and the reason only: never note text and never cycle data. Shared notes are visible in admin only.
 
-## 8. Readiness (prepared, not built)
+## 8. Goals and habits
+
+- **Setup** (once for every member after release; "Change goal" reopens it):
+  1. Sessions per week, 1–4.
+  2. Focus, up to 3 of: strength, mobility, stress_recovery, consistency, energy, body_composition.
+  3. Optional habits, 0–2.
+  4. Optional "why" (one line) and "what makes it hard" (any of: time, energy, motivation, pain, other).
+- **Habits and how they are counted per ISO week:**
+
+  | Habit | Counted from | Weekly target |
+  |---|---|---|
+  | breathe3 | breathing events | 3 |
+  | checkin_daily | daily check-ins | 7 |
+  | sleep7 | nights with sleep_minutes ≥ 420 | 7 |
+  | mobility10 | a tick on Today ("Done today?") | 7 |
+  | custom | a tick on Today | 7 |
+
+- The "why" is shown in the weekly review and on low-energy days. "What makes it hard" is stored only, for later suggestions.
+
+## 9. Weekly review
+
+- **In the dashboard (Mondays, until "Keep my goal" / "Change goal"):** sessions vs goal; average sleep quality, energy and stress vs the week before; habits; best day (highest mean of energy and mood); journal entry count; badges; the member's "why".
+- **Email (Mondays 08:00, on by default, opt-out):** "Your weekly review is ready", sessions vs goal, habits, badges and a link. **No health values in the email.**
+
+## 10. Retention
+
+Check-in, sleep and cycle data are deleted 24 months after the member's last entry (daily job), and when the account is deleted. Withdrawing a consent asks "Also delete my data?", ticked by default.
+
+## 11. Readiness (prepared, not built)
 
 - The view `readiness_inputs(user_id, day, sleep_minutes, sleep_quality, energy, stress, soreness, need, debt)` plus each member's 28-day mean and standard deviation per value.
 - A later score will compare today against the member's own normal (z-scores) rather than fixed cut-offs.
 - Cycle day will **not** be an input unless the member opts in separately to that use.
 - There is nothing on screen and no intensity suggestion until this is designed and reviewed.
 
-## 9. Breathing
+## 12. Breathing
 
 Timings are in the preview's spec card:
 - cyclic sighing: 2.5 s in, 1 s second inhale, 6 s out;

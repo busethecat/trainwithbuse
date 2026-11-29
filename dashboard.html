@@ -2184,6 +2184,7 @@ function toggleCycleSuggestion(){
 }
 function renderCycle(){
   const tl=T[lang];const el=document.getElementById('cycleContent');
+  if(!el)return; // the old home cycle block is gone since dashboard v2 ("Clear local data" still calls this)
   // Hide cycle tracker for male users
   try{
     const profile=JSON.parse(localStorage.getItem('twb_profile_'+(currentUser?.id||''))||'{}');

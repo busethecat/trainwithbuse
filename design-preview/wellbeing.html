@@ -312,6 +312,62 @@ button { cursor: pointer; }
 .lockbar { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 10px; }
 .lockbar i { display: block; height: 100%; background: var(--gold); }
 
+/* round 3: check-in flow, strip, habits, tone */
+.ci-entry { display: flex; align-items: center; gap: 12px; }
+.flow { position: absolute; inset: 0; background: var(--warm-white); padding: 54px 22px 26px; display: flex; flex-direction: column; }
+.ftop { display: flex; align-items: center; justify-content: space-between; }
+.fback { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; display: grid; place-items: center; font-size: 16px; color: var(--charcoal); }
+.fdots { display: flex; gap: 6px; }
+.fdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); display: block; transition: all .25s var(--ease); }
+.fdots i.done { background: var(--gold); }
+.fdots i.on { background: var(--charcoal); width: 20px; border-radius: 4px; }
+.fq { font-size: 32px; line-height: 1.1; margin: 6px 0 14px; }
+.fpills { display: grid; gap: 10px; margin-top: 4px; }
+.fpills.compact { gap: 7px; margin-top: 12px; }
+.fpill { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line-2); background: #fff; border-radius: 22px; padding: 17px 20px; font-size: 17px; color: var(--charcoal); box-shadow: 0 1px 2px rgba(45,42,46,.04); transition: transform .15s var(--ease), background .2s; }
+.fpills.compact .fpill { padding: 11px 18px; font-size: 15px; border-radius: 18px; }
+.fpill:active { transform: scale(.98); }
+.fpill.on { background: var(--charcoal); border-color: var(--charcoal); color: var(--cream); }
+.fpill .lv { display: flex; gap: 3px; }
+.fpill .lv i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); display: block; }
+.fpill .lv i.f { background: var(--gold); }
+.fpill .lv i.f.r { background: var(--rose); }
+.fpill.on .lv i { background: rgba(240,235,228,.25); }
+.fpill.on .lv i.f { background: var(--gold-light); }
+.fhint { font-size: 11.5px; color: var(--ink-soft); text-align: center; margin-top: auto; }
+.fend { text-align: left; }
+.fend-dot { width: 64px; height: 64px; border-radius: 50%; margin: 22px auto 8px; background: radial-gradient(circle at 40% 35%, var(--gold-light), var(--gold) 70%); box-shadow: 0 0 0 10px rgba(200,169,110,.14); }
+.fwarm { text-align: center; font-size: 14px; color: var(--charcoal-2); margin-top: -6px; }
+.fsum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+.fsum span { background: #fff; border-radius: 12px; padding: 7px 9px; box-shadow: var(--shadow); }
+.fsum small { display: block; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); }
+.fsum b { font-weight: 500; font-size: 13px; }
+.fctx { margin-top: 12px; background: rgba(200,169,110,.12); border-radius: 14px; padding: 10px 12px; font-size: 13px; color: var(--charcoal); }
+.fwhy { margin-top: 8px; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 18px; color: var(--rose-dark); text-align: center; }
+.phone.mini { zoom: .62; }
+.wstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; align-items: end; }
+.wcol { display: grid; justify-items: center; gap: 4px; }
+.wcol .wbars { display: flex; gap: 3px; align-items: flex-end; height: 40px; }
+.wcol .wbars i { width: 9px; border-radius: 4px; display: block; }
+.wcol .wses { width: 16px; height: 3px; border-radius: 2px; background: transparent; }
+.wcol .wses.on { background: var(--charcoal); }
+.wcol small { font-size: 10px; color: var(--ink-soft); }
+.wcol.today small { color: var(--charcoal); font-weight: 500; }
+.habits-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.habits-row .k { margin-right: 4px; }
+.habits-row .hb { font-size: 12px; background: var(--cream-2); border-radius: 50px; padding: 4px 10px; }
+.habit-list { display: grid; gap: 8px; margin-top: 16px; }
+.habit-list button { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-2); background: #fff; border-radius: 16px; padding: 13px 14px; font-size: 14px; text-align: left; color: var(--charcoal); }
+.habit-list button.on { border-color: var(--charcoal); box-shadow: inset 0 0 0 1px var(--charcoal); }
+.tickbox { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: 13px; flex: none; }
+.habit-list button.on .tickbox { background: var(--charcoal); border-color: var(--charcoal); color: var(--cream); }
+.focus button:disabled { cursor: default; }
+.rv-why { margin-top: 12px; font-family: 'Cormorant Garamond'; font-style: italic; font-size: 18px; color: var(--gold-light); position: relative; z-index: 1; }
+.lines { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lines th { text-align: left; font-weight: 400; font-size: 11px; color: var(--ink-soft); padding: 6px 10px 6px 0; }
+.lines td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; width: 32%; color: var(--charcoal); }
+.lines td:first-child { width: 28px; font-family: inherit !important; color: var(--ink-soft) !important; font-size: 11px !important; }
+
 /* email */
 .mail { width: 560px; max-width: 100%; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); font-family: Arial, sans-serif; }
 .mail-top { background: #2D2A2E; padding: 22px 30px; font-family: Georgia, serif; color: #FDF6F0; letter-spacing: 3px; font-size: 20px; }
@@ -323,8 +379,8 @@ button { cursor: pointer; }
 <header class="pv-top"><div class="pv-top-inner">
   <div class="pv-brand">BUSE <small>Daily check-in · preview</small></div>
   <nav class="pv-nav">
-    <a href="#today">Today</a><a href="#consent">Consent</a><a href="#goals">Goals</a><a href="#review">Weekly review</a>
-    <a href="#breathe">Breathe</a><a href="#journal">Journal</a><a href="#sleep">Sleep</a><a href="#cycle">Cycle</a><a href="#patterns">Patterns</a><a href="#note">Today's note</a><a href="#privacy">Privacy &amp; data</a><a href="#admin">Admin</a><a href="#data">Data &amp; API</a><a href="index.html">← v2 preview</a>
+    <a href="#today">Today</a><a href="#checkin">Check-in</a><a href="#consent">Consent</a><a href="#goals">Goals</a><a href="#review">Weekly review</a>
+    <a href="#breathe">Breathe</a><a href="#journal">Journal</a><a href="#sleep">Sleep</a><a href="#cycle">Cycle</a><a href="#patterns">Patterns</a><a href="#note">Today's note</a><a href="#tone">Tone</a><a href="#privacy">Privacy &amp; data</a><a href="#admin">Admin</a><a href="#data">Data &amp; API</a><a href="index.html">← v2 preview</a>
   </nav>
   <div class="pv-lang"><button data-l="en" class="on">EN</button><button data-l="de">DE</button><button data-l="tr">TR</button></div>
 </div></header>
@@ -333,10 +389,9 @@ button { cursor: pointer; }
 <section class="pv-section" id="today">
   <div class="pv-kicker">1 · Today</div>
   <h2 class="pv-h">Daily check-in on Today</h2>
-  <p class="pv-note"><b>Update:</b> under the greeting there is now one data-driven line, "Today's note". It is chosen on the server from the sleep plan, a pattern, today's context, or (as a fallback) a short warm line in Buse's voice. It replaces the old generic "Daily motto" lines (section 13). Opted-in members also see a small cycle-day chip that only they can see. After saving the check-in, the chip shows one context line and a gentle record of logged days. The sleep question now asks for bedtime and wake time (section 10).<br><br>The daily check-in replaces the weekly card. Under the greeting: the member's goal and focus, and a quiet <b>Breathe</b> entry. When stress is 4 or 5, the check-in itself offers a breathing session. After saving, the card collapses to a chip showing today's values; tapping it reopens the card until midnight Berlin time. On Mondays the weekly review sits at the top (section 4).</p>
+  <p class="pv-note"><b>Round 3:</b> Today now has a 7-day energy and mood strip, with habits for the week. The check-in starts from a single card and opens the one-question-per-screen flow (section 1b). The note field is gone from the check-in; notes live only in the Journal. The goal line lists up to 3 focus areas. The Tonight card uses the new sleep targets (never below 7 h).<br><br><b>Round 2:</b> under the greeting there is now one data-driven line, "Today's note". It is chosen on the server from the sleep plan, a pattern, today's context, or (as a fallback) a short warm line in Buse's voice. It replaces the old generic "Daily motto" lines (section 13). Opted-in members also see a small cycle-day chip that only they can see. After saving the check-in, the chip shows one context line and a gentle record of logged days. The sleep question now asks for bedtime and wake time (section 10).<br><br>The daily check-in replaces the weekly card. Under the greeting: the member's goal and focus, and a quiet <b>Breathe</b> entry. When stress is 4 or 5, the check-in itself offers a breathing session. After saving, the card collapses to a chip showing today's values; tapping it reopens the card until midnight Berlin time. On Mondays the weekly review sits at the top (section 4).</p>
   <div class="pv-controls"><span>State</span>
-    <button class="pv-pill on" data-today="open">Check-in open</button>
-    <button class="pv-pill" data-today="stress">Stress 4 → breathe offer</button>
+    <button class="pv-pill on" data-today="open">Not checked in yet</button>
     <button class="pv-pill" data-today="logged">Logged (chip)</button>
     <button class="pv-pill" data-today="monday">Monday (review + check-in)</button>
   </div>
@@ -347,6 +402,17 @@ button { cursor: pointer; }
   <div class="pv-row">
     <div><div class="pv-caption">Mobile · Today</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="todayPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
     <div style="flex:1;min-width:640px"><div class="pv-caption">Desktop · Today (sidebar as shipped)</div><div class="desk"><div class="desk-bar"><i></i><i></i><i></i><b>trainwithbuse.com/dashboard.html#today</b></div><div class="desk-body"><aside class="side" data-side="today"></aside><div class="desk-main" id="todayDesk"></div></div></div></div>
+  </div>
+</section>
+
+<!-- ═════════ 1b. CHECK-IN FLOW ═════════ -->
+<section class="pv-section" id="checkin">
+  <div class="pv-kicker">1b · Check-in flow</div>
+  <h2 class="pv-h">One question per screen, about 15 seconds</h2>
+  <p class="pv-note">Big soft pills with word labels. Tapping one moves to the next question by itself; there are progress dots and a back arrow. The positive end is always at the top (for stress and soreness that is "Calm" and "None"); the small dots show the level. The sleep screen has bedtime and wake time (filled in from the last entry) above the quality pills. The end screen has a warm message, today's summary and the context line (Buse's rules first). When stress is 4 or more it offers Breathe. On low-energy days it repeats the member's own "why". There is no note field; a small link leads to the Journal. Try it on the left; all screens are shown on the right.</p>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · interactive (tap a pill)</div><div class="phone"><div class="phone-screen" id="flowPhone"></div></div></div>
+    <div style="flex:1;min-width:600px"><div class="pv-row" id="flowStatic" style="margin-top:0;gap:18px"></div></div>
   </div>
 </section>
 
@@ -365,7 +431,14 @@ button { cursor: pointer; }
 <section class="pv-section" id="goals">
   <div class="pv-kicker">3 · Personal goals</div>
   <h2 class="pv-h">Three-step setup on the first dashboard visit</h2>
-  <p class="pv-note">Replaces the bare 1–4 picker on the weekly-goal card. It opens once, on the first dashboard visit after release, for every member. Step 3 is optional ("Skip"). "Change goal" (in the weekly review and next to the goal line) reopens steps 1–2. Click through it:</p>
+  <p class="pv-note">Four steps; it opens once for every member, existing ones included, on the first dashboard visit after release.</p>
+  <ol class="pv-note" style="margin:8px 0 0 20px">
+    <li>Sessions per week. Any session counts: live class, Lab lesson, coaching.</li>
+    <li>Focus: pick up to 3.</li>
+    <li>Optional habits, 0–2: breathe 3× a week · check in every day · 7+ h sleep · 10 min mobility a day · your own.</li>
+    <li>Optional "Why does this matter to you?" (one line; shown back in the weekly review and on low-energy days) and "What makes it hard?" (stored for later suggestions).</li>
+  </ol>
+  <p class="pv-note" style="margin-top:8px">"Change goal" reopens the full setup. How habits are counted: breathing and check-ins come from the data automatically, 7+ h sleep from the check-in times, and mobility and your own habit with a tick on Today. Click through it:</p>
   <div class="pv-row">
     <div><div class="pv-caption">Mobile · goal setup (interactive)</div><div class="phone"><div class="phone-screen" id="goalPhone"></div></div></div>
   </div>
@@ -375,7 +448,7 @@ button { cursor: pointer; }
 <section class="pv-section" id="review">
   <div class="pv-kicker">4 · Weekly review</div>
   <h2 class="pv-h">Monday: last week at a glance</h2>
-  <p class="pv-note">Top of Today on Monday, from the first visit of the day until the member taps "Keep my goal" or "Change goal". It also opens from Progress if missed. Averages compare with the week before; arrows show direction only and avoid good/bad judgement words (lower stress shows as ▼ in green). The same content goes out as a Monday email at 08:00 Berlin, with an opt-out link and its own switch in Email preferences.</p>
+  <p class="pv-note">Top of Today on Monday, from the first visit of the day until the member taps "Keep my goal" or "Change goal". It also opens from Progress if missed. In the dashboard it shows sessions vs goal, the averages compared with the week before, habits, best day, journal entries, badges and the member's "why".<br><b>The Monday email has no health values</b>: only "Your weekly review is ready", sessions vs goal, habits, badges and a link to the dashboard. It is on by default, with an opt-out link and its own switch in Email preferences.</p>
   <div class="pv-row">
     <div><div class="pv-caption">Mobile · review card</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="reviewPhone"></div><nav class="tabbar" data-tabbar="today"></nav></div></div></div>
     <div><div class="pv-caption">Monday email · weekly review</div><div class="mail" id="reviewMail"></div></div>
@@ -474,20 +547,35 @@ button { cursor: pointer; }
   </div>
 </section>
 
+<!-- ═════════ 14. TONE ═════════ -->
+<section class="pv-section" id="tone">
+  <div class="pv-kicker">14 · Tone (docs/tone.md)</div>
+  <h2 class="pv-h">Warmer, in Buse's voice</h2>
+  <p class="pv-note">15 real texts from the current site, before and after; the language switch at the top changes the "after" column. Once you approve, the same rules go across empty states, buttons, confirmations, emails and badge texts in EN/DE/TR during the build. Below them are 60 fallback lines for Today's note, side by side in all three languages, for your review.</p>
+  <div class="spec" style="margin-top:22px" id="toneTable"></div>
+  <div class="spec" style="margin-top:22px"><h3>Fallback lines for Today's note (60 per language)</h3><div id="linesTable"></div></div>
+</section>
+
 <!-- ═════════ 7. PRIVACY ═════════ -->
 <section class="pv-section" id="privacy">
   <div class="pv-kicker">7 · Privacy &amp; data (Profile)</div>
   <h2 class="pv-h">Export, delete, withdraw</h2>
-  <p class="pv-note">A new card in Profile, above Help &amp; legal. Export downloads JSON or CSV containing every check-in, note and consent record. "Delete all check-in data" asks for confirmation, then removes daily check-ins, old weekly check-ins, journal notes and breathing logs. Withdrawing consent stops new check-ins and asks whether to also delete the data already stored.</p>
+  <p class="pv-note">A new card in Profile, above Help &amp; legal.</p>
+  <ul class="pv-note" style="margin:8px 0 0 20px">
+    <li><b>Export:</b> JSON or CSV with every check-in, sleep time, note, cycle entry (if opted in) and consent record.</li>
+    <li><b>Delete all check-in data:</b> asks for confirmation first.</li>
+    <li><b>Withdrawing consent:</b> asks "Also delete my data?", ticked by default.</li>
+    <li><b>Retention:</b> check-in, sleep and cycle data are deleted 24 months after the member's last entry, and when the account is deleted (daily job).</li>
+  </ul>
   <div class="pv-row">
     <div><div class="pv-caption">Mobile · Profile → Check-in data</div><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="privacyPhone"></div><nav class="tabbar" data-tabbar="me"></nav></div></div></div>
     <div class="spec" style="max-width:560px"><h3>Who sees what</h3>
       <table>
         <tr><td>Member</td><td>Everything they logged: values, notes, trends, exports.</td></tr>
         <tr><td>Buse (admin)</td><td>Numeric values per day, weekly averages and flags. <b>Only notes the member shared.</b> The admin view says how many notes are private but never shows them.</td></tr>
-        <tr><td>Monday digest</td><td>Flagged members only: weekly averages and the reason for the flag. No note text, not even shared notes (email is less protected).</td></tr>
+        <tr><td>Monday digest</td><td>Flagged members only: counts and the reason for the flag. No note text; shared notes are visible in admin only.</td></tr>
         <tr><td>Database</td><td>RLS: members read and write their own rows only. Buse reads through <code>admin_checkins()</code>, which removes private notes on the server. The service key is used only by the Worker.</td></tr>
-        <tr><td>Retention</td><td>Proposal: kept while the account exists, deleted with the account, and automatically after 24 months of no check-ins (to confirm with the lawyer).</td></tr>
+        <tr><td>Retention</td><td>Decided: deleted 24 months after the member's last entry, and on account deletion (check-in, sleep and cycle data).</td></tr>
       </table></div>
   </div>
 </section>
@@ -496,7 +584,7 @@ button { cursor: pointer; }
 <section class="pv-section" id="admin">
   <div class="pv-kicker">8 · Admin → Check-ins (daily data)</div>
   <h2 class="pv-h">What Buse sees</h2>
-  <p class="pv-note">Each member row shows the last 7 days as colour dots, this week's and last week's averages, the number of entries, and a flag. Expanding a row shows the daily rows and shared notes only. <b>Flag (proposal):</b> a week's average energy ≤ 2, stress ≥ 4 or soreness ≥ 4, two weeks in a row, with at least 3 check-ins in each of those weeks. The Monday digest uses the same rule.</p>
+  <p class="pv-note">Each member row shows the last 7 days as colour dots, this week's and last week's averages, the number of entries, and a flag. Expanding a row shows the daily rows and shared notes only. <b>Flag (decided):</b> a week's average energy ≤ 2, stress ≥ 4, soreness ≥ 4 or <b>sleep quality ≤ 2</b>, two weeks in a row, with at least 3 check-ins in each of those weeks. The Monday digest uses the same rule and contains counts and flags only: no note text.</p>
   <div class="pv-row"><div style="flex:1;min-width:760px"><div class="desk" style="background:#FDF6F0"><div class="desk-bar"><i></i><i></i><i></i><b>trainwithbuse.com/admin.html#checkins</b></div><div style="padding:24px 28px" id="adminDesk"></div></div></div></div>
 </section>
 
@@ -509,12 +597,13 @@ button { cursor: pointer; }
       <tr><td>daily_checkins</td><td><code>user_id, day</code> (Berlin date, unique per member) · <code>sleep_quality, energy, stress, soreness, mood</code> smallint 1–5 · <code>sleep_hours</code> numeric(3,1) null · created/updated_at. Edits allowed only while <code>day</code> = today in Berlin (checked on the server). Numbers only; text goes into journal_notes.</td></tr>
       <tr><td>journal_notes</td><td><code>id, user_id, day, text, shared_with_buse</code> (default false) · <code>source</code> checkin|free|imported · created/updated_at.</td></tr>
       <tr><td>health_consents</td><td><code>user_id, purpose</code> ('checkin'), <code>version, lang, given_at, withdrawn_at</code>. Each consent and withdrawal is a new row (audit trail).</td></tr>
-      <tr><td>user_profiles +</td><td><code>focus</code> (strength|mobility|stress_recovery|consistency|energy|body_composition), <code>month_win</code> text, <code>goal_set_at</code>, <code>review_emails</code> bool default true, <code>review_seen_week</code>.</td></tr>
+      <tr><td>user_profiles +</td><td><code>focus</code> text[] (up to 3 of strength|mobility|stress_recovery|consistency|energy|body_composition), <code>habits</code> jsonb (0–2, incl. custom text), <code>goal_why</code> text, <code>goal_hard</code> text[], <code>goal_set_at</code>, <code>review_emails</code> bool default true, <code>review_seen_week</code>.</td></tr>
+      <tr><td>habit_ticks</td><td><code>user_id, day, habit</code>: self-reported ticks for mobility10 and custom.</td></tr>
       <tr><td>activity_events</td><td>source check gains <code>'breathing'</code>; <code>weekly_sessions()</code> already counts only class, coaching and Lab, so breathing never counts towards the goal.</td></tr>
       <tr><td>checkins (old)</td><td>Kept read-only; shown in the Journal as "weekly". <code>motivation</code> appears as mood.</td></tr>
     </table></div>
     <div class="spec"><h3>Endpoints (Supabase RPC)</h3><table>
-      <tr><td>api_me_dashboard()</td><td>+ <code>checkin</code> {consent, today, editable_until} · <code>goal</code> {sessions, focus, month_win, needs_setup} · <code>weekly_review</code> (Mondays until seen) · <code>breathing</code> {minutes_this_week}.</td></tr>
+      <tr><td>api_me_dashboard()</td><td>+ <code>checkin</code> {consent, today, editable_until} · <code>goal</code> {sessions, focus[], habits[], why, needs_setup} · <code>week_strip</code> (7 days energy/mood/session) · <code>habits_week</code> · <code>weekly_review</code> (Mondays until seen) · <code>breathing</code> {minutes_this_week}.</td></tr>
       <tr><td>save_daily_checkin(…)</td><td>Upsert for today in Berlin; refused without consent or after midnight. Returns the day.</td></tr>
       <tr><td>set_checkin_consent(bool)</td><td>Gives or withdraws consent (new row).</td></tr>
       <tr><td>api_journal(p_days)</td><td>Days with values and notes, 30-day trend series, the old weekly check-ins.</td></tr>
@@ -542,18 +631,22 @@ button { cursor: pointer; }
     <div class="spec"><h3>Readiness — prepared, not built</h3>
       <p>The check-in columns are designed to feed a later score. <code>sleep_quality</code>, <code>sleep_hours</code>, <code>energy</code>, <code>stress</code> and <code>soreness</code> are stored per day on one fixed 1–5 scale. A view <code>readiness_inputs</code> (user, day, values, the member's own 28-day mean and spread) will be added now, so the score can later be a single function that compares today with the member's own normal rather than a fixed scale. Nothing on screen yet, and no intensity suggestions.</p>
       <h3 style="margin-top:16px">Mock response (excerpt)</h3><pre id="apiMock"></pre></div>
-    <div class="spec"><h3>Open decisions for your review</h3><ol>
-      <li><b>Flag rule</b> with daily data: weekly average energy ≤ 2, stress ≥ 4 or soreness ≥ 4, two weeks in a row, at least 3 entries a week. OK?</li>
-      <li><b>Retention:</b> 24 months after the last check-in, or until the account is deleted? (Will go to the lawyer either way.)</li>
-      <li><b>Old browser notes:</b> offer the one-time import into the Journal (private), or leave them in the browser?</li>
-      <li><b>Review email default:</b> on with an opt-out link (as you wrote), or opt-in?</li>
-      <li><b>Withdrawing consent:</b> ask "also delete my data?" (proposal), or always delete?</li>
-      <li><b>Goal setup for existing members:</b> show once to everyone after release (proposal), or only new members?</li>
-      <li><b>Digest and shared notes:</b> keep note text out of the email (proposal) and show it only in admin?</li>
-      <li><b>Sleep targets:</b> as specified, "Good / Get by" are 85 / 70 % of the sleep need (here 7 h 15 → 6 h 10 / 5 h 05 of sleep, bedtimes 00:05 / 01:10). Keep that, or apply the percentages to the full-recovery total (debt and training included), which gives earlier, gentler targets?</li>
-      <li><b>Sleep debt weights:</b> last night 1.0 down to 0.4 for 7 nights ago (−0.1 per night). OK?</li>
-      <li><b>Old cycle data:</b> the old tracker kept <code>{startDate, cycleLength}</code> in the browser only. Offer a one-time import (start date → first logged period) after cycle consent, or start fresh?</li>
-      <li><b>Context line and streak:</b> I used "context = the value furthest from your 14-day average" and "logged days = N of the last 14, a run is mentioned from 3". Your earlier description isn't in this thread; tell me if it differed.</li>
+    <div class="spec"><h3>Decided</h3><ol>
+      <li><b>Flag rule:</b> weekly average energy ≤ 2, stress ≥ 4, soreness ≥ 4 or sleep quality ≤ 2 · two weeks in a row · at least 3 check-ins a week.</li>
+      <li><b>Retention:</b> check-in, sleep and cycle data are deleted 24 months after the last entry, and on account deletion.</li>
+      <li><b>Old browser notes</b> and <b>old cycle data:</b> a one-time import (notes as private Journal notes; the cycle start date after the cycle consent).</li>
+      <li><b>Weekly review email:</b> on by default with opt-out; no health values, only "ready", sessions vs goal, habits, badges and a link.</li>
+      <li><b>Withdrawing consent:</b> asks "Also delete my data?", ticked by default.</li>
+      <li><b>Goal setup:</b> shown once to every existing member after release.</li>
+      <li><b>Digest:</b> counts and flags only; shared notes in admin only.</li>
+      <li><b>Sleep targets:</b> full = need + min(debt, 60) + training · good = need + training · minimum = max(7 h, need − 30 min). Debt weights 1.0 → 0.4.</li>
+      <li><b>Context line:</b> energy ≤ 2 → low-energy line · stress ≥ 4 → Breathe offer · sleep and energy ≥ 4 → Strength/HIIT line · else furthest from the 14-day average (≥ 1) · else a warm line.</li>
+    </ol></div>
+    <div class="spec"><h3>Still open</h3><ol>
+      <li><b>Pills or slider</b> in the check-in: I chose pills. They give bigger targets, the words are readable at a glance, and they work better with screen readers and one-handed use. A slider is possible if you prefer it.</li>
+      <li><b>Habits without data</b> (10 min mobility, your own habit): a small tick on Today ("Done today?"). OK?</li>
+      <li><b>Low energy and stress ≥ 4 on the same day:</b> the end screen shows the low-energy line and the Breathe offer together (see the "End · low energy + stress 4" screen). OK?</li>
+      <li><b>Tone:</b> the 15 examples and the 60 lines × 3 languages, for your review.</li>
     </ol></div>
   </div>
 </section>
@@ -693,7 +786,7 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 // ─────────────────────────────────────────────────────────────
 const ME = {
   member: { first_name: "Mia" },
-  goal: { sessions: 3, focus: "mobility", month_win: "Three classes a week, even the busy ones", needs_setup: false },
+  goal: { sessions: 3, focus: ["mobility", "strength"], habits: ["breathe3", "checkin_daily"], why: "To keep up with my kids at the weekend", hard: ["time"], needs_setup: false },
   checkin: { consent: { given_at: "2027-01-04", version: 1 }, today: null, editable_until: "2027-01-18T23:59:59+01:00" },
   weekly_review: { week: "2027-W02", sessions: 3, goal: 3, goal_met: true,
     avg: { sleep_quality: 3.9, energy: 3.6, stress: 2.4 }, prev: { sleep_quality: 3.4, energy: 3.2, stress: 3.1 },
@@ -762,47 +855,87 @@ function sidebar(active) {
 }
 const topbar = () => `<div class="top"><div class="logo">BUSE</div><div class="iconbtn">${I.bell}</div></div>`;
 function hello() {
-  const T_ = t();
+  const T_ = t(), f = (goalDraft.focus.length ? goalDraft.focus : ME.goal.focus).map((k) => T_.focus[k]).join(", ");
   return `<div class="hello"><div class="hello-date">${esc(T_.date)}</div><h1>${esc(T_.greet)}, <em>${esc(ME.member.first_name)}.</em></h1>
-    <div class="goal-line"><span>${T_.goalLine(ME.goal.sessions, esc(T_.focus[ME.goal.focus]))}</span><button onclick="openGoalSetup(1)">${esc(T_.edit)}</button></div></div>`;
+    <div class="goal-line"><span>${T_.goalLine2(goalDraft.sessions, esc(f))}</span><button onclick="openGoalSetup(1)">${esc(T_.edit)}</button></div></div>`;
 }
 function breatheCard() {
   const T_ = t();
   return `<div class="card breathe-entry"><div class="breathe-dot"></div><div><div class="k">${esc(T_.breatheK)}</div><b>${esc(T_.breatheT)}</b><span class="muted">${esc(T_.breatheS)}</span></div>
     <button class="iconbtn go" onclick="location.hash='breathe'" aria-label="${esc(T_.breatheK)}" style="flex:none">→</button></div>`;
 }
-function checkinCard(opts = {}) {
-  const T_ = t(), d = draft;
-  const q = (k) => `<div class="ci-q"><div class="ci-head">${esc(T_.q[k])}<span>${d[k] ? esc(T_.scale[k][d[k] - 1]) : ""}</span></div>
-    <div class="ci-scale">${[1, 2, 3, 4, 5].map((n) => `<button class="${d[k] === n ? "on" : ""}" onclick="pick('${k}',${n})">${n}<small>${esc(T_.scale[k][n - 1])}</small></button>`).join("")}</div>
-    ${k === "sleep_quality" ? sleepTimes() : ""}
-    ${k === "stress" && d.stress >= 4 ? `<div class="nudge"><div class="breathe-dot"></div><span style="flex:1">${esc(T_.nudge)}</span><button class="btn small gold" onclick="location.hash='breathe'">${esc(T_.nudgeBtn)}</button></div>` : ""}</div>`;
-  return `<div class="card"><div class="k">${esc(T_.ciK)}</div><h3>${esc(T_.ciTitle)}</h3><p class="muted" style="margin-top:4px">${esc(T_.ciPurpose)}</p>
-    ${QS.map(q).join("")}
-    <textarea class="ci-note" placeholder="${esc(T_.notePh)}" oninput="draft.note=this.value">${esc(d.note)}</textarea>
-    <div class="share">${esc(T_.share)}<button class="switch ${d.share ? "on" : ""}" onclick="draft.share=!draft.share;renderAll()" aria-pressed="${d.share}"></button></div>
-    <div class="ci-foot"><span class="muted">${esc(T_.saveNote)}</span><button class="btn" onclick="setToday('logged')">${esc(T_.save)}</button></div></div>`;
+// Today: the check-in starts here and opens the one-question-per-screen flow (section 1b)
+function checkinCard() {
+  const T_ = t();
+  return `<div class="card ci-entry"><div style="flex:1"><div class="k">${esc(T_.ciK)}</div><h3>${esc(T_.ciTitle)}</h3><div class="muted" style="margin-top:2px">${esc(T_.ciEntryS)}</div></div>
+    <button class="btn" onclick="ciStep=0;renderFlow();location.hash='checkin'">${esc(T_.ciStart)}</button></div>`;
+}
+// ── one question per screen ──
+let ciStep = 0;
+const ORDER = { sleep_quality: [5, 4, 3, 2, 1], energy: [5, 4, 3, 2, 1], mood: [5, 4, 3, 2, 1], stress: [1, 2, 3, 4, 5], soreness: [1, 2, 3, 4, 5] };
+function flowScreen(step, vals, interactive) {
+  const T_ = t(), dots = `<div class="fdots">${[0, 1, 2, 3, 4, 5].map((i) => `<i class="${i < step ? "done" : i === step ? "on" : ""}"></i>`).join("")}</div>`;
+  const back = step > 0 && interactive ? `<button class="fback" onclick="ciStep--;renderFlow()" aria-label="Back">←</button>` : `<span class="fback" style="visibility:${step > 0 ? "visible" : "hidden"}">←</span>`;
+  const top = `<div class="ftop">${back}${dots}<span class="fback" style="visibility:hidden">·</span></div>`;
+  if (step < 5) {
+    const k = QS[step];
+    const pills = ORDER[k].map((n) => `<button class="fpill ${vals[k] === n ? "on" : ""}" ${interactive ? `onclick="flowPick('${k}',${n})"` : ""}><span>${esc(T_.scale[k][n - 1])}</span><span class="lv">${[1, 2, 3, 4, 5].map((x) => `<i class="${x <= n ? "f" : ""} ${REVERSED[k] ? "r" : ""}"></i>`).join("")}</span></button>`).join("");
+    return `<div class="flow">${top}<div class="k" style="margin-top:20px">${esc(T_.ciQ(step + 1))}</div><h2 class="fq">${esc(T_.qBig[k])}</h2>
+      ${k === "sleep_quality" ? sleepTimes(!interactive) : ""}<div class="fpills ${k === "sleep_quality" ? "compact" : ""}">${pills}</div><div class="fhint">${esc(T_.tapGo)}</div></div>`;
+  }
+  const ctx = contextFor(vals);
+  const chips = QS.map((k) => `<span><small>${esc(T_.short[k])}</small><b>${esc(T_.scale[k][vals[k] - 1])}</b></span>`).join("");
+  return `<div class="flow fend">${top}<div class="fend-dot"></div><h2 class="fq" style="text-align:center">${esc(T_.endH(ME.member.first_name))}</h2>
+    <p class="fwarm">${esc(T_.endWarm)}</p><div class="fsum">${chips}<span><small>${esc(T_.inBedShort)}</small><b>${esc(T_.dur((vals.wake - vals.bed + 1440) % 1440))}</b></span></div>
+    ${ctx.line && ctx.line !== T_.endWarm && ctx.rule !== "stress" ? `<div class="fctx">${esc(ctx.line)}</div>` : ""}
+    ${vals.energy <= 2 && ME.goal.why ? `<div class="fwhy">${esc(T_.whyBack(ME.goal.why))}</div>` : ""}
+    ${vals.stress >= 4 ? `<div class="nudge" style="margin-top:12px"><div class="breathe-dot"></div><span style="flex:1">${esc(T_.ctxStress)}</span><button class="btn small gold" onclick="location.hash='breathe'">${esc(T_.nudgeBtn)}</button></div>` : ""}
+    <div style="margin-top:auto;display:grid;gap:10px;justify-items:center;padding-top:16px"><button class="link" onclick="location.hash='journal'">${esc(T_.addNote)}</button>
+    <button class="btn" style="width:100%" ${interactive ? `onclick="setToday('logged');location.hash='today'"` : ""}>${esc(T_.done)}</button></div></div>`;
+}
+function flowPick(k, n) { draft[k] = n; renderFlow(); setTimeout(() => { ciStep = Math.min(5, ciStep + 1); renderFlow(); renderToday(); }, 260); }
+function renderFlow() {
+  document.getElementById("flowPhone").innerHTML = flowScreen(ciStep, draft, true);
+  const lowDay = { ...draft, sleep_quality: 2, energy: 2, stress: 4, soreness: 3, mood: 2, bed: 40, wake: 6 * 60 + 30 };
+  const goodDay = { ...draft, sleep_quality: 4, energy: 4, stress: 2, soreness: 2, mood: 4 };
+  const sample = { ...draft, sleep_quality: 4, energy: 3, stress: 2, soreness: 2, mood: 4 };
+  document.getElementById("flowStatic").innerHTML = [0, 1, 2, 3, 4].map((i) => [flowScreen(i, sample, false), `${i + 1} · ${t().qBig[QS[i]]}`])
+    .concat([[flowScreen(5, lowDay, false), "End · low energy + stress 4"], [flowScreen(5, goodDay, false), "End · sleep & energy ≥ 4"]])
+    .map(([html, cap]) => `<div><div class="pv-caption">${esc(cap)}</div><div class="phone mini"><div class="phone-screen">${html}</div></div></div>`).join("");
 }
 function loggedChip() {
   const T_ = t();
-  return `<button class="chip" onclick="setToday('open')"><span class="tick">✓</span><span><b style="font-weight:500">${esc(T_.logged)}</b>
-    <span class="vals">${QS.map((k) => `<span>${esc(T_.short[k])} <b>${draft[k]}</b></span>`).join("")}${draft.hours ? `<span>${draft.hours} ${esc(T_.hoursUnit)}</span>` : ""}</span></span><span class="edit">${esc(T_.tapEdit)} ›</span></button>`;
+  return `<button class="chip" onclick="ciStep=0;renderFlow();location.hash='checkin'"><span class="tick">✓</span><span><b style="font-weight:500">${esc(T_.logged)}</b>
+    <span class="vals">${QS.map((k) => `<span>${esc(T_.short[k])} <b>${draft[k]}</b></span>`).join("")}<span>${esc(T_.dur(sleptMin()))}</span></span></span><span class="edit">${esc(T_.tapEdit)} ›</span></button>`;
 }
 function reviewCard() {
   const T_ = t(), r = ME.weekly_review;
   const delta = (k) => {
     const d = +(r.avg[k] - r.prev[k]).toFixed(1), better = REVERSED[k] ? d < 0 : d > 0;
-    return `<i class="${better ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString(L === "en" ? "en-GB" : L)}</i>`;
+    return `<i class="${better ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${num(Math.abs(d))}</i>`;
   };
-  const cell = (k, lbl) => `<div class="rv"><small>${esc(lbl)}</small><b>${r.avg[k].toLocaleString(L === "en" ? "en-GB" : L)}</b>${delta(k)}</div>`;
+  const cell = (k, lbl) => `<div class="rv"><small>${esc(lbl)}</small><b>${num(r.avg[k])}</b>${delta(k)}</div>`;
+  const habits = goalDraft.habits.filter((h) => T_.habitProg[h]).map((h) => `<span>✓ ${esc(T_.habitProg[h](h === "breathe3" ? 3 : 6))}</span>`).join("");
   return `<div class="review"><div class="k">${esc(T_.rvK)} · ${esc(T_.rvRange)}</div>
     <h3>${esc(T_.rvGoal(r.sessions, r.goal))} — ${esc(r.goal_met ? T_.rvMet : T_.rvBelow)}</h3>
     <div class="rv-grid">${cell("sleep_quality", T_.rvSleep)}${cell("energy", T_.rvEnergy)}${cell("stress", T_.rvStress)}</div>
     <div class="muted" style="color:rgba(240,235,228,.5);font-size:11px;margin-top:6px">${esc(T_.vsLast)}</div>
+    ${habits ? `<div class="rv-line"><span style="color:var(--gold-light);font-size:10.5px;letter-spacing:2px;text-transform:uppercase">${esc(T_.rvHabits)}</span>${habits}</div>` : ""}
     <div class="rv-line"><span>★ ${esc(T_.rvBest(T_.days[r.best_day]))}</span><span>✎ ${esc(T_.rvEntries(r.journal_entries))}</span><span><img src="badges/weekly-goal-small.svg" alt=""> ${esc(T_.rvBadges)}</span></div>
+    ${ME.goal.why ? `<div class="rv-why">${esc(T_.whyBack(ME.goal.why))}</div>` : ""}
     <div class="rv-actions"><button class="btn gold">${esc(T_.keep)}</button><button class="btn ghost" onclick="openGoalSetup(1)">${esc(T_.change)}</button></div></div>`;
 }
-
+// 7-day energy / mood strip on Today (newest on the right)
+function weekStrip() {
+  const T_ = t(), E = [3, 4, 2, 3, 4, 4, 3], M = [4, 4, 2, 3, 4, 5, 4], SES = [1, 0, 1, 0, 1, 0, 1];
+  const dayL = [1, 2, 3, 4, 5, 6, 0].map((i) => T_.days[i].slice(0, 2));
+  const col = (v) => ["#E8B4B8", "#E8C9B8", "#E6D5AA", "#D4BE86", "#C8A96E"][v - 1];
+  const cell = (v) => `<i style="background:${col(v)};height:${8 + v * 6}px"></i>`;
+  return `<div class="card"><div class="k">${esc(T_.stripK)}</div>
+    <div class="wstrip">${dayL.map((d, i) => `<div class="wcol ${i === 6 ? "today" : ""}"><div class="wbars">${cell(E[i])}${cell(M[i])}</div><span class="wses ${SES[i] ? "on" : ""}"></span><small>${esc(d)}</small></div>`).join("")}</div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:#C8A96E;height:8px;width:8px;border-radius:2px"></i>${esc(T_.stripEnergy)} · ${esc(T_.stripMood)}</span><span><i style="background:var(--charcoal);height:4px"></i>${esc(T_.stripSession)}</span></div>
+    <div class="habits-row"><span class="k">${esc(T_.habitsK)}</span>${goalDraft.habits.filter((h) => T_.habitProg[h]).map((h) => `<span class="hb">${esc(T_.habitProg[h](h === "breathe3" ? 2 : 5))}</span>`).join("")}</div></div>`;
+}
 // ─────────────────────────────────────────────────────────────
 // 1. Today
 // ─────────────────────────────────────────────────────────────
@@ -815,9 +948,9 @@ function todayBody(desktop) {
   const ci = todayState === "logged" ? loggedChip() + contextLine() : checkinCard();
   if (desktop) {
     return `${hello()}${cycleChip()}${todayNote()}<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start">
-      <div style="display:grid;gap:18px">${monday ? reviewCard() : ""}${ci}</div><div style="display:grid;gap:18px">${tonightCard(false)}${breatheCard()}</div></div>`;
+      <div style="display:grid;gap:18px">${monday ? reviewCard() : ""}${ci}${weekStrip()}</div><div style="display:grid;gap:18px">${tonightCard(false)}${breatheCard()}</div></div>`;
   }
-  return `${topbar()}<div class="pad"><div>${hello()}${cycleChip()}${todayNote()}</div>${monday ? reviewCard() : ""}${ci}${tonightCard(false)}${breatheCard()}</div>`;
+  return `${topbar()}<div class="pad"><div>${hello()}${cycleChip()}${todayNote()}</div>${monday ? reviewCard() : ""}${ci}${weekStrip()}${tonightCard(false)}${breatheCard()}</div>`;
 }
 function renderToday() {
   document.getElementById("todayPhone").innerHTML = todayBody(false);
@@ -841,47 +974,48 @@ function renderConsent() {
 // ─────────────────────────────────────────────────────────────
 // 3. Goal setup
 // ─────────────────────────────────────────────────────────────
-let goalStep = 1, goalDraft = { sessions: 3, focus: "mobility", win: "" }, goalDone = false;
+let goalStep = 1, goalDraft = { sessions: 3, focus: ["mobility", "strength"], habits: ["breathe3", "checkin_daily"], custom: "", why: "", hard: ["time"] }, goalDone = false;
 function openGoalSetup(step) { goalStep = step; goalDone = false; renderGoal(); location.hash = "goals"; }
 function renderGoal() {
-  const T_ = t(), el = document.getElementById("goalPhone");
-  const steps = `<div class="steps">${[1, 2, 3].map((i) => `<i class="${i <= goalStep ? "on" : ""}"></i>`).join("")}</div>`;
+  const T_ = t(), el = document.getElementById("goalPhone"), g = goalDraft;
+  const steps = `<div class="steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= goalStep ? "on" : ""}"></i>`).join("")}</div>`;
   if (goalDone) {
-    el.innerHTML = `<div class="sheet" style="justify-content:center;text-align:center"><div class="breathe-dot" style="margin:0 auto 18px"></div><h2>${esc(T_.done)}</h2>
-      <p>${T_.goalLine(goalDraft.sessions, esc(T_.focus[goalDraft.focus]))}</p>${goalDraft.win ? `<p><i>“${esc(goalDraft.win)}”</i></p>` : ""}
-      <div class="actions" style="margin-top:24px"><button class="btn" onclick="goalStep=1;goalDone=false;renderGoal()">↺</button></div></div>`;
+    el.innerHTML = `<div class="sheet" style="justify-content:center;text-align:center"><div class="breathe-dot" style="margin:0 auto 18px"></div><h2>${esc(T_.doneGoals)}</h2>
+      <p>${T_.goalLine2(g.sessions, esc(g.focus.map((k) => T_.focus[k]).join(", ")))}</p>
+      ${g.habits.length ? `<p>${g.habits.map((h) => esc(h === "custom" ? g.custom || T_.habits.custom : T_.habits[h])).join(" · ")}</p>` : ""}${g.why ? `<p><i>“${esc(g.why)}”</i></p>` : ""}
+      <div class="actions" style="margin-top:24px"><button class="btn ghost" onclick="goalStep=1;goalDone=false;renderGoal()">↺</button></div></div>`;
+    renderToday();
     return;
   }
   let body = "";
-  if (goalStep === 1) body = `<h2>${esc(T_.s1H)}</h2><p>${esc(T_.s1P)}</p><div class="big-choices">${[1, 2, 3, 4].map((n) => `<button class="${goalDraft.sessions === n ? "on" : ""}" onclick="goalDraft.sessions=${n};renderGoal()">${n}</button>`).join("")}</div>`;
-  if (goalStep === 2) body = `<h2>${esc(T_.s2H)}</h2><p>${esc(T_.s2P)}</p><div class="focus">${Object.keys(T_.focus).map((k) => `<button class="${goalDraft.focus === k ? "on" : ""}" onclick="goalDraft.focus='${k}';renderGoal()">${I.focus[k]}${esc(T_.focus[k])}</button>`).join("")}</div>`;
-  if (goalStep === 3) body = `<h2>${esc(T_.s3H)}</h2><p>${esc(T_.s3P)}</p><input class="win" maxlength="120" placeholder="${esc(T_.s3Ph)}" value="${esc(goalDraft.win)}" oninput="goalDraft.win=this.value">`;
-  const nextBtn = goalStep < 3 ? `<button class="btn" onclick="goalStep++;renderGoal()">${esc(T_.next)}</button>` : `<button class="btn" onclick="goalDone=true;renderGoal()">${esc(T_.finish)}</button>`;
-  el.innerHTML = `<div class="sheet"><div class="k">${esc(T_.setupK)} · ${esc(T_.step(goalStep))}</div><div style="margin:10px 0 6px">${steps}</div>${body}
-    <div class="actions">${nextBtn}${goalStep === 3 ? `<button class="btn ghost" onclick="goalDraft.win='';goalDone=true;renderGoal()">${esc(T_.skip)}</button>` : ""}${goalStep > 1 ? `<button class="link" onclick="goalStep--;renderGoal()">${esc(T_.back)}</button>` : ""}</div></div>`;
+  if (goalStep === 1) body = `<h2>${esc(T_.s1H)}</h2><p>${esc(T_.s1P)}</p><div class="big-choices">${[1, 2, 3, 4].map((n) => `<button class="${g.sessions === n ? "on" : ""}" onclick="goalDraft.sessions=${n};renderGoal()">${n}</button>`).join("")}</div>`;
+  if (goalStep === 2) body = `<h2>${esc(T_.s2H)}</h2><p>${esc(T_.s2Pick(g.focus.length))}</p><div class="focus">${Object.keys(T_.focus).map((k) => `<button class="${g.focus.includes(k) ? "on" : ""}" ${!g.focus.includes(k) && g.focus.length >= 3 ? "disabled style='opacity:.45'" : ""} onclick="toggleIn(goalDraft.focus,'${k}',3);renderGoal()">${I.focus[k]}${esc(T_.focus[k])}</button>`).join("")}</div>`;
+  if (goalStep === 3) body = `<h2>${esc(T_.s3H)}</h2><p>${esc(T_.s3P)}</p><div class="habit-list">${Object.keys(T_.habits).map((k) => `<button class="${g.habits.includes(k) ? "on" : ""}" ${!g.habits.includes(k) && g.habits.length >= 2 ? "disabled style='opacity:.45'" : ""} onclick="toggleIn(goalDraft.habits,'${k}',2);renderGoal()"><span class="tickbox">${g.habits.includes(k) ? "✓" : ""}</span>${esc(T_.habits[k])}</button>`).join("")}</div>
+    ${g.habits.includes("custom") ? `<input class="win" maxlength="60" placeholder="${esc(T_.customPh)}" value="${esc(g.custom)}" oninput="goalDraft.custom=this.value">` : ""}`;
+  if (goalStep === 4) body = `<h2>${esc(T_.s4H)}</h2><p>${esc(T_.s4P)}</p><input class="win" maxlength="120" placeholder="${esc(T_.s4Ph)}" value="${esc(g.why)}" oninput="goalDraft.why=this.value">
+    <div class="k" style="margin-top:20px">${esc(T_.hardH)}</div><p style="margin-top:4px">${esc(T_.hardP)}</p><div class="symptoms">${Object.keys(T_.hard).map((k) => `<button class="${g.hard.includes(k) ? "on" : ""}" onclick="toggleIn(goalDraft.hard,'${k}',5);renderGoal()">${esc(T_.hard[k])}</button>`).join("")}</div>`;
+  const nextBtn = goalStep < 4 ? `<button class="btn" ${goalStep === 2 && !g.focus.length ? "disabled" : ""} onclick="goalStep++;renderGoal()">${esc(T_.next)}</button>` : `<button class="btn" onclick="goalDone=true;renderGoal()">${esc(T_.finish)}</button>`;
+  el.innerHTML = `<div class="sheet"><div class="k">${esc(T_.setupK)} · ${esc(T_.stepOf(goalStep))}</div><div style="margin:10px 0 6px">${steps}</div>${body}
+    <div class="actions">${nextBtn}${goalStep >= 3 ? `<button class="btn ghost" onclick="${goalStep === 3 ? "goalDraft.habits=[];goalStep++" : "goalDone=true"};renderGoal()">${esc(T_.skip)}</button>` : ""}${goalStep > 1 ? `<button class="link" onclick="goalStep--;renderGoal()">${esc(T_.back)}</button>` : ""}</div></div>`;
 }
-
+function toggleIn(arr, k, max) { const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else if (arr.length < max) arr.push(k); }
 // ─────────────────────────────────────────────────────────────
 // 4. Weekly review + email
 // ─────────────────────────────────────────────────────────────
 function renderReview() {
   const T_ = t(), r = ME.weekly_review;
   document.getElementById("reviewPhone").innerHTML = `${topbar()}<div class="pad">${hello()}${reviewCard()}${checkinCard()}</div>`;
-  const row = (k, lbl) => {
-    const d = +(r.avg[k] - r.prev[k]).toFixed(1), better = REVERSED[k] ? d < 0 : d > 0;
-    return `<td style="padding:10px;text-align:center;background:#FDF6F0;border-radius:12px"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#9A9297">${esc(lbl)}</div>
-      <div style="font-family:Georgia,serif;font-size:24px;color:#2D2A2E">${r.avg[k].toLocaleString(L === "en" ? "en-GB" : L)}</div><div style="font-size:11px;color:${better ? "#5E7D4A" : "#9B6B6F"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d).toLocaleString(L === "en" ? "en-GB" : L)}</div></td>`;
-  };
-  document.getElementById("reviewMail").innerHTML = `<div style="padding:10px 30px;background:#F5EBE0;font-size:11px;color:#6E6670">${esc(T_.mailSubj)}</div><div class="mail-top">BUSE</div><div class="mail-body">
-    <div style="font-family:Georgia,serif;font-size:26px;color:#2D2A2E;margin-bottom:10px">${esc(T_.mailHi(ME.member.first_name))}</div>
-    <p style="font-size:14px;color:#4A4548;margin-bottom:16px">${esc(T_.mailP)}</p>
-    <div style="font-size:16px;color:#2D2A2E;margin-bottom:12px"><b>${esc(T_.rvGoal(r.sessions, r.goal))}</b> — ${esc(r.goal_met ? T_.rvMet : T_.rvBelow)}</div>
-    <table style="width:100%;border-spacing:6px 0"><tr>${row("sleep_quality", T_.rvSleep)}${row("energy", T_.rvEnergy)}${row("stress", T_.rvStress)}</tr></table>
-    <p style="font-size:13px;color:#4A4548;margin-top:16px">★ ${esc(T_.rvBest(T_.days[r.best_day]))} · ✎ ${esc(T_.rvEntries(r.journal_entries))} · ${esc(T_.rvBadges)}: Weekly Goal</p>
-    <div style="text-align:center;margin:24px 0 6px"><span style="display:inline-block;padding:13px 28px;background:#2D2A2E;color:#FDF6F0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;border-radius:50px">${esc(T_.mailBtn)}</span></div></div>
+  const habits = goalDraft.habits.filter((h) => T_.habitProg[h]).map((h) => `<li style="margin:4px 0">${esc(T_.habitProg[h](h === "breathe3" ? 3 : 6))}</li>`).join("");
+  document.getElementById("reviewMail").innerHTML = `<div style="padding:10px 30px;background:#F5EBE0;font-size:11px;color:#6E6670">${esc(T_.mail2Subj)}</div><div class="mail-top">BUSE</div><div class="mail-body">
+    <div style="font-family:Georgia,serif;font-size:26px;color:#2D2A2E;margin-bottom:10px">${esc(T_.mail2H(ME.member.first_name))}</div>
+    <p style="font-size:14px;color:#4A4548;margin-bottom:16px">${esc(T_.mail2P)}</p>
+    <div style="font-size:16px;color:#2D2A2E;margin-bottom:8px"><b>${esc(T_.rvGoal(r.sessions, r.goal))}</b> — ${esc(r.goal_met ? T_.rvMet : T_.rvBelow)}</div>
+    ${habits ? `<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A88B50;margin-top:14px">${esc(T_.rvHabits)}</div><ul style="font-size:14px;color:#4A4548;margin:6px 0 0 18px">${habits}</ul>` : ""}
+    <div style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:#4A4548"><img src="badges/weekly-goal-small.svg" width="34" alt=""> ${esc(T_.rvBadges)}: Weekly Goal</div>
+    <div style="text-align:center;margin:24px 0 6px"><span style="display:inline-block;padding:13px 28px;background:#2D2A2E;color:#FDF6F0;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;border-radius:50px">${esc(T_.mail2Btn)}</span></div>
+    <p style="font-size:11.5px;color:#9A9297;margin-top:14px">${esc(T_.mail2Note)}</p></div>
     <div class="mail-foot">${esc(T_.mailWhy)} <u style="color:#9B6B6F">${esc(T_.mailOff)}</u> · Train With Buse · hello@trainwithbuse.com</div>`;
 }
-
 // ─────────────────────────────────────────────────────────────
 // 5. Breathe (real timing; requestAnimationFrame)
 // ─────────────────────────────────────────────────────────────
@@ -999,7 +1133,10 @@ function renderPrivacy() {
       <div class="vrow"><span>${esc(T_.pExportC)}</span><span class="go">↓</span></div>
       <div class="vrow danger"><div>${esc(T_.pDelete)}<small>${esc(T_.pDeleteS)}</small></div><span class="go">›</span></div></div></div>
     <div class="card"><div class="k">${L === "de" ? "E-Mail-Einstellungen" : L === "tr" ? "E-posta tercihleri" : "Email preferences"}</div>
-      <div class="vrow"><div>${esc(T_.pEmails)}<small>${esc(T_.pEmailsS)}</small></div><button class="switch go ${reviewMails ? "on" : ""}" onclick="reviewMails=!reviewMails;renderPrivacy()"></button></div></div></div>`;
+      <div class="vrow"><div>${esc(T_.pEmails)}<small>${esc(T_.pEmailsS)}</small></div><button class="switch go ${reviewMails ? "on" : ""}" onclick="reviewMails=!reviewMails;renderPrivacy()"></button></div></div>
+    <div class="card" style="border:1px solid var(--line-2)"><div class="k">${esc(T_.pWithdraw)}</div><h3 style="font-size:22px">${esc(T_.withdrawH)}</h3><p class="muted" style="margin-top:4px">${esc(T_.withdrawP)}</p>
+      <label class="consent-box" style="margin-top:10px"><input type="checkbox" checked><span>${esc(T_.withdrawDel)}</span></label>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn small">${esc(T_.withdrawBtn)}</button><button class="btn small ghost">${esc(T_.back)}</button></div></div></div>`;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1145,6 +1282,203 @@ const T2 = {
   },
 };
 for (const l of ["en", "de", "tr"]) Object.assign(T[l], T2[l]);
+// ─────────────────────────────────────────────────────────────
+// Round 3 copy: check-in flow, goals v2, 7-day strip, review v2, tone
+// ─────────────────────────────────────────────────────────────
+const T3 = {
+  en: {
+    ciEntryS: "5 quick questions · about 15 seconds", ciStart: "Check in", ciQ: (i) => `Daily check-in · ${i} of 5`, tapGo: "Tap one to continue",
+    qBig: { sleep_quality: "How did you sleep?", energy: "How is your energy?", stress: "How stressed do you feel?", soreness: "Any muscle soreness?", mood: "How is your mood?" },
+    endH: (n) => `Thank you, ${n}.`, endWarm: "You showed up for yourself today — that counts.", addNote: "Add a note to your journal →", done: "Done",
+    whyBack: (w) => `Your why: “${w}”`,
+    ctxLowEnergy: "Low-energy day? A Mobility or Pilates class still counts. You got this.",
+    ctxStress: "Stress feels high today. Want to take a few slow breaths first?",
+    ctxGoodDay: "Good day for Strength or HIIT.",
+    ctxWarm: "You showed up for yourself today — that counts.",
+    goalLine2: (n, f) => `Your goal: <b>${n} sessions</b> · focus: <b>${f}</b>`,
+    s2Pick: (n) => `Pick up to 3 · ${n} of 3`,
+    s3H: "Any small habits to go with it?", s3P: "Optional, up to 2. Small and steady wins.",
+    habits: { breathe3: "Breathe 3× a week", checkin_daily: "Check in every day", sleep7: "7+ hours of sleep", mobility10: "10 min mobility a day", custom: "Your own" },
+    customPh: "e.g. a walk after lunch",
+    s4H: "Why does this matter to you?", s4P: "Optional. One line, just for you — I'll remind you of it on harder days.", s4Ph: "e.g. to keep up with my kids at the weekend",
+    hardH: "What makes it hard?", hardP: "Optional. Helps Buse suggest what fits you.",
+    hard: { time: "Time", energy: "Energy", motivation: "Motivation", pain: "Pain", other: "Other" },
+    stepOf: (i) => `Step ${i} of 4`, doneGoals: "Your goals are set. You got this.",
+    stripK: "Your last 7 days", stripEnergy: "Energy", stripMood: "Mood", stripSession: "Session", habitsK: "Habits this week",
+    habitProg: { breathe3: (n) => `Breathe ${n} of 3`, checkin_daily: (n) => `Check-ins ${n} of 7` },
+    rvHabits: "Habits", rvWhy: "Your why",
+    mail2Subj: "Your weekly review is ready", mail2H: (n) => `Your weekly review is ready, ${n}.`,
+    mail2P: "A quick look at your week — the details are waiting in your dashboard.", mail2Btn: "See my weekly review →",
+    mail2Note: "For your privacy, sleep, energy and stress values stay in your dashboard and are never sent by email.",
+    impCycle: (d) => `The old cycle tracker saved a start date (${d}) in this browser. Import it as your first logged period?`, impBtn: "Import",
+    withdrawH: "Withdraw consent?", withdrawP: "New check-ins stop. You can turn it on again any time.", withdrawDel: "Also delete my check-in data (check-ins, sleep times, journal values)", withdrawBtn: "Withdraw",
+  },
+  de: {
+    ciEntryS: "5 kurze Fragen · etwa 15 Sekunden", ciStart: "Einchecken", ciQ: (i) => `Täglicher Check-in · ${i} von 5`, tapGo: "Tippe auf eine Antwort, um weiterzugehen",
+    qBig: { sleep_quality: "Wie hast du geschlafen?", energy: "Wie ist deine Energie?", stress: "Wie gestresst fühlst du dich?", soreness: "Hast du Muskelkater?", mood: "Wie ist deine Stimmung?" },
+    endH: (n) => `Danke, ${n}.`, endWarm: "Du warst heute für dich da — das zählt.", addNote: "Notiz ins Journal schreiben →", done: "Fertig",
+    whyBack: (w) => `Dein Warum: „${w}“`,
+    ctxLowEnergy: "Wenig Energie heute? Eine Mobility- oder Pilates-Class zählt genauso. Du schaffst das.",
+    ctxStress: "Dein Stress ist heute hoch. Magst du erst ein paar ruhige Atemzüge nehmen?",
+    ctxGoodDay: "Guter Tag für Strength oder HIIT.",
+    ctxWarm: "Du warst heute für dich da — das zählt.",
+    goalLine2: (n, f) => `Dein Ziel: <b>${n} Einheiten</b> · Fokus: <b>${f}</b>`,
+    s2Pick: (n) => `Wähle bis zu 3 · ${n} von 3`,
+    s3H: "Kleine Gewohnheiten dazu?", s3P: "Optional, bis zu 2. Klein und regelmäßig gewinnt.",
+    habits: { breathe3: "3× pro Woche atmen", checkin_daily: "Jeden Tag einchecken", sleep7: "7+ Stunden Schlaf", mobility10: "10 Min. Mobility am Tag", custom: "Eigene Gewohnheit" },
+    customPh: "z. B. ein Spaziergang nach dem Mittagessen",
+    s4H: "Warum ist dir das wichtig?", s4P: "Optional. Eine Zeile, nur für dich — an schwereren Tagen erinnere ich dich daran.", s4Ph: "z. B. um am Wochenende mit meinen Kindern mitzuhalten",
+    hardH: "Was macht es schwer?", hardP: "Optional. Hilft Buse, Passendes vorzuschlagen.",
+    hard: { time: "Zeit", energy: "Energie", motivation: "Motivation", pain: "Schmerzen", other: "Anderes" },
+    stepOf: (i) => `Schritt ${i} von 4`, doneGoals: "Deine Ziele stehen. Du schaffst das.",
+    stripK: "Deine letzten 7 Tage", stripEnergy: "Energie", stripMood: "Stimmung", stripSession: "Einheit", habitsK: "Gewohnheiten diese Woche",
+    habitProg: { breathe3: (n) => `Atmen ${n} von 3`, checkin_daily: (n) => `Check-ins ${n} von 7` },
+    rvHabits: "Gewohnheiten", rvWhy: "Dein Warum",
+    mail2Subj: "Dein Wochenrückblick ist da", mail2H: (n) => `Dein Wochenrückblick ist da, ${n}.`,
+    mail2P: "Ein kurzer Blick auf deine Woche — die Details warten in deinem Dashboard.", mail2Btn: "Zum Wochenrückblick →",
+    mail2Note: "Zum Schutz deiner Privatsphäre bleiben Schlaf-, Energie- und Stresswerte im Dashboard und werden nie per E-Mail verschickt.",
+    impCycle: (d) => `Der alte Zyklus-Tracker hat in diesem Browser ein Startdatum (${d}) gespeichert. Als erste Periode übernehmen?`, impBtn: "Übernehmen",
+    withdrawH: "Einwilligung widerrufen?", withdrawP: "Neue Check-ins sind dann nicht mehr möglich. Du kannst es jederzeit wieder einschalten.", withdrawDel: "Auch meine Check-in-Daten löschen (Check-ins, Schlafzeiten, Journal-Werte)", withdrawBtn: "Widerrufen",
+  },
+  tr: {
+    ciEntryS: "5 kısa soru · yaklaşık 15 saniye", ciStart: "Check-in yap", ciQ: (i) => `Günlük check-in · ${i} / 5`, tapGo: "Devam etmek için birine dokun",
+    qBig: { sleep_quality: "Nasıl uyudun?", energy: "Enerjin nasıl?", stress: "Ne kadar stresli hissediyorsun?", soreness: "Kas ağrın var mı?", mood: "Ruh halin nasıl?" },
+    endH: (n) => `Teşekkürler, ${n}.`, endWarm: "Bugün kendin için buradaydın — bu sayılır.", addNote: "Günlüğüne not ekle →", done: "Tamam",
+    whyBack: (w) => `Senin nedenin: “${w}”`,
+    ctxLowEnergy: "Enerjin mi düşük bugün? Bir Mobility ya da Pilates dersi de sayılır. Yaparsın!",
+    ctxStress: "Bugün stresin yüksek. Önce birkaç sakin nefes almak ister misin?",
+    ctxGoodDay: "Strength ya da HIIT için güzel bir gün.",
+    ctxWarm: "Bugün kendin için buradaydın — bu sayılır.",
+    goalLine2: (n, f) => `Hedefin: <b>haftada ${n} seans</b> · odak: <b>${f}</b>`,
+    s2Pick: (n) => `En fazla 3 tane seç · ${n} / 3`,
+    s3H: "Yanına küçük alışkanlıklar?", s3P: "İsteğe bağlı, en fazla 2. Küçük ve düzenli kazanır.",
+    habits: { breathe3: "Haftada 3 kez nefes", checkin_daily: "Her gün check-in", sleep7: "7+ saat uyku", mobility10: "Günde 10 dk mobilite", custom: "Kendi alışkanlığın" },
+    customPh: "ör. öğle yemeğinden sonra yürüyüş",
+    s4H: "Bu senin için neden önemli?", s4P: "İsteğe bağlı. Tek satır, sadece senin için — zor günlerde sana hatırlatırım.", s4Ph: "ör. hafta sonları çocuklarıma yetişebilmek için",
+    hardH: "Seni zorlayan ne?", hardP: "İsteğe bağlı. Buse'nin sana uygun öneriler yapmasına yardımcı olur.",
+    hard: { time: "Zaman", energy: "Enerji", motivation: "Motivasyon", pain: "Ağrı", other: "Diğer" },
+    stepOf: (i) => `Adım ${i} / 4`, doneGoals: "Hedeflerin hazır. Yaparsın!",
+    stripK: "Son 7 günün", stripEnergy: "Enerji", stripMood: "Ruh hali", stripSession: "Seans", habitsK: "Bu haftaki alışkanlıklar",
+    habitProg: { breathe3: (n) => `Nefes ${n} / 3`, checkin_daily: (n) => `Check-in ${n} / 7` },
+    rvHabits: "Alışkanlıklar", rvWhy: "Senin nedenin",
+    mail2Subj: "Haftalık özetin hazır", mail2H: (n) => `Haftalık özetin hazır, ${n}.`,
+    mail2P: "Haftana kısa bir bakış — ayrıntılar panelinde seni bekliyor.", mail2Btn: "Haftalık özetimi gör →",
+    mail2Note: "Gizliliğin için uyku, enerji ve stres değerlerin panelinde kalır, asla e-postayla gönderilmez.",
+    impCycle: (d) => `Eski döngü takibi bu tarayıcıda bir başlangıç tarihi (${d}) kaydetmiş. İlk regl kaydın olarak aktarılsın mı?`, impBtn: "Aktar",
+    withdrawH: "Onayı geri alıyor musun?", withdrawP: "Yeni check-in yapılamaz. İstediğin zaman tekrar açabilirsin.", withdrawDel: "Check-in verilerimi de sil (check-in'ler, uyku saatleri, günlük değerleri)", withdrawBtn: "Geri al",
+  },
+};
+for (const l of ["en", "de", "tr"]) Object.assign(T[l], T3[l]);
+// Sleep target labels (decision 1: never below 7 h)
+Object.assign(T.en, { inBedShort: "In bed", tGood: "Good", tMin: "Minimum", tGoodS: (d) => `${d} of sleep · your need + 15 min after training`, tMinS: (d) => `${d} of sleep · never below 7 h` });
+Object.assign(T.de, { inBedShort: "Im Bett", tGood: "Gut", tMin: "Minimum", tGoodS: (d) => `${d} Schlaf · dein Bedarf + 15 Min. nach dem Training`, tMinS: (d) => `${d} Schlaf · nie unter 7 Std.` });
+Object.assign(T.tr, { inBedShort: "Yatakta", tGood: "İyi", tMin: "En az", tGoodS: (d) => `${d} uyku · ihtiyacın + antrenman sonrası 15 dk`, tMinS: (d) => `${d} uyku · asla 7 saatin altında değil` });
+
+// ─────────────────────────────────────────────────────────────
+// Tone: before / after (current site text → proposal) and fallback lines
+// ─────────────────────────────────────────────────────────────
+const TONE_EXAMPLES = [
+  { where: "Empty state · Progress card, no badges yet", before: "Your first badge is one class away.",
+    en: "Your first badge is one class away — I can't wait to see you there.", de: "Dein erstes Abzeichen ist nur eine Class entfernt — ich freu mich auf dich.", tr: "İlk rozetin sadece bir ders uzağında — seni orada görmek için sabırsızlanıyorum." },
+  { where: "Empty state · Favorites", before: "No favorites yet. Heart a lesson to save it here.",
+    en: "Nothing saved yet. Tap ♡ on a lesson you love and it lands here.", de: "Noch nichts gespeichert. Tipp bei einer Lektion, die du magst, auf ♡ — dann landet sie hier.", tr: "Henüz kaydedilen bir şey yok. Sevdiğin bir dersteki ♡'ye dokun, buraya gelsin." },
+  { where: "Empty state · Upcoming classes", before: "No upcoming classes scheduled yet.",
+    en: "No classes on the calendar yet — new dates are coming soon.", de: "Noch keine Classes im Kalender — neue Termine kommen bald.", tr: "Takvimde henüz ders yok — yeni tarihler yakında geliyor." },
+  { where: "Empty state · Labs", before: "No labs yet. Step into the Lab and start your science-backed transformation.",
+    en: "No Lab yet. Whenever you're ready, the Lab is here for you — step by step.", de: "Noch kein Lab. Wann immer du bereit bist, ist das Lab für dich da — Schritt für Schritt.", tr: "Henüz Lab yok. Ne zaman hazır olursan Lab burada — adım adım." },
+  { where: "Empty state · Completed lessons", before: "Start a program to see your progress here.",
+    en: "Your progress shows up here after your first session.", de: "Dein Fortschritt erscheint hier nach deiner ersten Einheit.", tr: "İlerlemen ilk seansından sonra burada görünecek." },
+  { where: "Empty state · My memberships, no membership", before: "You have no Live Classes membership.",
+    en: "You're not a Live Classes member yet. Whenever you're ready, I'd love to train with you.", de: "Du bist noch kein Live-Classes-Mitglied. Wann immer du bereit bist: Ich trainiere gern mit dir.", tr: "Henüz Live Classes üyesi değilsin. Ne zaman hazır olursan, seninle antrenman yapmayı çok isterim." },
+  { where: "Button · end of check-in", before: "Save",
+    en: "Save my day", de: "Meinen Tag speichern", tr: "Günümü kaydet" },
+  { where: "Confirmation · after the check-in", before: "Saved for this week",
+    en: "Logged — thank you for checking in.", de: "Eingetragen — danke, dass du eingecheckt hast.", tr: "Kaydedildi — check-in yaptığın için teşekkürler." },
+  { where: "Weekly goal card · goal met", before: "Goal met — recovery counts too.",
+    en: "Goal met! Enjoy the rest — recovery is training too.", de: "Ziel erreicht! Genieß die Pause — Erholung ist auch Training.", tr: "Hedefe ulaştın! Dinlenmenin tadını çıkar — toparlanma da antrenmandır." },
+  { where: "Weekly goal card · sub line", before: "Any session counts. Rest days are part of the plan.",
+    en: "Every session counts, and so do rest days. You got this.", de: "Jede Einheit zählt, Ruhetage auch. Du schaffst das.", tr: "Her seans sayılır, dinlenme günleri de. Yaparsın!" },
+  { where: "Email · badge earned, subject", before: "Congratulations, you earned a new badge!",
+    en: "You earned a new badge, {name}!", de: "Du hast ein neues Abzeichen verdient, {name}!", tr: "Yeni bir rozet kazandın, {name}!" },
+  { where: "Badge text · 10 Classes", before: "Ten live classes joined.",
+    en: "Ten live classes. You keep showing up — that's the whole secret.", de: "Zehn Live-Classes. Du bleibst dran — genau das ist das Geheimnis.", tr: "On canlı ders. Gelmeye devam ediyorsun — bütün sır bu." },
+  { where: "Badge text · First Session", before: "Your first 1:1 coaching session.",
+    en: "Your first 1:1 session. The start of something good.", de: "Deine erste 1:1-Session. Der Anfang von etwas Gutem.", tr: "İlk birebir seansın. Güzel bir şeyin başlangıcı." },
+  { where: "Error · dashboard didn't load", before: "Could not load your dashboard. Please reload the page.",
+    en: "Something didn't load. Please refresh the page — your data is safe.", de: "Etwas wurde nicht geladen. Bitte lade die Seite neu — deine Daten sind sicher.", tr: "Bir şey yüklenemedi. Lütfen sayfayı yenile — verilerin güvende." },
+  { where: "Email · cancellation confirmed, headline", before: "We're sorry to see you go, {name}.",
+    en: "Thank you for every class, {name}. The door stays open.", de: "Danke für jede Class, {name}. Die Tür bleibt offen.", tr: "Her ders için teşekkürler, {name}. Kapı hep açık." },
+];
+
+const FALLBACK_LINES = {
+  en: [
+    "You showed up for yourself today — that counts.", "Small and steady beats big and rare.", "Rest is part of training, not a break from it.",
+    "Every session starts with deciding to show up. You already did.", "Some days are for big lifts, some for gentle stretches. Both count.", "Progress hides in the weeks you keep going.",
+    "Move in a way that feels good today.", "Your body did a lot for you this week. Say thank you with good sleep.", "Slow days are still days you showed up.",
+    "You don't have to feel ready. Just start, and see how it goes.", "Strong is built one ordinary Tuesday at a time.", "Breathe out a little longer than you breathe in. Then begin.",
+    "Listen to your body — it knows more than any plan.", "Ten minutes is plenty. Ten minutes is a win.", "Be proud of the habit, not just the result.",
+    "Consistency is kindness to your future self.", "A good warm-up is never wasted time.", "Water, a stretch, a deep breath — small things add up.",
+    "You're allowed to take it easy and still be on track.", "Celebrate the small wins today. They're the real ones.", "A good week starts with one good day.",
+    "Your pace is the right pace.", "Form first, then load. Always.", "The best workout is the one you'll actually do.",
+    "You've done hard things before. Today is no different.", "Show up as you are. That's enough.", "Mobility today is freedom tomorrow.",
+    "Your strength is quietly growing, even when you can't see it yet.", "Missed a day? Just pick up where you are.", "Recovery is where the work turns into progress.",
+    "Shape today's session around how you want to feel afterwards.", "A little movement is always better than none.", "Good sleep tonight is part of tomorrow's training.",
+    "Trust the process — and be patient with yourself.", "Your body isn't a project. It's your partner.", "Today, try to enjoy the movement, not just finish it.",
+    "You're building something that lasts.", "Strong mind, kind voice. Talk to yourself like a friend.", "Even on busy days, five slow breaths fit in.",
+    "It's not about perfect. It's about coming back.", "Every class you join is a vote for the person you're becoming.", "Stretch a little, smile a little. Good start.",
+    "Feeling tired is information, not failure.", "You got this. And if not today, then tomorrow.", "Drink, move, rest, repeat.",
+    "Small steps still move you forward.", "Be as patient with your progress as you'd be with a friend's.", "There's no wrong way to start — only starting.",
+    "Look back a month — you've come further than you think.", "Move for joy today. The rest follows.", "Gentle counts. Steady counts. You count.",
+    "Your effort today is a gift to tomorrow's you.", "One calm breath can set the tone for the whole session.", "Take the rest day if you need it. That's smart training.",
+    "See you in class — I'm proud of you for coming back.", "Showing up tired and going gently is still showing up.", "The habit is the hard part. You're already doing it.",
+    "Shoulders down, breathe deep, let's go.", "Make some space for yourself today, even if it's small.", "Thank you for choosing yourself today.",
+  ],
+  de: [
+    "Du warst heute für dich da — das zählt.", "Klein und regelmäßig schlägt groß und selten.", "Erholung gehört zum Training, sie ist keine Pause davon.",
+    "Jede Einheit beginnt mit der Entscheidung, aufzutauchen. Die hast du schon getroffen.", "Manche Tage sind für schwere Gewichte, manche für sanftes Dehnen. Beides zählt.", "Fortschritt steckt in den Wochen, in denen du dranbleibst.",
+    "Beweg dich heute so, wie es sich gut anfühlt.", "Dein Körper hat diese Woche viel für dich getan. Sag Danke mit gutem Schlaf.", "Auch langsame Tage sind Tage, an denen du da warst.",
+    "Du musst dich nicht bereit fühlen. Fang einfach an und schau, wie es läuft.", "Stärke entsteht an ganz normalen Dienstagen.", "Atme etwas länger aus als ein. Dann leg los.",
+    "Hör auf deinen Körper — er weiß mehr als jeder Plan.", "Zehn Minuten reichen. Zehn Minuten sind ein Gewinn.", "Sei stolz auf die Gewohnheit, nicht nur auf das Ergebnis.",
+    "Beständigkeit ist Freundlichkeit gegenüber deinem zukünftigen Ich.", "Gutes Aufwärmen ist nie verlorene Zeit.", "Wasser, eine Dehnung, ein tiefer Atemzug — kleine Dinge summieren sich.",
+    "Du darfst es ruhig angehen und trotzdem auf Kurs sein.", "Feier heute die kleinen Erfolge. Sie sind die echten.", "Eine gute Woche beginnt mit einem guten Tag.",
+    "Dein Tempo ist das richtige Tempo.", "Erst die Technik, dann das Gewicht. Immer.", "Das beste Training ist das, das du wirklich machst.",
+    "Du hast schon Schweres geschafft. Heute ist nicht anders.", "Komm so, wie du bist. Das reicht.", "Mobilität heute ist Freiheit morgen.",
+    "Deine Kraft wächst leise, auch wenn du es noch nicht siehst.", "Einen Tag verpasst? Mach einfach da weiter, wo du gerade bist.", "In der Erholung wird aus Arbeit Fortschritt.",
+    "Richte die heutige Einheit danach aus, wie du dich danach fühlen willst.", "Ein bisschen Bewegung ist immer besser als keine.", "Guter Schlaf heute Nacht ist Teil des Trainings von morgen.",
+    "Vertrau dem Prozess — und sei geduldig mit dir.", "Dein Körper ist kein Projekt. Er ist dein Partner.", "Versuch heute, die Bewegung zu genießen, nicht nur fertig zu werden.",
+    "Du baust etwas auf, das bleibt.", "Starker Kopf, freundliche Stimme. Sprich mit dir wie mit einer Freundin.", "Auch an vollen Tagen passen fünf ruhige Atemzüge hinein.",
+    "Es geht nicht um perfekt. Es geht ums Wiederkommen.", "Jede Class ist eine Stimme für die Person, die du gerade wirst.", "Ein bisschen dehnen, ein bisschen lächeln. Guter Start.",
+    "Müde sein ist eine Information, kein Versagen.", "Du schaffst das. Und wenn nicht heute, dann morgen.", "Trinken, bewegen, erholen, wiederholen.",
+    "Auch kleine Schritte bringen dich voran.", "Sei mit deinem Fortschritt so geduldig wie mit dem einer Freundin.", "Es gibt keinen falschen Anfang — nur das Anfangen.",
+    "Schau einen Monat zurück — du bist weiter, als du denkst.", "Beweg dich heute aus Freude. Der Rest folgt.", "Sanft zählt. Regelmäßig zählt. Du zählst.",
+    "Deine Mühe heute ist ein Geschenk an dein Morgen.", "Ein ruhiger Atemzug kann den Ton für die ganze Einheit setzen.", "Nimm dir den Ruhetag, wenn du ihn brauchst. Das ist kluges Training.",
+    "Wir sehen uns in der Class — ich bin stolz, dass du wiederkommst.", "Müde kommen und es sanft angehen ist trotzdem da sein.", "Die Gewohnheit ist der schwere Teil. Und du bist schon mittendrin.",
+    "Schultern runter, tief atmen, los geht's.", "Schaff dir heute ein bisschen Raum für dich, auch wenn er klein ist.", "Danke, dass du dich heute für dich entschieden hast.",
+  ],
+  tr: [
+    "Bugün kendin için buradaydın — bu sayılır.", "Küçük ve düzenli, büyük ve seyrekten iyidir.", "Dinlenmek antrenmanın bir parçası, ondan bir mola değil.",
+    "Her seans gelmeye karar vermekle başlar. Sen o kararı çoktan verdin.", "Bazı günler ağır kaldırmak için, bazıları nazik esnemeler için. İkisi de sayılır.", "İlerleme, devam ettiğin haftaların içinde saklı.",
+    "Bugün sana iyi gelen şekilde hareket et.", "Vücudun bu hafta senin için çok şey yaptı. Ona iyi bir uykuyla teşekkür et.", "Yavaş günler de geldiğin günlerdir.",
+    "Hazır hissetmek zorunda değilsin. Sadece başla ve nasıl gittiğine bak.", "Güç, sıradan günlerde adım adım kazanılır.", "Nefesini aldığından biraz daha uzun ver. Sonra başla.",
+    "Vücudunu dinle — o her plandan daha çok şey bilir.", "On dakika yeterli. On dakika bir kazanç.", "Sadece sonuçla değil, alışkanlığınla da gurur duy.",
+    "İstikrar, gelecekteki kendine gösterdiğin bir nezakettir.", "İyi bir ısınma asla boşa harcanmış zaman değildir.", "Su, bir esneme, derin bir nefes — küçük şeyler birikir.",
+    "Bugün yavaş gitsen de doğru yoldasın.", "Bugün küçük kazanımları kutla. Asıl önemli olanlar onlar.", "İyi bir hafta, iyi bir günle başlar.",
+    "Senin tempon doğru tempo.", "Önce form, sonra ağırlık. Her zaman.", "En iyi antrenman, gerçekten yapacağın antrenmandır.",
+    "Daha önce zor şeylerin üstesinden geldin. Bugün de farklı değil.", "Olduğun gibi gel. Bu yeterli.", "Bugünkü mobilite, yarının özgürlüğü.",
+    "Gücün sessizce artıyor, henüz göremesen bile.", "Bir günü mü kaçırdın? Kaldığın yerden devam et.", "Emek, toparlanırken ilerlemeye dönüşür.",
+    "Bugünkü seansı, sonrasında nasıl hissetmek istediğine göre şekillendir.", "Biraz hareket her zaman hiç hareketten iyidir.", "Bu geceki iyi uyku, yarınki antrenmanın bir parçası.",
+    "Sürece güven — ve kendine karşı sabırlı ol.", "Vücudun bir proje değil. O senin yol arkadaşın.", "Bugün hareketi sadece bitirmeye değil, keyfini çıkarmaya çalış.",
+    "Kalıcı bir şey inşa ediyorsun.", "Güçlü zihin, nazik ses. Kendinle bir arkadaşınla konuşur gibi konuş.", "En yoğun günlerde bile beş sakin nefese yer var.",
+    "Mesele mükemmel olmak değil. Mesele geri dönmek.", "Katıldığın her ders, olmakta olduğun kişiye verilmiş bir oy.", "Biraz esne, biraz gülümse. Güzel bir başlangıç.",
+    "Yorgun hissetmek bir bilgi, başarısızlık değil.", "Yaparsın. Bugün olmazsa yarın.", "Su iç, hareket et, dinlen, tekrarla.",
+    "Küçük adımlar da seni ileri taşır.", "Kendi ilerlemene, bir arkadaşınınkine gösterdiğin kadar sabır göster.", "Başlamanın yanlış bir yolu yok — sadece başlamak var.",
+    "Bir ay öncesine bak — düşündüğünden daha çok yol aldın.", "Bugün keyif için hareket et. Gerisi gelir.", "Nazik olmak sayılır. Düzenli olmak sayılır. Sen de sayılırsın.",
+    "Bugünkü emeğin, yarınki kendine bir hediye.", "Sakin bir nefes bütün seansın havasını belirleyebilir.", "İhtiyacın varsa dinlenme gününü al. Bu akıllıca antrenmandır.",
+    "Derste görüşürüz — geri döndüğün için seninle gurur duyuyorum.", "Yorgun gelip yavaş gitmek de gelmektir.", "Zor olan alışkanlık. Ve sen zaten içindesin.",
+    "Omuzlar aşağı, derin nefes, hadi başlayalım.", "Bugün kendine biraz yer aç, küçük de olsa.", "Bugün kendini seçtiğin için teşekkürler.",
+  ],
+};
+
 const hhmm = (m) => `${String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, "0")}:${String(((m % 60) + 60) % 60).padStart(2, "0")}`;
 const num = (v) => v.toLocaleString(L === "en" ? "en-GB" : L);
 
@@ -1164,7 +1498,8 @@ function sleepPlan() {
   const weights = [1, .9, .8, .7, .6, .5, .4];
   const debt = Math.round(slept.reduce((a, m, i) => a + weights[i] * Math.max(0, SLEEP.needMin - m), 0));
   const adj = SLEEP.sessionToday ? 15 : 0, debtUsed = Math.min(debt, 60);
-  const full = SLEEP.needMin + debtUsed + adj, good = Math.round(SLEEP.needMin * .85), getby = Math.round(SLEEP.needMin * .70);
+  // Never recommend below 7 h: full = need + min(debt, 60) + adj · good = need + adj · minimum = max(7 h, need − 30 min)
+  const full = SLEEP.needMin + debtUsed + adj, good = SLEEP.needMin + adj, getby = Math.max(420, SLEEP.needMin - 30);
   const bedFor = (m) => SLEEP.wakeTomorrow - m - SLEEP.latency;
   const beds = NIGHTS.map((n) => (n.bed < 12 * 60 ? n.bed + 1440 : n.bed));
   const sorted = [...beds].sort((a, b) => a - b), median = sorted[3], spread = sorted[6] - sorted[0];
@@ -1174,9 +1509,9 @@ function planSentence() {
   const T_ = t(), P = sleepPlan();
   return T_.plan(hhmm(SLEEP.wakeTomorrow), P.debt ? T_.dur(P.debt) : "", hhmm(P.bedFull), P.debt > 60);
 }
-function sleepTimes() {
+function sleepTimes(still) {
   const T_ = t();
-  const step = (lbl, key) => `<div class="tstep"><small>${esc(lbl)}</small><div><button onclick="tstep('${key}',-15)">−</button><b>${hhmm(draft[key])}</b><button onclick="tstep('${key}',15)">+</button></div></div>`;
+  const step = (lbl, key) => `<div class="tstep"><small>${esc(lbl)}</small><div><button ${still ? "" : `onclick="tstep('${key}',-15)"`}>−</button><b>${hhmm(draft[key])}</b><button ${still ? "" : `onclick="tstep('${key}',15)"`}>+</button></div></div>`;
   return `<div class="times">${step(T_.bedLbl, "bed")}${step(T_.wakeLbl, "wake")}</div><div class="slept">${esc(T_.inBed(T_.dur(sleptMin())))} · <span class="muted">${esc(T_.prefill)}</span></div>`;
 }
 function tstep(k, d) { draft[k] = (draft[k] + d + 1440) % 1440; renderAll(); }
@@ -1193,7 +1528,7 @@ function tonightCard(full) {
   return `<div class="card dark"><div class="k">${esc(T_.tonightK)}</div><h3>${esc(T_.inBedBy(hhmm(P.bedFull)))}</h3>
     <p style="font-size:13px;color:rgba(240,235,228,.8);margin-top:6px">${esc(planSentence())}</p>
     <div class="targets">${row("main", T_.tFull, P.bedFull, T_.tFullS(T_.dur(P.full), T_.dur(SLEEP.needMin), T_.dur(P.debtUsed)))}
-      ${row("", T_.tGood, P.bedGood, T_.tPctS(T_.dur(P.good), 85))}${row("", T_.tGetBy, P.bedGetby, T_.tPctS(T_.dur(P.getby), 70))}</div>
+      ${row("", T_.tGood, P.bedGood, T_.tGoodS(T_.dur(P.good)))}${row("", T_.tMin, P.bedGetby, T_.tMinS(T_.dur(P.getby)))}</div>
     <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:11.5px;color:rgba(240,235,228,.65)"><span>${esc(T_.needLbl)} ${esc(T_.dur(SLEEP.needMin))} · ${esc(T_.needOwn(SLEEP.needNights))}</span><span>${esc(T_.debtLbl)} ${esc(T_.dur(P.debt))}</span></div>
     <div style="font-size:11.5px;color:rgba(240,235,228,.65);margin-top:4px">${esc(T_.wakeFrom(hhmm(SLEEP.wakeTomorrow), T_.days[SLEEP.tomorrowIdx]))}</div>
     ${full ? `<div class="reg"><div class="k" style="margin-top:14px">${esc(T_.regK)}</div>${regSvg(P, true)}<div style="font-size:12px;color:rgba(240,235,228,.75)">${esc(T_.regS(T_.dur(P.spread), hhmm(P.median)))}</div></div>` : ""}
@@ -1214,7 +1549,8 @@ function renderSleep() {
     <tr><td>debt</td><td>Σ wᵢ · max(0, need − sleptᵢ), w = ${w.join(" / ")} → <b>${T_.dur(P.debt)}</b></td></tr>
     <tr><td>adjustment</td><td>+15 min (session today; rule of thumb)</td></tr>
     <tr><td>full recovery</td><td>${hhmm(SLEEP.wakeTomorrow)} − (${T_.dur(SLEEP.needMin)} + min(debt, 60 min) ${T_.dur(P.debtUsed)} + 15 min) − 15 min latency = <b>${hhmm(P.bedFull)}</b></td></tr>
-    <tr><td>good / get by</td><td>85 % / 70 % of need (${T_.dur(P.good)} / ${T_.dur(P.getby)}) − 15 min latency → <b>${hhmm(P.bedGood)} / ${hhmm(P.bedGetby)}</b></td></tr>
+    <tr><td>good</td><td>need + 15 min = ${T_.dur(P.good)} → <b>${hhmm(P.bedGood)}</b></td></tr>
+    <tr><td>minimum</td><td>max(7 h, need − 30 min) = ${T_.dur(P.getby)} → <b>${hhmm(P.bedGetby)}</b> · never below 7 h</td></tr>
     <tr><td>regularity</td><td>bedtime spread ${T_.dur(P.spread)} around a median of ${hhmm(P.median)}; nudge when any night is more than 30 min off</td></tr>
     <tr><td>doctor line</td><td>3 weeks in a row with ≥ 4 logged nights and more than half of them quality ≤ 2</td></tr></table>`;
 }
@@ -1259,12 +1595,13 @@ function renderCycle() {
   const next = cState === "hormonal" ? `<p class="muted" style="margin-top:12px">${esc(T_.hormonalP)}</p>`
     : `<div class="cyc-next"><span>${esc(T_.nextK)}</span><b>${esc(fmtD(c.next[0]))} – ${esc(fmtD(c.next[1]))}</b></div>
        <div class="muted" style="margin-top:2px">${esc(cState === "irregular" ? T_.nextIrr : cState === "new" ? T_.nextNew : T_.avgLen(num(28.7), 3))}</div>`;
+  const imp = cState === "new" ? `<div class="import" style="margin-top:12px"><span>${esc(T_.impCycle(fmtD(Date.UTC(2026, 11, 12))))}</span><button class="btn small">${esc(T_.impBtn)}</button></div>` : "";
   const pats = cState === "new" ? `<p class="muted">${esc(T_.cycPatWait)}</p>`
     : `<div class="pat"><p>${esc(T_.cycPat1)}</p><small>${esc(T_.cycPat1S)}</small></div>${cState === "regular" ? `<div class="pat"><p>${esc(T_.cycPat2)}</p><small>${esc(T_.cycPat2S)}</small></div>` : ""}`;
   document.getElementById("cycPhone").innerHTML = `${topbar()}<div class="pad"><div><h1 style="font-size:30px">${esc(T_.jTitle)}</h1>
     <div class="tabs">${[T_.jTabs[0], T_.jTabs[2], T_.cycK, T_.jTabs[3]].map((x, i) => `<button class="${i === 2 ? "on" : ""}">${esc(x)}</button>`).join("")}</div></div>
     <div class="card"><div class="k">${esc(T_.cycK)}</div><h3>${esc(cState === "hormonal" ? T_.chipHormonal(c.day) : cState === "irregular" ? T_.chipDay(c.day) + " · " + T_.irregular : T_.chipPhase(c.day, T_.phases[phaseOf(c.day, c)]))}</h3>
-      ${strip}${legend}${next}
+      ${strip}${legend}${next}${imp}
       <div class="cyc-actions"><button class="btn small">${esc(T_.started)}</button><button class="btn small ghost">${esc(T_.ended)}</button></div>
       <div class="only-you">${I.lock} ${esc(T_.onlyYou)}</div><div class="not-tool">${esc(T_.notTool)}</div></div>
     <div class="card"><div class="k">${esc(T_.cycPatK)}</div>${pats}</div></div>`;
@@ -1300,19 +1637,24 @@ function renderPatterns() {
 // ─────────────────────────────────────────────────────────────
 let noteSrc = "plan";
 const USUAL = { sleep_quality: 3.6, energy: 3.3, stress: 2.4, soreness: 2.2, mood: 3.5 };
-function contextText() {
+// Context line: Buse's rules first, then "furthest from your 14-day average" (≥ 1 point), else a warm line
+function contextFor(v) {
   const T_ = t();
+  if (v.energy <= 2) return { rule: "low_energy", line: T_.ctxLowEnergy };
+  if (v.stress >= 4) return { rule: "stress", line: T_.ctxStress, breathe: true };
+  if (v.sleep_quality >= 4 && v.energy >= 4) return { rule: "good_day", line: T_.ctxGoodDay };
   let best = null;
-  for (const k of QS) { const d = draft[k] - USUAL[k]; if (Math.abs(d) >= 1 && (!best || Math.abs(d) > Math.abs(best.d))) best = { k, d }; }
-  if (!best) return T_.ctxSteady;
-  return T_.ctx(T_.short[best.k], draft[best.k], num(USUAL[best.k]), best.d > 0) + (best.k === "sleep_quality" && best.d < 0 ? T_.ctxPlan : "");
+  for (const k of QS) { const d = v[k] - USUAL[k]; if (Math.abs(d) >= 1 && (!best || Math.abs(d) > Math.abs(best.d))) best = { k, d }; }
+  if (best) return { rule: "deviation", line: T_.ctx(T_.short[best.k], v[best.k], num(USUAL[best.k]), best.d > 0) + (best.k === "sleep_quality" && best.d < 0 ? T_.ctxPlan : "") };
+  return { rule: "warm", line: T_.ctxWarm };
 }
+function contextText() { return contextFor(draft).line; }
 function noteText(src) {
   const T_ = t();
   if (src === "plan") return planSentence();
   if (src === "pattern") return T_.pat1(T_.dur(SLEEP.needMin));
   if (src === "context") return contextText();
-  return T_.fallback[0];
+  return FALLBACK_LINES[L][17];   // the server rotates through the list by day of year
 }
 function todayNote() {
   const T_ = t(), icon = { plan: "☾", pattern: "≈", context: "✓", fallback: "✦" }[noteSrc];
@@ -1335,7 +1677,7 @@ function renderNoteExamples() {
 function renderApi() {
   document.getElementById("apiMock").textContent = JSON.stringify({
     checkin: { consent: { given: true, given_at: "2027-01-04", version: 1 }, today: { day: "2027-01-18", sleep_quality: 4, sleep_hours: 7.5, energy: 3, stress: 2, soreness: 2, mood: 4, note_id: null }, editable_until: "2027-01-18T23:59:59+01:00" },
-    goal: { sessions: 3, focus: "mobility", month_win: "Three classes a week, even the busy ones", needs_setup: false },
+    goal: { sessions: 3, focus: ["mobility", "strength"], habits: ["breathe3", "checkin_daily"], why: "To keep up with my kids at the weekend", hard: ["time"], needs_setup: false },
     weekly_review: { week: "2027-W02", sessions: 3, goal: 3, goal_met: true, avg: { sleep_quality: 3.9, energy: 3.6, stress: 2.4 }, prev: { sleep_quality: 3.4, energy: 3.2, stress: 3.1 }, best_day: "2027-01-13", journal_entries: 6, badges: ["weekly-goal"] },
     breathing: { minutes_this_week: 8 },
     sleep: { need_min: 435, need_source: "personal", need_nights: 22, debt_min: 81, adjustment_min: 15, wake_tomorrow: "06:30", targets: { full: "21:45", good: "00:05", get_by: "01:10" }, bedtime_spread_min: 100, bedtime_median: "23:40", doctor_hint: false },
@@ -1343,9 +1685,14 @@ function renderApi() {
     today_note: { source: "sleep_plan", text_key: "plan", params: { wake: "06:30", debt_min: 81, bed: "21:45" } },
   }, null, 1);
 }
+function renderTone() {
+  document.getElementById("toneTable").innerHTML = `<table><tr><td style="font-family:inherit;color:var(--ink-soft);font-size:11px">Where</td><td style="font-family:inherit;color:var(--ink-soft);font-size:11px">Before (current, EN)</td><td style="font-family:inherit;color:var(--ink-soft);font-size:11px">After (${L.toUpperCase()})</td></tr>
+    ${TONE_EXAMPLES.map((x, i) => `<tr><td style="font-family:'Outfit';font-size:12px;color:var(--ink-soft)">${i + 1}. ${esc(x.where)}</td><td style="color:var(--ink-soft)">${esc(x.before)}</td><td style="color:var(--charcoal)">${esc(x[L])}</td></tr>`).join("")}</table>`;
+  document.getElementById("linesTable").innerHTML = `<table class="lines"><tr><th>#</th><th>EN</th><th>DE</th><th>TR</th></tr>${FALLBACK_LINES.en.map((_, i) => `<tr><td>${i + 1}</td><td>${esc(FALLBACK_LINES.en[i])}</td><td>${esc(FALLBACK_LINES.de[i])}</td><td>${esc(FALLBACK_LINES.tr[i])}</td></tr>`).join("")}</table>`;
+}
 function renderAll() {
   renderToday(); renderConsent(); renderGoal(); renderReview(); renderBreathePick(); idleBreathe(); renderJournal(); renderPrivacy(); renderAdmin(); renderApi();
-  renderSleep(); renderCycle(); renderPatterns(); renderNoteExamples();
+  renderSleep(); renderCycle(); renderPatterns(); renderNoteExamples(); renderFlow(); renderTone();
   document.querySelectorAll("[data-tabbar]").forEach((n) => (n.innerHTML = tabbar(n.dataset.tabbar)));
   document.querySelectorAll("[data-side]").forEach((n) => (n.innerHTML = sidebar(n.dataset.side)));
 }
