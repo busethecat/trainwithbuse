@@ -83,7 +83,10 @@ def star(s):
 
 SHAPES = {'circle': circle, 'hexagon': hexagon, 'squircle': squircle, 'shield': shield, 'star': star}
 
-# ── motifs: engraved numerals and relief glyphs (filled, never line icons) ──
+# ── motifs: sport objects as filled relief glyphs (never generic line icons) ──
+# Each glyph is drawn in a local box of roughly ±55 around (0, 0) and returns
+# (fill, cut): `fill` is the solid object (stroked parts use stroke="currentColor"),
+# `cut` is engraved detail cut out of it (black in an SVG mask).
 def numeral_path(text, height, cx, cy):
     # Lining figures from Cormorant; height = cap height in px
     cap = 640  # lining-figure height in font units (Cormorant ~ 0.64 em)
@@ -97,95 +100,268 @@ def numeral_path(text, height, cx, cy):
         x += g['adv'] * s - 18 * s
     return ''.join(parts)
 
-def glyph_check(cx, cy, k=1.0):
-    return f'<path d="M{cx-38*k:.1f},{cy+2*k:.1f} L{cx-20*k:.1f},{cy-16*k:.1f} L{cx-6*k:.1f},{cy-2*k:.1f} L{cx+26*k:.1f},{cy-38*k:.1f} L{cx+44*k:.1f},{cy-20*k:.1f} L{cx-6*k:.1f},{cy+34*k:.1f} Z"/>'
 
-def glyph_flask(cx, cy, k=1.0):
-    p = lambda x, y: f'{cx + x*k:.1f},{cy + y*k:.1f}'
-    return (f'<path d="M{p(-14,-50)} L{p(14,-50)} L{p(14,-44)} L{p(9,-44)} L{p(9,-14)} L{p(40,36)} '
-            f'Q{p(46,48)} {p(32,48)} L{p(-32,48)} Q{p(-46,48)} {p(-40,36)} L{p(-9,-14)} L{p(-9,-44)} L{p(-14,-44)} Z '
-            f'M{p(-22,18)} L{p(22,18)} L{p(31,34)} Q{p(33,38)} {p(28,38)} L{p(-28,38)} Q{p(-33,38)} {p(-31,34)} Z" fill-rule="evenodd"/>')
+def S(w=8):
+    return f'fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"'
 
-def glyph_cake(cx, cy, k=1.0):
-    # Filled two-tier cake with candle and flame; the frosting edge is cut out (evenodd)
-    p = lambda x, y: f'{cx + x*k:.1f},{cy + y*k:.1f}'
-    return (f'<path fill-rule="evenodd" d="M{p(-44,8)} Q{p(-44,2)} {p(-38,2)} L{p(38,2)} Q{p(44,2)} {p(44,8)} L{p(44,44)} L{p(-44,44)} Z '
-            f'M{p(-44,16)} Q{p(-33,26)} {p(-22,16)} Q{p(-11,26)} {p(0,16)} Q{p(11,26)} {p(22,16)} Q{p(33,26)} {p(44,16)} L{p(44,21)} '
-            f'Q{p(33,31)} {p(22,21)} Q{p(11,31)} {p(0,21)} Q{p(-11,31)} {p(-22,21)} Q{p(-33,31)} {p(-44,21)} Z"/>'
-            f'<path d="M{p(-28,-18)} Q{p(-28,-23)} {p(-23,-23)} L{p(23,-23)} Q{p(28,-23)} {p(28,-18)} L{p(28,2)} L{p(-28,2)} Z"/>'
-            f'<path d="M{p(-3.5,-40)} L{p(3.5,-40)} L{p(3.5,-23)} L{p(-3.5,-23)} Z"/>'
-            f'<path d="M{p(0,-62)} C{p(9,-52)} {p(9,-46)} {p(0,-43)} C{p(-9,-46)} {p(-9,-52)} {p(0,-62)} Z"/>'
-            f'<path d="M{p(-52,44)} L{p(52,44)} Q{p(52,52)} {p(44,52)} L{p(-44,52)} Q{p(-52,52)} {p(-52,44)} Z"/>')
+def C(w=4):
+    return f'fill="none" stroke="#000" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"'
 
-def pips(n, cx, cy, gap=13, r=4.2):
-    x0 = cx - (n - 1) * gap / 2
-    return ''.join(f'<circle cx="{x0 + i*gap:.1f}" cy="{cy}" r="{r}"/>' for i in range(n))
+# Live Classes — the athlete's journey
+def g_starting_blocks():
+    fill = ('<path d="M-56,30 L56,30 Q60,30 60,36 L60,40 L-60,40 L-60,36 Q-60,30 -56,30 Z"/>'
+            '<path d="M-46,30 L-46,-14 Q-46,-20 -40,-17 L-8,24 Q-6,30 -12,30 Z"/>'
+            '<path d="M8,30 L8,-2 Q8,-8 14,-5 L40,24 Q42,30 36,30 Z"/>'
+            '<path d="M-58,40 L-58,48 M58,40 L58,48" ' + S(6) + '/>')
+    cut = ('<path d="M-38,-4 L-16,22 M10,8 L30,26" ' + C(3) + '/>'
+           '<path d="M-36,-10 L-30,-3 M-31,-16 L-25,-9" ' + C(2.5) + '/>')
+    return fill, cut
+
+def g_running_shoe():
+    fill = ('<path d="M-56,18 Q-58,-6 -50,-20 Q-46,-30 -36,-30 L-24,-30 Q-16,-30 -12,-22 Q-4,-8 8,-6 '
+            'L30,-2 Q50,2 56,14 Q60,24 52,30 L-50,30 Q-58,30 -56,18 Z"/>')
+    cut = ('<path d="M-56,18 L58,18" ' + C(4) + '/>'
+           '<path d="M-6,-14 L2,-4 M4,-12 L12,-2 M14,-9 L22,1" ' + C(3.5) + '/>'
+           '<path d="M-44,-20 Q-40,-4 -24,-6" ' + C(3) + '/>')
+    return fill, cut
+
+def g_stopwatch():
+    fill = ('<circle cx="0" cy="8" r="44"/>'
+            '<path d="M-9,-46 L9,-46 Q12,-46 12,-43 L12,-38 L-12,-38 L-12,-43 Q-12,-46 -9,-46 Z"/>'
+            '<rect x="-5" y="-40" width="10" height="8"/>'
+            '<path d="M28,-30 L38,-40 L46,-32 L36,-22 Z"/>')
+    cut = ('<circle cx="0" cy="8" r="34" fill="#000"/>')
+    # The face is cut open; the hands and ticks sit inside it as relief again
+    detail = ('<g>' + ''.join(f'<rect x="-2" y="-30" width="4" height="{9 if i % 3 == 0 else 5}" rx="1.5" transform="translate(0,8) rotate({i*30})"/>' for i in range(12)) + '</g>'
+              '<path d="M0,8 L0,-18" ' + S(5) + '/><path d="M0,8 L16,18" ' + S(5) + '/><circle cx="0" cy="8" r="5"/>')
+    return fill, cut, detail
+
+def g_podium():
+    fill = ('<rect x="-18" y="-12" width="36" height="52" rx="3"/>'
+            '<rect x="-56" y="6" width="36" height="34" rx="3"/>'
+            '<rect x="20" y="16" width="36" height="24" rx="3"/>'
+            '<path d="M0,-52 L5.9,-40.1 L19,-38.2 L9.5,-29 L11.8,-15.9 L0,-22.1 L-11.8,-15.9 L-9.5,-29 L-19,-38.2 L-5.9,-40.1 Z" transform="translate(0,8) scale(.62)"/>')
+    cut = ('<path d="M-18,-2 L18,-2 M-56,16 L-20,16 M20,26 L56,26" ' + C(2.5) + '/>')
+    return fill, cut
+
+def g_torch():
+    fill = ('<path d="M-9,52 L9,52 L18,0 L-18,0 Z"/>'
+            '<path d="M-26,-10 L26,-10 Q28,-10 27,-6 L24,2 L-24,2 L-27,-6 Q-28,-10 -26,-10 Z"/>'
+            '<path d="M0,-58 C14,-44 24,-34 18,-20 C14,-12 6,-10 0,-10 C-6,-10 -16,-12 -19,-22 C-22,-32 -12,-38 -8,-48 C-4,-40 -2,-36 2,-34 C4,-42 2,-50 0,-58 Z"/>')
+    cut = ('<path d="M1,-16 C8,-20 9,-26 4,-34 C2,-28 -4,-26 -5,-20 C-4,-16 -2,-15 1,-16 Z" fill="#000"/>'
+           '<path d="M-14,14 L14,14 M-12,30 L12,30" ' + C(3) + '/>')
+    return fill, cut
+
+def g_laurel():
+    # Two open branches rising from a tied stem; leaves alternate outward / inward
+    leaves = []
+    for side in (-1, 1):
+        for i, phi in enumerate(range(28, 160, 22)):           # 0° = bottom, 90° = side, 180° = top
+            r = 46 if i % 2 == 0 else 38
+            ph = math.radians(phi)
+            x, y = side * r * math.sin(ph), r * math.cos(ph) + 4
+            tangent = math.degrees(math.atan2(-math.sin(ph), side * math.cos(ph)))
+            tilt = 28 if i % 2 == 0 else -28
+            rot = tangent + side * tilt
+            leaves.append(f'<path d="M-16,0 Q0,-9 16,0 Q0,9 -16,0 Z" transform="translate({x:.1f} {y:.1f}) rotate({rot:.1f})"/>')
+    fill = (''.join(leaves) +
+            '<path d="M-6,48 A44,44 0 0 1 -40,-22 M6,48 A44,44 0 0 0 40,-22" ' + S(4) + '/>'
+            '<path d="M-6,48 L6,48 M-4,48 L-14,60 M4,48 L14,60" ' + S(4) + '/>')
+    return fill, ''
+
+def g_trophy():
+    fill = ('<path d="M-30,-44 L30,-44 L30,-14 Q30,14 0,18 Q-30,14 -30,-14 Z"/>'
+            '<path d="M-30,-36 Q-52,-36 -50,-16 Q-48,2 -28,4 M30,-36 Q52,-36 50,-16 Q48,2 28,4" ' + S(7) + '/>'
+            '<rect x="-6" y="16" width="12" height="16"/>'
+            '<path d="M-24,32 L24,32 L28,48 L-28,48 Z"/>')
+    cut = ('<path d="M-14,-30 Q-14,-6 0,2" ' + C(3) + '/>')
+    return fill, cut
+
+# The Lab System — one glyph per Lab topic
+def g_motion_arc():  # Movement Lab: joint angle with range-of-motion arc
+    fill = ('<path d="M-34,30 L46,30" ' + S(13) + '/><path d="M-34,30 L4,-36" ' + S(13) + '/>'
+            '<circle cx="-34" cy="30" r="13"/>'
+            '<path d="M14,30 A48,48 0 0 0 -10,-12" ' + S(5) + '/>'
+            '<path d="M-20,-20 L-4,-20 L-12,-6 Z" transform="rotate(-25 -10 -12)"/>')
+    cut = '<circle cx="-34" cy="30" r="5" fill="#000"/>'
+    return fill, cut
+
+def g_muscle():  # Sculpt Lab: flexed arm with contour lines
+    fill = ('<path d="M-56,-2 C-50,-34 -12,-44 6,-16 L8,-32 C6,-44 10,-54 20,-56 L36,-56 C44,-56 47,-48 44,-40 '
+            'L42,-30 C40,-16 48,6 42,18 C36,32 10,34 -12,30 L-56,28 Z"/>')
+    cut = ('<path d="M-42,-6 Q-20,-30 2,-12" ' + C(3.5) + '/><path d="M-50,8 Q-44,-12 -32,-18" ' + C(3) + '/>'
+           '<path d="M24,-30 Q30,-4 32,12" ' + C(3) + '/><path d="M18,-44 L36,-44" ' + C(2.5) + '/>')
+    return fill, cut
+
+def g_kettlebell():  # Strength Lab
+    fill = ('<path d="M-28,-14 L-28,-34 Q-28,-50 -12,-50 L12,-50 Q28,-50 28,-34 L28,-14 Z"/>'
+            '<path d="M-44,20 C-44,-6 -24,-18 0,-18 C24,-18 44,-6 44,20 C44,40 34,50 26,50 L-26,50 C-34,50 -44,40 -44,20 Z"/>')
+    cut = ('<path d="M-16,-12 L-16,-30 Q-16,-38 -8,-38 L8,-38 Q16,-38 16,-30 L16,-12 Z" fill="#000"/>'
+           '<path d="M-24,4 Q-28,18 -22,30" ' + C(3) + '/>')
+    return fill, cut
+
+def g_flame_hr():  # Metabolic Lab: flame with a heart-rate line through it
+    fill = ('<path d="M2,-58 C20,-38 40,-20 38,8 C36,36 18,50 0,50 C-20,50 -38,34 -38,10 C-38,-8 -26,-22 -16,-30 '
+            'C-14,-16 -8,-8 0,-6 C-6,-24 -6,-42 2,-58 Z"/>'
+            '<path d="M-60,16 L-40,16 M40,16 L60,16" ' + S(6) + '/>')
+    cut = ('<path d="M-40,16 L-16,16 L-8,-2 L2,34 L12,4 L18,16 L40,16" ' + C(6) + '/>')
+    return fill, cut
+
+# Coaching — the summit journey
+def g_key():
+    fill = ('<g transform="rotate(-35)"><circle cx="-30" cy="0" r="20"/><rect x="-14" y="-6" width="62" height="12" rx="3"/>'
+            '<rect x="30" y="4" width="7" height="16" rx="2"/><rect x="41" y="4" width="7" height="11" rx="2"/></g>')
+    cut = '<g transform="rotate(-35)"><circle cx="-30" cy="0" r="8" fill="#000"/></g>'
+    return fill, cut
+
+def g_compass():
+    fill = '<circle cx="0" cy="0" r="50"/>'
+    cut = '<circle cx="0" cy="0" r="40" fill="#000"/>'
+    detail = ('<path d="M0,-34 L9,0 L0,34 L-9,0 Z"/>'
+              + ''.join(f'<path d="M0,-38 L4,-30 L-4,-30 Z" transform="rotate({a})"/>' for a in (90, 180, 270))
+              + '<path d="M0,-46 L6,-34 L-6,-34 Z"/><circle cx="0" cy="0" r="4.5"/>')
+    detail_cut = '<path d="M0,0 L9,0 L0,34 L-9,0 Z" fill="#000" opacity=".55"/>'
+    return fill, cut, detail, detail_cut
+
+def g_path():
+    fill = ('<path d="M-46,52 C-34,26 22,30 16,6 C10,-12 -18,-12 -10,-34 C-6,-44 2,-50 6,-54 '
+            'L12,-54 C10,-46 4,-40 4,-34 C4,-20 34,-16 36,4 C38,30 -6,32 4,52 Z"/>'
+            '<path d="M-6,-54 L22,-54 L8,-70 Z"/>')
+    cut = '<path d="M-20,44 C-8,32 18,26 14,10 M8,-10 C-6,-16 -6,-28 2,-40" ' + C(3) + ' stroke-dasharray="6 7"/>'
+    return fill, cut
+
+def g_mountain():
+    fill = '<path d="M-58,42 L-18,-28 L2,4 L22,-42 L58,42 Z"/>'
+    cut = ('<path d="M-30,-8 L-18,-28 L-8,-12 L-14,-6 L-20,-12 Z" fill="#000"/>'
+           '<path d="M12,-24 L22,-42 L34,-16 L26,-20 L20,-12 Z" fill="#000"/>')
+    return fill, cut
+
+def g_summit_flag():
+    fill = ('<path d="M-58,46 L0,-22 L58,46 Z"/>'
+            '<path d="M0,-22 L0,-60" ' + S(5) + '/>'
+            '<path d="M2,-60 L32,-52 L2,-42 Z"/>')
+    cut = '<path d="M-14,-6 L0,-22 L14,-6 L6,-10 L0,-2 L-6,-10 Z" fill="#000"/>'
+    return fill, cut
+
+def g_sunrise():
+    rays = ''.join(f'<path d="M0,-42 L0,-54" transform="translate(0,-2) rotate({a} 0 -2)" ' + S(5) + '/>' for a in (-60, -30, 0, 30, 60))
+    fill = ('<path d="M-30,-2 A30,30 0 0 1 30,-2 Z"/>' + rays +
+            '<path d="M-60,48 L-20,4 L0,24 L24,-6 L60,48 Z"/>')
+    cut = '<path d="M-60,4 L60,4" ' + C(5) + '/><path d="M14,8 L24,-6 L32,6 L26,4 L22,10 Z" fill="#000"/>'
+    return fill, cut
+
+# Consistency and Birthday keep their glyphs
+def g_check():
+    return '<path d="M-50,2 L-26,-22 L-8,-4 L34,-50 L58,-26 L-8,46 Z"/>', ''
+
+def g_cake():
+    fill = ('<path d="M-52,8 Q-52,0 -44,0 L44,0 Q52,0 52,8 L52,50 L-52,50 Z"/>'
+            '<path d="M-32,-26 Q-32,-32 -26,-32 L26,-32 Q32,-32 32,-26 L32,0 L-32,0 Z"/>'
+            '<path d="M-4,-56 L4,-56 L4,-32 L-4,-32 Z"/>'
+            '<path d="M0,-82 C10,-70 10,-63 0,-59 C-10,-63 -10,-70 0,-82 Z"/>'
+            '<path d="M-60,50 L60,50 Q60,60 50,60 L-50,60 Q-60,60 -60,50 Z"/>')
+    cut = '<path d="M-52,18 Q-39,30 -26,18 Q-13,30 0,18 Q13,30 26,18 Q39,30 52,18" ' + C(5) + '/>'
+    return fill, cut
 
 # ── assembly ────────────────────────────────────────────────────────────
-def medal(badge_id, shape, finish, motif, count=None):
+def medal(badge_id, shape, finish, glyph, number=None, scale=1.0, cy=108):
     f = FINISH[finish]
-    S = SHAPES[shape]
+    S_ = SHAPES[shape]
     uid = badge_id.replace('-', '')
     b = f['bezel']
     bezel_stops = ''.join(f'<stop offset="{i/(len(b)-1):.2f}" stop-color="{c}"/>' for i, c in enumerate(b))
     rev_stops = ''.join(f'<stop offset="{i/(len(b)-1):.2f}" stop-color="{c}"/>' for i, c in enumerate(reversed(b)))
-    cut = f['cut']
-    engrave = (
-        f'<g fill="{f["lip"]}" opacity=".85" transform="translate(0,1.8)">{motif}</g>'
-        f'<g fill="#000" opacity=".35" transform="translate(0,-1.4)">{motif}</g>'
-        f'<g fill="url(#{uid}cut)">{motif}</g>'
-    )
-    tab = ''
-    if count:
-        tab = (f'<g transform="translate(120,222)">'
-               f'<rect x="-27" y="-15" width="54" height="30" rx="15" fill="url(#{uid}bz)" stroke="#fff" stroke-opacity=".5"/>'
-               f'<g fill="#3A2F2A"><path d="M-14,-5 L-11,-8 L-6,-3 L-1,-8 L2,-5 L-3,0 L2,5 L-1,8 L-6,3 L-11,8 L-14,5 L-9,0 Z"/>'
-               f'{numeral_path(str(count), 15, 9, 0)}</g></g>')
+    parts = glyph()
+    fill, cut = parts[0], parts[1]
+    detail = parts[2] if len(parts) > 2 else ''
+    detail_cut = parts[3] if len(parts) > 3 else ''
+    place = f'translate(120,{cy}) scale({scale})'
+
+    def relief(content, mask_id):
+        # Lip light below, shadow above, then the metal itself: reads as engraved relief
+        m = f' mask="url(#{mask_id})"' if mask_id else ''
+        return (f'<g{m}><g transform="translate(0,1.8)"><g transform="{place}" fill="{f["lip"]}" color="{f["lip"]}" opacity=".85">{content}</g></g>'
+                f'<g transform="translate(0,-1.4)"><g transform="{place}" fill="#000" color="#000" opacity=".35">{content}</g></g>'
+                f'<g transform="{place}" fill="url(#{uid}cut)" color="{f["cut"]}">{content}</g></g>')
+
+    masks = ''
+    if cut:
+        masks += f'<mask id="{uid}m1" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><rect width="240" height="240" fill="#fff"/><g transform="{place}">{cut}</g></mask>'
+    if detail_cut:
+        masks += f'<mask id="{uid}m2" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><rect width="240" height="240" fill="#fff"/><g transform="{place}">{detail_cut}</g></mask>'
+    motif = relief(fill, f'{uid}m1' if cut else None) + (relief(detail, f'{uid}m2' if detail_cut else None) if detail else '')
+
+    plaque = ''
+    if number:
+        # Engraved number plate on the lower rim: readable at 64 px, may vanish at 40 px
+        w = 34 + 19 * len(number)
+        plaque = (f'<g transform="translate(120,192)">'
+                  f'<rect x="{-w/2}" y="-20" width="{w}" height="40" rx="20" fill="url(#{uid}bz)" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" filter="url(#{uid}ds)"/>'
+                  f'<rect x="{-w/2+3}" y="-17" width="{w-6}" height="34" rx="17" fill="none" stroke="#000" stroke-opacity=".14"/>'
+                  f'<g fill="#fff" opacity=".65" transform="translate(0,1.3)">{numeral_path(number, 23, 0, 0)}</g>'
+                  f'<g fill="{f["plaque_ink"]}">{numeral_path(number, 23, 0, 0)}</g></g>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
 <!-- Train With Buse badge "{badge_id}" · {shape} · {finish}. Placeholder art; replace with the 3D render. -->
 <defs>
   <linearGradient id="{uid}bz" x1="0" y1="0" x2="1" y2="1">{bezel_stops}</linearGradient>
   <linearGradient id="{uid}bv" x1="0" y1="0" x2="1" y2="1">{rev_stops}</linearGradient>
   <radialGradient id="{uid}fc" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="{f["face"][0]}"/><stop offset=".55" stop-color="{f["face"][1]}"/><stop offset="1" stop-color="{f["face"][2]}"/></radialGradient>
-  <linearGradient id="{uid}cut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{cut}" stop-opacity="{1 if f.get("inlay") else .92}"/><stop offset="1" stop-color="{cut}" stop-opacity="{.82 if f.get("inlay") else 1}"/></linearGradient>
+  <linearGradient id="{uid}cut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{f["cut"]}" stop-opacity="{1 if f.get("inlay") else .92}"/><stop offset="1" stop-color="{f["cut"]}" stop-opacity="{.82 if f.get("inlay") else 1}"/></linearGradient>
   <radialGradient id="{uid}sh" cx=".3" cy=".15" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <filter id="{uid}ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2D2A2E" flood-opacity=".28"/></filter>
   <filter id="{uid}in" x="-10%" y="-10%" width="120%" height="120%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="3"/><feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="inner"/>
     <feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="inner" operator="in"/><feComposite in2="SourceGraphic" operator="over"/>
   </filter>
-  <clipPath id="{uid}clip"><path d="{S(.84)}"/></clipPath>
+  <clipPath id="{uid}clip"><path d="{S_(.84)}"/></clipPath>
+  {masks}
 </defs>
-<g filter="url(#{uid}ds)"><path d="{S(1)}" fill="url(#{uid}bz)"/></g>
-<path d="{S(1)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
-<path d="{S(.92)}" fill="url(#{uid}bv)"/>
-<path d="{S(.84)}" fill="url(#{uid}fc)" filter="url(#{uid}in)"/>
-<g clip-path="url(#{uid}clip)">{engrave}<ellipse cx="96" cy="70" rx="120" ry="78" fill="url(#{uid}sh)" transform="rotate(-24 96 70)"/></g>
-<path d="{S(.84)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
-{tab}
+<g filter="url(#{uid}ds)"><path d="{S_(1)}" fill="url(#{uid}bz)"/></g>
+<path d="{S_(1)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+<path d="{S_(.92)}" fill="url(#{uid}bv)"/>
+<path d="{S_(.84)}" fill="url(#{uid}fc)" filter="url(#{uid}in)"/>
+<g clip-path="url(#{uid}clip)">{motif}<ellipse cx="96" cy="70" rx="120" ry="78" fill="url(#{uid}sh)" transform="rotate(-24 96 70)"/></g>
+<path d="{S_(.84)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+{plaque}
 </svg>
 '''
 
-BADGES = {
-    # Live Classes — circle, rose gold, engraved numerals
-    'first-class':        ('circle',   'rose-gold',  lambda: numeral_path('1', 96, 120, 122)),
-    'classes-10':         ('circle',   'rose-gold',  lambda: numeral_path('10', 86, 120, 122)),
-    'classes-25':         ('circle',   'rose-gold',  lambda: numeral_path('25', 86, 120, 122)),
-    'classes-50':         ('circle',   'rose-gold',  lambda: numeral_path('50', 86, 120, 122)),
-    # The Lab System — hexagon, gunmetal with champagne inlay
-    'lab-movement-complete': ('hexagon', 'gunmetal', lambda: glyph_flask(120, 122, 1.25)),
-    # Consistency — rounded square, champagne; repeatable (count tab)
-    'weekly-goal':        ('squircle', 'champagne',  lambda: glyph_check(120, 124, 1.35)),
-    # Coaching — shield, antique gold with plum enamel and gold inlay
-    'coaching-5-sessions': ('shield',  'antique',    lambda: numeral_path('5', 92, 120, 112)),
-    'coaching-3-months':  ('shield',   'antique',    lambda: numeral_path('3', 80, 120, 104) + pips(3, 120, 158)),
-    # Birthday — star rosette, pearl rose
-    'birthday':           ('star',     'pearl-rose', lambda: glyph_cake(120, 124, 1.15)),
-}
-# Repeat counts (×8) are drawn by the page, not baked into the art
-COUNTS = {}
+for name, ink in {'rose-gold': '#6E3D31', 'gunmetal': '#3A373D', 'champagne': '#6E562A', 'antique': '#5A3F1B', 'pearl-rose': '#8A5252', 'satin': '#777'}.items():
+    FINISH[name]['plaque_ink'] = ink
 
-for bid, (shape, finish, motif) in BADGES.items():
+# id: (shape, finish, glyph, engraved number on the plaque, glyph scale)
+BADGES = {
+    # Live Classes — the athlete's journey (extends: 500 = trophy)
+    'first-class':  ('circle', 'rose-gold', g_starting_blocks, '1', 1.0),
+    'classes-10':   ('circle', 'rose-gold', g_running_shoe, '10', 1.0),
+    'classes-25':   ('circle', 'rose-gold', g_stopwatch, '25', .98),
+    'classes-50':   ('circle', 'rose-gold', g_podium, '50', 1.0),
+    'classes-100':  ('circle', 'rose-gold', g_torch, '100', .95),
+    'classes-200':  ('circle', 'rose-gold', g_laurel, '200', .98),
+    'classes-500':  ('circle', 'rose-gold', g_trophy, '500', .98),
+    # The Lab System — one glyph per Lab
+    'lab-movement-complete':  ('hexagon', 'gunmetal', g_motion_arc, None, 1.15),
+    'lab-sculpt-complete':    ('hexagon', 'gunmetal', g_muscle, None, 1.12),
+    'lab-strength-complete':  ('hexagon', 'gunmetal', g_kettlebell, None, 1.12),
+    'lab-metabolic-complete': ('hexagon', 'gunmetal', g_flame_hr, None, 1.12),
+    # Consistency
+    'weekly-goal':  ('squircle', 'champagne', g_check, None, 1.25),
+    # Coaching — the summit journey
+    'coaching-first-session': ('shield', 'antique', g_key, '1', .98),
+    'coaching-first-week':    ('shield', 'antique', g_compass, None, 1.1),
+    'coaching-first-month':   ('shield', 'antique', g_path, None, 1.1),
+    'coaching-5-sessions':    ('shield', 'antique', g_mountain, '5', .98),
+    'coaching-3-months':      ('shield', 'antique', g_summit_flag, None, 1.1),
+    'coaching-10-sessions':   ('shield', 'antique', g_sunrise, '10', .95),
+    # Birthday
+    'birthday':     ('star', 'pearl-rose', g_cake, None, 1.0),
+}
+
+for old in os.listdir(OUT):
+    if old.endswith('.svg'):
+        os.remove(os.path.join(OUT, old))
+for bid, (shape, finish, glyph, number, scale) in BADGES.items():
+    cy = 98 if number else 116
     with open(os.path.join(OUT, f'{bid}.svg'), 'w') as fh:
-        fh.write(medal(bid, shape, finish, motif(), COUNTS.get(bid)))
-    print('wrote', bid)
+        fh.write(medal(bid, shape, finish, glyph, number, scale, cy))
+print(len(BADGES), 'badges written')

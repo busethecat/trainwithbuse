@@ -218,7 +218,19 @@ button { font-family: inherit; cursor: pointer; }
 /* ============================================================
    MEDALLION BOARD
    ============================================================ */
-.medal-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-top: 28px; }
+.medal-board { display: grid; gap: 22px; margin-top: 28px; }
+.story { background: var(--warm-white); border-radius: 24px; padding: 22px 22px 18px; box-shadow: var(--shadow); }
+.story-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.story-h b { font-family: 'Cormorant Garamond'; font-size: 24px; font-weight: 500; }
+.story-h span { font-size: 12px; color: var(--ink-soft); }
+.story-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; align-items: flex-start; }
+.story-item { flex: none; width: 150px; text-align: center; position: relative; }
+.story-item + .story-item::before { content: '›'; position: absolute; left: -13px; top: 54px; color: var(--gold-deep); font-size: 18px; }
+.story-item h5 { font-weight: 500; font-size: 13px; margin-top: 8px; }
+.story-item p { font-size: 11.5px; color: var(--ink-soft); line-height: 1.35; }
+.story-item .minis { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px; }
+.story-item code { display: block; font-size: 9.5px; color: var(--gold-deep); margin-top: 4px; word-break: break-all; }
+.story-item.future { opacity: .55; }
 .medal-card { background: var(--warm-white); border-radius: 24px; padding: 26px 18px 20px; text-align: center; box-shadow: var(--shadow); }
 .medal-card .sizes { display: flex; gap: 16px; justify-content: center; align-items: flex-end; margin: 16px 0 12px; }
 .medal-card .sizes span { display: block; font-size: 10px; color: var(--ink-soft); letter-spacing: 1px; margin-top: 6px; }
@@ -299,6 +311,18 @@ button { font-family: inherit; cursor: pointer; }
 .pub p { font-size: 13.5px; color: var(--charcoal-2); margin-top: 8px; }
 .pub label { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin-top: 14px; }
 .pub .field { margin-top: 6px; border: 1.5px solid rgba(232,180,184,.4); border-radius: 12px; padding: 12px 14px; font-size: 15px; background: #fff; color: var(--charcoal); }
+.pub .radio { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #fff; font-size: 14px; }
+.pub .radio i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--charcoal-2); flex: none; margin-top: 1px; }
+.pub .radio.on { border-color: var(--charcoal); }
+.pub .radio.on i { border: 5.5px solid var(--charcoal); }
+.pub .radio small { display: block; font-size: 12px; color: var(--ink-soft); }
+.pub textarea.field { width: 100%; min-height: 84px; font-family: inherit; resize: none; }
+.pub .req { color: var(--rose-dark); }
+.decl { background: #fff; border: 1px solid var(--line-2); border-radius: 14px; padding: 16px; margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--charcoal-2); }
+.decl h4 { font-weight: 500; font-size: 13.5px; color: var(--charcoal); margin-bottom: 8px; }
+.decl dl { display: grid; grid-template-columns: 116px 1fr; gap: 4px 10px; }
+.decl dt { color: var(--ink-soft); }
+.pub .ghost-btn { width: 100%; margin-top: 12px; border: 1.5px solid var(--charcoal); background: #fff; border-radius: 16px; padding: 15px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--charcoal); }
 .pub .big-btn { width: 100%; margin-top: 20px; border: none; border-radius: 16px; padding: 17px; background: var(--charcoal); color: var(--cream); font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; }
 
 /* emails */
@@ -359,14 +383,14 @@ button { font-family: inherit; cursor: pointer; }
 <!-- 2 MEDALLIONS -->
 <section class="pv-section" id="medallions">
   <div class="pv-kicker">2 · Badge medallions v2</div>
-  <h2 class="pv-h">A silhouette per category, real metal, readable on a watch.</h2>
-  <p class="pv-note">Each category has its own outline and finish, so a badge is recognisable at 40 px before you can read it. Numerals are engraved lining figures (Cormorant, converted to outlines — no font needed); other badges carry a raised or inlaid glyph, never a line icon. Every badge is a separate file, <code>badges/&lt;badge-id&gt;.svg</code>; the 3D renders replace these files one-to-one (PNG or SVG), nothing else changes. Repeat counts (“×8”) are drawn by the app on top, never baked into the art.</p>
+  <h2 class="pv-h">Every category tells one story.</h2>
+  <p class="pv-note">Silhouette + finish say the category; a sport object says the milestone. The number sits on a small engraved plate on the lower rim (readable at 64 px, allowed to vanish at 40 px). Every badge is a separate file, <code>badges/&lt;badge-id&gt;.svg</code> — the 3D renders replace them one-to-one. Repeat counts (“×8”) are drawn by the app, never baked into the art.</p>
   <div class="cats">
-    <div><b>Live Classes</b>Circle · rose gold · engraved numerals</div>
-    <div><b>The Lab System</b>Hexagon · gunmetal · champagne inlay</div>
-    <div><b>Consistency</b>Rounded square · champagne gold · raised check</div>
-    <div><b>Coaching</b>Shield · antique gold, plum enamel · gold inlay</div>
-    <div><b>Birthday</b>Ten-point rosette · pearl rose · engraved cake</div>
+    <div><b>Live Classes · the athlete's journey</b>Circle · rose gold · starting blocks → shoe → stopwatch → podium → torch → laurel → trophy</div>
+    <div><b>The Lab System · one per Lab</b>Hexagon · gunmetal with champagne inlay · motion arc, muscle contours, kettlebell, flame + heart rate</div>
+    <div><b>Coaching · the summit journey</b>Shield · antique gold on plum · key → compass → path → mountain → summit flag → sunrise</div>
+    <div><b>Consistency</b>Rounded square · champagne · raised check (repeatable)</div>
+    <div><b>Birthday</b>Ten-point rosette · pearl rose · cake (hidden until earned)</div>
   </div>
   <div class="medal-board" id="medalBoard"></div>
 </section>
@@ -432,9 +456,9 @@ button { font-family: inherit; cursor: pointer; }
 <section class="pv-section" id="cancel312k">
   <div class="pv-kicker">5 · Public cancellation page (§312k BGB, logged out)</div>
   <h2 class="pv-h">„Verträge hier kündigen“ — reachable from every page footer.</h2>
-  <p class="pv-note">Works without logging in. The member is matched on the server by email; the response never reveals whether an email has an account (same confirmation either way, details go by email). EN/TR versions follow the same steps.</p>
+  <p class="pv-note">Works without logging in. Step 1 asks for the type: ordentlich (end of the paid period) or außerordentlich (with a required reason). Step 3 shows the full declaration with date and time, to save or print, in addition to the email. The member is matched on the server; the page never reveals whether an email has an account. EN/TR versions follow the same steps.</p>
   <div class="pv-controls" id="pubCtl"><span>Step</span>
-    <button class="pv-pill on" data-v="1">1 Form</button><button class="pv-pill" data-v="2">2 Confirm</button><button class="pv-pill" data-v="3">3 Done</button>
+    <button class="pv-pill on" data-v="1">1 Form · ordentlich</button><button class="pv-pill" data-v="1x">1 Form · außerordentlich</button><button class="pv-pill" data-v="2">2 Confirm</button><button class="pv-pill" data-v="3">3 Done</button>
   </div>
   <div class="pv-row"><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="pubScroll"></div></div></div></div>
 </section>
@@ -525,30 +549,33 @@ function ringed(id, size, value, opts = {}) {
     ${badgeImg(id, size, { locked: true })}</span>`;
 }
 
-/* ---------- 2 medallion board ---------- */
-const BOARD = [
-  ['first-class', 'Live Classes', '1 Class', 'First live class joined.'],
-  ['classes-25', 'Live Classes', '25 Classes', '25 live classes joined.'],
-  ['lab-movement-complete', 'The Lab System', 'Movement Lab Complete', 'Every lesson of the Movement Lab.'],
-  ['weekly-goal', 'Consistency', 'Weekly Goal', 'Weekly goal met — repeatable, count shown by the app.', 'count'],
-  ['coaching-5-sessions', 'Coaching', '5 Sessions', 'Five 1:1 coaching sessions completed.'],
-  ['coaching-3-months', 'Coaching', '3 Months', 'Coaching sessions across three months.'],
-  ['birthday', 'Birthday', 'Birthday', 'Hidden until earned.'],
+/* ---------- 2 medallion board: every badge of each category as a sequence ---------- */
+const STORIES = [
+  { name: 'Live Classes', note: 'classes joined — the athlete’s journey', items: [
+    ['first-class', '1 Class', 'Starting blocks'], ['classes-10', '10 Classes', 'Running shoe'], ['classes-25', '25 Classes', 'Stopwatch'],
+    ['classes-50', '50 Classes', 'Podium'], ['classes-100', '100 Classes', 'Torch'], ['classes-200', '200 Classes', 'Laurel wreath'],
+    ['classes-500', '500 Classes', 'Trophy · how the story extends', true]] },
+  { name: 'The Lab System', note: 'one badge per completed Lab', items: [
+    ['lab-movement-complete', 'Movement Lab', 'Motion arc / joint angle'], ['lab-sculpt-complete', 'Sculpt Lab', 'Muscle contours'],
+    ['lab-strength-complete', 'Strength Lab', 'Kettlebell'], ['lab-metabolic-complete', 'Metabolic Lab', 'Flame + heart-rate line']] },
+  { name: 'Coaching', note: 'completed 1:1 sessions — the summit journey', items: [
+    ['coaching-first-session', 'First session', 'Key'], ['coaching-first-week', 'First week', 'Compass'], ['coaching-first-month', 'First month', 'Path'],
+    ['coaching-5-sessions', '5 sessions', 'Mountain'], ['coaching-3-months', '3 months', 'Summit flag'], ['coaching-10-sessions', '10 sessions', 'Sunrise over the summit']] },
+  { name: 'Consistency & Birthday', note: 'repeatable · hidden until earned', items: [
+    ['weekly-goal', 'Weekly Goal', 'Check · count drawn by the app', false, 'count'], ['birthday', 'Birthday', 'Cake · hidden until earned']] },
 ];
-document.getElementById('medalBoard').innerHTML = BOARD.map(([id, cat, name, crit, c]) => {
-  const count = c ? ME.stats.goal_weeks_met : null;
-  return `<div class="medal-card"><div class="cat">${cat}</div>
-    ${badgeImg(id, 240, { count })}
-    <div class="sizes">
-      <div>${badgeImg(id, 64, { count })}<span>64 px</span></div>
-      <div><div class="watch">${badgeImg(id, 40)}</div><span>40 px · watch</span></div>
-      <div>${badgeImg(id, 40, { locked: true })}<span>locked</span></div>
-    </div>
-    <h4>${name}</h4><p>${crit}</p><p><code>badges/${id}.svg</code></p></div>`;
-}).join('') + `<div class="medal-card"><div class="cat">Next badge · progress ring</div>
-    ${ringed('classes-50', 200, ME.badges.next.current / ME.badges.next.target)}
-    <div class="sizes"><div>${ringed('classes-50', 52, ME.badges.next.current / ME.badges.next.target)}<span>64 px</span></div></div>
-    <h4>50 Classes</h4><p>${ME.badges.next.current} of 50 · ${ME.badges.next.remaining} more to your 50th</p><p><code>badges/classes-50.svg</code></p></div>`;
+document.getElementById('medalBoard').innerHTML = STORIES.map(s => `<div class="story">
+  <div class="story-h"><b>${s.name}</b><span>${s.note} · 120 / 64 / 40 px</span></div>
+  <div class="story-row">${s.items.map(([id, name, glyph, future, c]) => `<div class="story-item ${future ? 'future' : ''}">
+    ${badgeImg(id, 120, { count: c ? ME.stats.goal_weeks_met : null })}
+    <div class="minis">${badgeImg(id, 64)}<span class="watch" style="width:52px;height:60px;border-radius:16px">${badgeImg(id, 40)}</span></div>
+    <h5>${name}</h5><p>${glyph}</p><code>${id}.svg</code></div>`).join('')}</div></div>`).join('') + `
+  <div class="story"><div class="story-h"><b>States</b><span>locked and next-badge ring use the same files</span></div>
+    <div class="story-row">
+      <div class="story-item">${badgeImg('classes-100', 120, { locked: true })}<h5>Locked</h5><p>grey + faded, CSS only</p></div>
+      <div class="story-item">${ringed('classes-50', 96, ME.badges.next.current / ME.badges.next.target)}<h5>Next badge</h5><p>${ME.badges.next.current} of 50 · ${ME.badges.next.remaining} to go</p></div>
+      <div class="story-item">${badgeImg('weekly-goal', 120, { count: ME.stats.goal_weeks_met })}<h5>Repeatable</h5><p>×${ME.stats.goal_weeks_met} drawn by the app</p></div>
+    </div></div>`;
 
 /* ============================================================
    1 DASHBOARD
@@ -775,18 +802,34 @@ renderMs();
    5 PUBLIC §312k PAGE (DE shown)
    ============================================================ */
 function renderPub(step) {
-  const done = step === '3', confirm = step === '2';
-  document.getElementById('pubScroll').innerHTML = `<div class="pub"><div class="pub-logo">BUSE</div>
-    ${done ? `<h2>Deine Kündigung ist eingegangen.</h2><p>Wir haben dir soeben eine Bestätigung per E-Mail geschickt — mit Datum, Uhrzeit und dem Tag, an dem deine Mitgliedschaft endet.</p><p>Keine E-Mail bekommen? Schau im Spam-Ordner nach oder schreib an hello@trainwithbuse.com.</p>`
-    : confirm ? `<h2>Bitte bestätige deine Kündigung.</h2>
-      <p><b>Name:</b> Mia Test<br><b>E-Mail:</b> mia@example.com<br><b>Vertrag:</b> Live Classes (Mitgliedschaft)<br><b>Kündigung zum:</b> nächstmöglichen Zeitpunkt (Ende des bezahlten Zeitraums)</p>
-      <button class="big-btn">Jetzt kündigen</button><p style="font-size:12px">Du erhältst sofort eine Bestätigung per E-Mail.</p>`
-    : `<h2>Mitgliedschaft hier kündigen</h2><p>Kündige deine Mitgliedschaft ohne Login. Sie endet zum Ende des bereits bezahlten Zeitraums.</p>
+  const extra = step === '1x';
+  const decl = (kind, reason) => `<div class="decl"><h4>Kündigungserklärung</h4><dl>
+      <dt>Eingegangen am</dt><dd>24.03.2027 um 14:32 Uhr (Berlin)</dd>
+      <dt>Name</dt><dd>Mia Test</dd><dt>E-Mail</dt><dd>mia@example.com</dd>
+      <dt>Vertrag</dt><dd>Live Classes · Mitgliedschaft (monatlich)</dd>
+      <dt>Art</dt><dd>${kind}</dd>${reason ? `<dt>Grund</dt><dd>${reason}</dd>` : ''}
+      <dt>Wirksam zum</dt><dd>Ende des bezahlten Zeitraums (${ME.membership.ends_on})</dd>
+      <dt>Referenz</dt><dd>K-2027-03-24-7F3A</dd></dl></div>`;
+  let body;
+  if (step === '3') {
+    body = `<h2>Deine Kündigung ist eingegangen.</h2><p>Hier ist deine Kündigungserklärung. Eine Bestätigung mit denselben Angaben haben wir dir zusätzlich per E-Mail geschickt.</p>
+      ${decl('Ordentliche Kündigung')}<button class="ghost-btn">Speichern / Drucken</button>
+      <p style="font-size:12px">Keine E-Mail bekommen? Schau im Spam-Ordner nach oder schreib an hello@trainwithbuse.com.</p>`;
+  } else if (step === '2') {
+    body = `<h2>Bitte bestätige deine Kündigung.</h2>${decl('Ordentliche Kündigung').replace('<dt>Eingegangen am</dt><dd>24.03.2027 um 14:32 Uhr (Berlin)</dd>', '')}
+      <button class="big-btn">Jetzt kündigen</button><p style="font-size:12px">Du erhältst sofort eine Bestätigung per E-Mail und kannst die Erklärung speichern oder drucken.</p>`;
+  } else {
+    body = `<h2>Mitgliedschaft hier kündigen</h2><p>Kündige deine Mitgliedschaft ohne Login.</p>
       <label>Name</label><div class="field">Mia Test</div>
       <label>E-Mail-Adresse deines Kontos</label><div class="field">mia@example.com</div>
       <label>Vertrag</label><div class="field">Live Classes (Mitgliedschaft) ▾</div>
-      <label>Kündigung zum</label><div class="field">Nächstmöglicher Zeitpunkt</div>
-      <button class="big-btn">Weiter</button>`}</div>`;
+      <label>Art der Kündigung</label>
+      <div class="radio ${extra ? '' : 'on'}"><i></i><div>Ordentliche Kündigung<small>zum Ende des bezahlten Zeitraums</small></div></div>
+      <div class="radio ${extra ? 'on' : ''}"><i></i><div>Außerordentliche Kündigung<small>aus wichtigem Grund, mit Begründung</small></div></div>
+      ${extra ? `<label>Kündigungsgrund <span class="req">*</span></label><textarea class="field" placeholder="Bitte beschreibe den wichtigen Grund"></textarea>` : ''}
+      <button class="big-btn">Weiter</button>`;
+  }
+  document.getElementById('pubScroll').innerHTML = `<div class="pub"><div class="pub-logo">BUSE</div>${body}</div>`;
 }
 bindPills('pubCtl', renderPub); renderPub('1');
 
