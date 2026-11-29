@@ -40,8 +40,8 @@ const COUPON_COACHING = 'BDAY20-COACHING';
 // Our prices — keep in sync with workers/stripe-webhook/worker.js (PRICES)
 const OUR_PRICES = {
   'price_1TghDGCzMFNh06fGU4EKPKSB': 'Live Classes – Founding Member (monthly)',
-  'REPLACE_WITH_PRICE_ID_FOUNDING_ANNUAL_499': 'Live Classes – Founding Member (12 months)',
-  'REPLACE_WITH_PRICE_ID_REGULAR_ANNUAL_899': 'Live Classes (12 months)',
+  'price_1UhA5ICzMFNh06fGg4JmpzUh': 'Live Classes – Founding Member (12 months)',
+  'price_1UhA5qCzMFNh06fGGVXE8Q4W': 'Live Classes (12 months)',
   'price_1TggzlCzMFNh06fG00cN0NGK': 'Movement Lab',
   'price_1Tgh21CzMFNh06fGFohUgMWf': 'Sculpt Lab',
   'price_1Tgh2ZCzMFNh06fGuC0uglF1': 'Strength Lab',

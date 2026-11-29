@@ -38,9 +38,9 @@
 const PRICES = {
   // Live Classes – Founding Member
   'price_1TghDGCzMFNh06fGU4EKPKSB': { kind: 'classes', plan: 'founding', interval: 'month' },       // €59 / month
-  'REPLACE_WITH_PRICE_ID_FOUNDING_ANNUAL_499': { kind: 'classes', plan: 'founding', interval: 'year' },  // €499 one-off (buy.stripe.com/aFa4gy49j2Jm5W4cn01kA0r)
+  'price_1UhA5ICzMFNh06fGg4JmpzUh': { kind: 'classes', plan: 'founding', interval: 'year' },  // €499 one-off (buy.stripe.com/aFa4gy49j2Jm5W4cn01kA0r)
   // Live Classes (regular)
-  'REPLACE_WITH_PRICE_ID_REGULAR_ANNUAL_899': { kind: 'classes', plan: 'standard', interval: 'year' },   // €899 one-off (buy.stripe.com/00waEWdJT97KgAI3Qu1kA0s)
+  'price_1UhA5qCzMFNh06fGGVXE8Q4W': { kind: 'classes', plan: 'standard', interval: 'year' },   // €899 one-off (buy.stripe.com/00waEWdJT97KgAI3Qu1kA0s)
   // The Lab System
   'price_1TggzlCzMFNh06fG00cN0NGK': { kind: 'lab', course: 'movement' },
   'price_1Tgh21CzMFNh06fGFohUgMWf': { kind: 'lab', course: 'sculpt' },
