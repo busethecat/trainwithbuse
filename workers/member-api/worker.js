@@ -1,4 +1,4 @@
-// Member API — v1.2
+// Member API — v1.3
 // Source of truth: workers/member-api/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
@@ -12,8 +12,10 @@
 // Scheduled (cron "0 * * * *", hourly):
 //   completed coaching sessions → activity; birthday gifts (Stripe) + badge; birthday emails
 //   at 18:00 Berlin to members who didn't open the dashboard; annual renewal offers at 09:00
-//   Berlin; Mondays 08:00 Berlin a check-in digest to Buse (flagged members only, none = no
-//   email); retry anything left in the outbox.
+//   Berlin; Mondays 08:00 Berlin a check-in digest to Buse (flagged members only, counts and
+//   flags, no notes; none = no email) and the weekly review emails to members (no health
+//   values); 03:00 Berlin the retention job (health data 24 months after the last entry);
+//   retry anything left in the outbox.
 //
 // Required environment variables (Cloudflare → Worker → Settings → Variables and Secrets):
 //   SUPABASE_URL           https://<project>.supabase.co, no trailing slash
@@ -341,7 +343,24 @@ const REASONS = {
   tr: { no_time: 'Şu an zamanım yok', price: 'Fiyat', not_expected: 'Beklediğim gibi değildi', other: 'Başka bir sebep' },
 };
 
+const HABIT_NAMES = {
+  en: { breathe3: 'Breathe', checkin_daily: 'Check-ins', sleep7: '7+ h sleep', mobility10: '10 min mobility', custom: 'Your habit' },
+  de: { breathe3: 'Atmen', checkin_daily: 'Check-ins', sleep7: '7+ Std. Schlaf', mobility10: '10 Min. Mobility', custom: 'Deine Gewohnheit' },
+  tr: { breathe3: 'Nefes', checkin_daily: 'Check-in', sleep7: '7+ saat uyku', mobility10: '10 dk mobilite', custom: 'Alışkanlığın' },
+};
+const habitLine = lang => h => `${h.key === 'custom' && h.text ? h.text : HABIT_NAMES[lang][h.key] || h.key}: ${h.done ?? 0} / ${h.target ?? 7}`;
 const COPY = {
+  review: {
+    en: { subject: 'Your weekly review is ready', h: n => `Your weekly review is ready${n ? ', ' + n : ''}.`, p: 'A quick look at your week — the details are waiting in your dashboard.',
+          sessions: (d, g) => `${d} of ${g} sessions`, met: 'goal met', below: 'every session counts', habitsK: 'Habits', badgesK: 'Badges earned', btn: 'See my weekly review →',
+          privacy: 'For your privacy, sleep, energy and stress values stay in your dashboard and are never sent by email.', why: 'You get this email every Monday.', off: 'Turn off weekly review emails', habit: habitLine('en') },
+    de: { subject: 'Dein Wochenrückblick ist da', h: n => `Dein Wochenrückblick ist da${n ? ', ' + n : ''}.`, p: 'Ein kurzer Blick auf deine Woche — die Details warten in deinem Dashboard.',
+          sessions: (d, g) => `${d} von ${g} Einheiten`, met: 'Ziel erreicht', below: 'jede Einheit zählt', habitsK: 'Gewohnheiten', badgesK: 'Verdiente Abzeichen', btn: 'Zum Wochenrückblick →',
+          privacy: 'Zum Schutz deiner Privatsphäre bleiben Schlaf-, Energie- und Stresswerte im Dashboard und werden nie per E-Mail verschickt.', why: 'Du bekommst diese E-Mail jeden Montag.', off: 'Wochenrückblick-E-Mails abbestellen', habit: habitLine('de') },
+    tr: { subject: 'Haftalık özetin hazır', h: n => `Haftalık özetin hazır${n ? ', ' + n : ''}.`, p: 'Haftana kısa bir bakış — ayrıntılar panelinde seni bekliyor.',
+          sessions: (d, g) => `${g} seanstan ${d}`, met: 'hedefe ulaştın', below: 'her seans sayılır', habitsK: 'Alışkanlıklar', badgesK: 'Kazanılan rozetler', btn: 'Haftalık özetimi gör →',
+          privacy: 'Gizliliğin için uyku, enerji ve stres değerlerin panelinde kalır, asla e-postayla gönderilmez.', why: 'Bu e-postayı her pazartesi alırsın.', off: 'Haftalık özet e-postalarını kapat', habit: habitLine('tr') },
+  },
   badge: {
     en: { subject: 'Congratulations, you earned a new badge!', lead: (n, b) => `Congratulations, ${n} — you earned a new badge: <b>${b}</b>.`, again: k => `That's the ${ordinal(k)} time. Consistency beats intensity.`, btn: 'See your badge →', why: 'You get this email when you earn a badge.', off: 'Turn off badge emails' },
     de: { subject: 'Glückwunsch, du hast ein neues Abzeichen verdient!', lead: (n, b) => `Glückwunsch, ${n} — du hast ein neues Abzeichen verdient: <b>${b}</b>.`, again: k => `Schon zum ${k}. Mal. Beständigkeit schlägt Intensität.`, btn: 'Zu deinem Abzeichen →', why: 'Du bekommst diese E-Mail, wenn du ein Abzeichen verdienst.', off: 'Abzeichen-E-Mails abbestellen' },
@@ -433,7 +452,7 @@ async function sendEmail(env, to, subject, html, replyTo) {
 }
 
 async function profileFor(env, userId) {
-  const rows = await sbGet(env, `user_profiles?user_id=eq.${userId}&select=email,first_name,lang,email_prefs_token,badge_emails,birthday_emails`);
+  const rows = await sbGet(env, `user_profiles?user_id=eq.${userId}&select=email,first_name,lang,email_prefs_token,badge_emails,birthday_emails,review_emails`);
   return rows[0] || null;
 }
 
@@ -518,17 +537,36 @@ async function handleOutboxItem(env, item) {
       return 'sent';
     }
     case 'email_checkin_digest': {
-      // For Buse only: members whose energy was ≤ 2 or soreness ≥ 4 two weeks in a row
+      // For Buse only: flagged members (weekly averages of the daily check-in: energy ≤ 2,
+      // stress ≥ 4, soreness ≥ 4 or sleep quality ≤ 2, two weeks in a row). Counts and flags
+      // only — never note text, never cycle data.
       const members = Array.isArray(p.members) ? p.members : [];
       if (!members.length) return 'skipped (nobody flagged)';
-      const cell = (v, bad) => `<td style="padding:4px 10px 4px 0;font-size:13px;${bad ? 'color:#B0413E;font-weight:bold;' : 'color:#2D2A2E;'}">${v ?? '–'}</td>`;
-      const blocks = members.map(m => `<div style="margin:0 0 20px;"><div style="font-size:15px;color:#2D2A2E;margin-bottom:4px;"><b>${escapeHtml(m.name || m.email)}</b>${m.name ? ` <span style="color:#9A9297;">${escapeHtml(m.email)}</span>` : ''}</div>
-        <table cellpadding="0" cellspacing="0"><tr><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Week</td><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Energy</td><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Soreness</td><td style="padding:4px 10px 4px 0;font-size:11px;color:#9A9297;">Motivation</td></tr>
-        ${(m.weeks || []).slice(0, 3).map(w => `<tr><td style="padding:4px 10px 4px 0;font-size:13px;color:#9A9297;">${escapeHtml(w.week)}</td>${cell(w.energy, w.energy != null && w.energy <= 2)}${cell(w.soreness, w.soreness != null && w.soreness >= 4)}${cell(w.motivation, false)}</tr>`).join('')}</table></div>`).join('');
+      const REASON = { energy: 'low energy', stress: 'high stress', soreness: 'high soreness', sleep: 'poor sleep' };
+      const blocks = members.map(m => `<div style="margin:0 0 16px;padding:12px 14px;border:1px solid #EEE6DD;border-radius:12px;">
+        <div style="font-size:15px;color:#2D2A2E;"><b>${escapeHtml(m.name || m.email)}</b>${m.name ? ` <span style="color:#9A9297;">${escapeHtml(m.email)}</span>` : ''}</div>
+        <div style="font-size:13px;color:#B0413E;margin-top:4px;">${(m.reasons || []).map(r => escapeHtml(REASON[r] || r)).join(' · ')}</div>
+        <div style="font-size:12px;color:#9A9297;margin-top:4px;">Check-ins: ${(m.counts || []).map(c => `${escapeHtml(c.week)} ${Number(c.n) || 0}`).join(' · ')}</div></div>`).join('');
       const html = emailShell(`<div style="font-size:18px;margin-bottom:6px;color:#2D2A2E;">Check-ins: ${members.length} ${members.length === 1 ? 'member' : 'members'} to look at</div>`
-        + P('Energy ≤ 2 or soreness ≥ 4 two weeks in a row (latest check-in per week, newest first).')
+        + P('Weekly averages two weeks in a row (at least 3 check-ins a week). Details and shared notes are in the admin page.')
         + blocks + BTN('Open check-ins', `${SITE}/admin.html#checkins`), 'member-api · weekly check-in digest · health data, do not forward');
       await sendEmail(env, ADMIN_EMAIL, `Check-ins: ${members.length} ${members.length === 1 ? 'member' : 'members'} to look at`, html);
+      return 'sent';
+    }
+    case 'email_weekly_review': {
+      // Members: "your weekly review is ready" — sessions vs goal, habits, badges. No health values.
+      const prof = await profileFor(env, item.user_id);
+      if (!prof?.email || prof.review_emails === false) return 'skipped (opted out)';
+      const lang = langOf(prof.lang), c = COPY.review[lang], r = p.review || {};
+      const habits = (r.habits || []).map(h => `<li style="margin:4px 0;">${escapeHtml(c.habit(h))}</li>`).join('');
+      const badges = (r.badges || []).map(b => escapeHtml(b.name?.[lang] || b.name?.en || b.id)).join(', ');
+      const html = emailShell(H(c.h(escapeHtml(prof.first_name || ''))) + P(c.p, true)
+        + P(`<b>${c.sessions(r.sessions ?? 0, r.goal ?? 0)}</b> — ${r.goal_met ? c.met : c.below}`, true)
+        + (habits ? `<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A88B50;margin-top:6px;">${c.habitsK}</div><ul style="font-size:14px;color:#4A4548;margin:6px 0 14px 18px;padding:0;">${habits}</ul>` : '')
+        + (badges ? P(`${c.badgesK}: ${badges}`) : '')
+        + BTN(c.btn, `${SITE}/dashboard.html#today`) + P(c.privacy) + P(SIGN[lang]),
+        `${c.why} <a href="${SITE}/email.html?a=optout&k=review&t=${prof.email_prefs_token}&lang=${lang}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`);
+      await sendEmail(env, prof.email, c.subject, html);
       return 'sent';
     }
     case 'email_admin_notice': {
@@ -662,16 +700,27 @@ async function runHourly(env) {
     }
   }
 
-  // Mondays 08:00 Berlin: check-in digest for Buse, flagged members only (none flagged = no email)
+  // Mondays 08:00 Berlin: check-in digest for Buse (flagged only, counts and flags, no notes)
+  // and the weekly review emails for members (no health values)
   if (hour === 8 && new Date(`${today}T12:00:00Z`).getUTCDay() === 1) {
     const overview = (await sbRpc(env, 'checkin_overview', { p_weeks: 8 })) || [];
-    const flagged = overview.filter(m => m.flagged_now)
-      .map(m => ({ name: m.name, email: m.email, weeks: (m.weeks || []).slice(0, 3).map(w => ({ week: w.week, energy: w.energy, soreness: w.soreness, motivation: w.motivation })) }));
+    const flagged = overview.filter(m => m.flagged_now).map(m => ({
+      name: m.name, email: m.email, reasons: m.reasons_now || [],
+      counts: (m.weeks || []).slice(0, 2).map(w => ({ week: w.week, n: w.n })) }));
     log.push(`check-in digest: ${flagged.length} flagged`);
     if (flagged.length) {
       await sbInsert(env, 'outbox', [{ kind: 'email_checkin_digest', payload: { members: flagged }, dedupe_key: `checkin-digest:${today}` }], 'dedupe_key');
     }
+    const due = (await sbRpc(env, 'due_weekly_reviews')) || [];
+    const rows = due.map(r => ({ kind: 'email_weekly_review', user_id: r.user_id,
+      payload: { review: { week: r.review?.week, sessions: r.review?.sessions, goal: r.review?.goal, goal_met: r.review?.goal_met, habits: r.review?.habits, badges: r.review?.badges } },
+      dedupe_key: `review:${r.user_id}:${r.review?.week}` }));
+    for (let i = 0; i < rows.length; i += 100) await sbInsert(env, 'outbox', rows.slice(i, i + 100), 'dedupe_key');
+    log.push(`weekly reviews queued: ${rows.length}`);
   }
+
+  // 03:00 Berlin: retention — check-in, sleep, journal and cycle data 24 months after the last entry
+  if (hour === 3) log.push(`health data purged for ${await sbRpc(env, 'purge_old_health_data')} member(s)`);
 
   // Anything not sent yet (webhook missed, earlier failure) — oldest first
   const pending = await sbGet(env, `outbox?done_at=is.null&attempts=lt.5&select=id&order=created_at.asc&limit=50`);

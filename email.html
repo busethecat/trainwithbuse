@@ -24,7 +24,7 @@ a.btn { display: inline-block; margin-top: 22px; background: var(--twb-charcoal)
 <div class="card"><div class="logo">BUSE</div><h1 id="h">…</h1><p id="p"></p><a class="btn" id="b" href="index.html" hidden></a></div>
 <script src="config.js"></script>
 <script>
-// One page for the links in our emails: ?a=optout (badge / birthday emails),
+// One page for the links in our emails: ?a=optout (badge / birthday / weekly review emails),
 // ?a=feedback (one-click "why are you leaving?"), ?a=accept (proposed session time).
 // Each link carries a random token; the database functions accept nothing else.
 (async function () {
@@ -33,17 +33,17 @@ a.btn { display: inline-block; margin-top: 22px; background: var(--twb-charcoal)
   const lang = ['en', 'de', 'tr'].includes(q.get('lang')) ? q.get('lang') : 'en';
   document.documentElement.lang = lang;
   const T = {
-    en: { optoutBadge: 'Badge emails are off.', optoutBirthday: 'Birthday emails are off.', optoutP: 'You can switch them on again any time in your dashboard.',
+    en: { optoutBadge: 'Badge emails are off.', optoutBirthday: 'Birthday emails are off.', optoutReview: 'Weekly review emails are off.', optoutP: 'You can switch them on again any time in your dashboard.',
           thanks: 'Thank you.', thanksP: 'Your answer helps make the classes better. No further emails about it.',
           accepted: 'Your session is confirmed.', acceptedP: (d, t) => `See you on ${d} at ${t} (Berlin time).`,
           already: 'This session is already confirmed.', closed: 'This time is no longer open.', closedP: 'Please reply to the email and Buse will find a time with you.',
           invalid: 'This link is not valid any more.', invalidP: 'If you need help, write to hello@trainwithbuse.com.', dash: 'Go to my dashboard', home: 'Back to the website' },
-    de: { optoutBadge: 'Abzeichen-E-Mails sind abbestellt.', optoutBirthday: 'Geburtstags-E-Mails sind abbestellt.', optoutP: 'Du kannst sie jederzeit in deinem Dashboard wieder einschalten.',
+    de: { optoutBadge: 'Abzeichen-E-Mails sind abbestellt.', optoutBirthday: 'Geburtstags-E-Mails sind abbestellt.', optoutReview: 'Wochenrückblick-E-Mails sind abbestellt.', optoutP: 'Du kannst sie jederzeit in deinem Dashboard wieder einschalten.',
           thanks: 'Danke dir.', thanksP: 'Deine Antwort hilft, die Classes besser zu machen. Dazu kommen keine weiteren E-Mails.',
           accepted: 'Deine Session ist bestätigt.', acceptedP: (d, t) => `Bis zum ${d} um ${t} Uhr (Berliner Zeit).`,
           already: 'Diese Session ist bereits bestätigt.', closed: 'Dieser Termin ist nicht mehr offen.', closedP: 'Antworte einfach auf die E-Mail, dann findet Buse einen Termin mit dir.',
           invalid: 'Dieser Link ist nicht mehr gültig.', invalidP: 'Wenn du Hilfe brauchst, schreib an hello@trainwithbuse.com.', dash: 'Zu meinem Dashboard', home: 'Zur Website' },
-    tr: { optoutBadge: 'Rozet e-postaları kapatıldı.', optoutBirthday: 'Doğum günü e-postaları kapatıldı.', optoutP: 'İstediğin zaman panelinden yeniden açabilirsin.',
+    tr: { optoutBadge: 'Rozet e-postaları kapatıldı.', optoutBirthday: 'Doğum günü e-postaları kapatıldı.', optoutReview: 'Haftalık özet e-postaları kapatıldı.', optoutP: 'İstediğin zaman panelinden yeniden açabilirsin.',
           thanks: 'Teşekkür ederim.', thanksP: 'Cevabın dersleri daha iyi hale getirmeye yardımcı olur. Bununla ilgili başka e-posta gelmeyecek.',
           accepted: 'Seansın onaylandı.', acceptedP: (d, t) => `${d} tarihinde saat ${t}'da (Berlin saati) görüşmek üzere.`,
           already: 'Bu seans zaten onaylandı.', closed: 'Bu saat artık açık değil.', closedP: 'E-postayı yanıtlaman yeterli; Buse seninle bir zaman bulur.',
@@ -67,9 +67,9 @@ a.btn { display: inline-block; margin-top: 22px; background: var(--twb-charcoal)
   if (!/^[0-9a-f-]{36}$/i.test(token)) return show(T.invalid, T.invalidP, 'index.html', T.home);
   try {
     if (action === 'optout') {
-      const kind = q.get('k') === 'birthday' ? 'birthday' : 'badge';
+      const kind = ['birthday', 'review'].includes(q.get('k')) ? q.get('k') : 'badge';
       const ok = await rpc('email_opt_out', { p_token: token, p_kind: kind });
-      return ok ? show(kind === 'birthday' ? T.optoutBirthday : T.optoutBadge, T.optoutP, 'dashboard.html', T.dash) : show(T.invalid, T.invalidP, 'index.html', T.home);
+      return ok ? show(kind === 'birthday' ? T.optoutBirthday : kind === 'review' ? T.optoutReview : T.optoutBadge, T.optoutP, 'dashboard.html', T.dash) : show(T.invalid, T.invalidP, 'index.html', T.home);
     }
     if (action === 'feedback') {
       const ok = await rpc('record_cancellation_feedback', { p_token: token, p_reason: q.get('r') || '' });
