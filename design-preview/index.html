@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN PREVIEW v2 — Train With Buse member dashboard
+   Local file only (excluded from the site build). All numbers come
+   from ONE mock object (ME, below), shaped like /api/me/dashboard.
+   Badge art lives in badges/<badge-id>.svg (swappable).
+   ============================================================ */
+:root {
+  --gold: #C8A96E; --gold-light: #E6D5AA; --gold-deep: #A88B50;
+  --charcoal: #2D2A2E; --charcoal-2: #4A4548; --ink-soft: #6E6670;
+  --rose: #C1848B; --rose-dark: #9B6B6F; --blush: #E8B4B8;
+  --cream: #F0EBE4; --cream-2: #F6F1EB; --warm-white: #FFFAF7;
+  --line: rgba(45,42,46,.08); --line-2: rgba(45,42,46,.14);
+  --green: #5E7D4A;
+  --shadow: 0 1px 2px rgba(45,42,46,.04), 0 8px 24px rgba(45,42,46,.06);
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums; }
+body { font-family: 'Outfit', sans-serif; font-weight: 300; color: var(--charcoal); background: #E9E3DB; line-height: 1.5; }
+h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; font-weight: 500; }
+button { font-family: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ---------- preview chrome ---------- */
+.pv-top { position: sticky; top: 0; z-index: 50; background: rgba(45,42,46,.96); color: var(--cream); }
+.pv-top-inner { max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; overflow-x: auto; }
+.pv-brand { font-family: 'Cormorant Garamond', serif; letter-spacing: 4px; font-size: 18px; white-space: nowrap; }
+.pv-brand small { font-family: 'Outfit'; letter-spacing: 2px; font-size: 10px; color: var(--gold); margin-left: 10px; text-transform: uppercase; }
+.pv-nav { display: flex; gap: 18px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+.pv-nav a { color: rgba(240,235,228,.7); text-decoration: none; }
+.pv-nav a:hover { color: var(--gold-light); }
+.pv-section { max-width: 1320px; margin: 0 auto; padding: 64px 24px 24px; }
+.pv-kicker { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--rose-dark); font-weight: 500; }
+.pv-h { font-size: 40px; margin: 6px 0 8px; }
+.pv-note { font-size: 14px; color: var(--charcoal-2); max-width: 780px; }
+.pv-note code { font-size: 12px; background: rgba(45,42,46,.06); padding: 1px 6px; border-radius: 6px; }
+.pv-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; align-items: center; }
+.pv-controls span { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin-right: 4px; }
+.pv-pill { border: 1px solid var(--line-2); background: #fff; border-radius: 50px; padding: 7px 14px; font-size: 12px; color: var(--charcoal); }
+.pv-pill.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+.pv-row { display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap; margin-top: 28px; }
+.pv-caption { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; }
+.spec { background: var(--warm-white); border-radius: 22px; padding: 24px; box-shadow: var(--shadow); font-size: 13.5px; color: var(--charcoal-2); }
+.spec table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.spec td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.spec td:first-child { width: 128px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--gold-deep); padding-right: 10px; }
+.spec pre { font-size: 11.5px; background: #fff; border-radius: 12px; padding: 14px; overflow: auto; max-height: 420px; margin-top: 10px; color: var(--charcoal-2); }
+
+/* ---------- device frames ---------- */
+.phone { width: 390px; height: 844px; border-radius: 52px; padding: 12px; background: #1C1A1D; box-shadow: 0 30px 80px rgba(45,42,46,.35); flex: none; }
+.phone-screen { width: 100%; height: 100%; border-radius: 41px; overflow: hidden; background: var(--warm-white); position: relative; }
+.phone-scroll { height: 100%; overflow-y: auto; scrollbar-width: none; }
+.phone-scroll::-webkit-scrollbar { display: none; }
+.desk { width: 100%; min-width: 1100px; max-width: 1240px; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(45,42,46,.25); background: var(--warm-white); }
+.desk-bar { height: 34px; background: #EDE7E0; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+.desk-bar i { width: 11px; height: 11px; border-radius: 50%; background: #D9D1C8; display: block; }
+.desk-bar b { flex: 1; text-align: center; font-weight: 400; font-size: 11px; color: var(--ink-soft); }
+
+/* ============================================================
+   BADGE ART (img assets) + overlays
+   ============================================================ */
+.badge { position: relative; display: inline-block; flex: none; line-height: 0; }
+.badge img { width: 100%; height: 100%; display: block; }
+.badge.locked img { filter: grayscale(1) brightness(1.12) contrast(.8); opacity: .5; }
+.badge .count { position: absolute; left: 50%; bottom: -6%; transform: translateX(-50%); line-height: 1; font-weight: 600; color: #3A2F2A;
+  background: linear-gradient(135deg, #F6E7C2, #C8A96E 55%, #A88B50); border: 1px solid rgba(255,255,255,.6); border-radius: 50px; box-shadow: 0 2px 5px rgba(45,42,46,.2); }
+.ringed { position: relative; display: grid; place-items: center; flex: none; }
+.ringed svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dash { --pad: 20px; color: var(--charcoal); }
+.d-top { display: flex; align-items: center; justify-content: space-between; padding: 54px var(--pad) 10px; }
+.d-logo { font-family: 'Cormorant Garamond'; letter-spacing: 5px; font-size: 19px; font-weight: 600; }
+.d-icons { display: flex; gap: 6px; }
+.d-iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; position: relative; }
+.d-iconbtn .dot { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--rose); border: 2px solid #fff; }
+.d-main { padding: 0 var(--pad) 40px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.d-main > *, .col > * { min-width: 0; }
+.card { background: #fff; border-radius: 22px; padding: 20px; box-shadow: var(--shadow); border: 1px solid rgba(45,42,46,.04); }
+.card.dark { background: var(--charcoal); color: var(--cream); border: none; }
+.card-k { font-size: 10.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card.dark .card-k { color: rgba(240,235,228,.55); }
+.card-k a { color: var(--rose-dark); text-decoration: none; letter-spacing: .5px; text-transform: none; font-size: 12px; font-weight: 400; }
+.card.dark .card-k a { color: var(--blush); }
+
+.hello { padding: 6px 2px 4px; }
+.hello-date { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-deep); }
+.hello h1 { font-size: 34px; line-height: 1.1; margin-top: 4px; }
+.hello h1 em { color: var(--rose); font-style: italic; }
+
+/* weekly goal */
+.goal { display: grid; grid-template-columns: 124px 1fr; gap: 18px; align-items: center; }
+.goal-ring { position: relative; width: 124px; height: 124px; }
+.goal-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.goal-num { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.goal-num b { font-family: 'Cormorant Garamond'; font-weight: 500; font-size: 40px; line-height: 1; display: block; }
+.goal-num small { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(240,235,228,.6); }
+.goal h3 { font-size: 22px; margin: 6px 0 4px; font-weight: 500; }
+.goal p { font-size: 13px; color: rgba(240,235,228,.72); }
+.week { display: flex; gap: 6px; margin-top: 12px; }
+.week div { flex: 1; text-align: center; font-size: 10px; color: rgba(240,235,228,.5); }
+.week i { display: block; width: 100%; height: 6px; border-radius: 3px; background: rgba(240,235,228,.12); margin-top: 5px; }
+.week .done i { background: var(--gold); }
+.week .today { color: var(--gold-light); }
+.week .today:not(.done) i { box-shadow: inset 0 0 0 1.5px var(--gold); background: transparent; }
+
+/* next class */
+.next-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 12px 0 4px; }
+.next-format { font-family: 'Cormorant Garamond'; font-size: 34px; line-height: 1; }
+.next-in { font-size: 13px; color: var(--rose-dark); font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+.next-in.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); animation: livepulse 1.6s infinite; }
+@keyframes livepulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+.next-when { font-size: 13px; color: var(--charcoal-2); }
+.join { width: 100%; border: none; border-radius: 18px; padding: 21px; margin-top: 18px; font-size: 14px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 12px; transition: transform .2s var(--ease); }
+.join.is-open { background: var(--charcoal); color: var(--cream); box-shadow: 0 12px 28px rgba(45,42,46,.28); }
+.join.is-open:active { transform: scale(.98); }
+.join.is-wait { background: var(--cream-2); color: var(--ink-soft); cursor: default; }
+.join.is-replay { background: #fff; color: var(--charcoal); border: 1.5px solid var(--line-2); }
+.next-hint { font-size: 12px; color: var(--ink-soft); margin-top: 10px; text-align: center; line-height: 1.5; }
+.next-more { display: flex; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.next-more div { flex: none; font-size: 12px; color: var(--charcoal-2); background: var(--cream-2); border-radius: 12px; padding: 8px 12px; }
+.next-more b { font-weight: 500; color: var(--charcoal); }
+
+/* activity (12 weeks) */
+.act-top { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; }
+.streak b { font-family: 'Cormorant Garamond'; font-size: 44px; font-weight: 500; line-height: 1; color: var(--cream); }
+.streak span { font-size: 12.5px; color: rgba(240,235,228,.7); display: block; margin-top: 2px; }
+.act-total { text-align: right; font-size: 12px; color: rgba(240,235,228,.6); }
+.act-total b { display: block; font-family: 'Cormorant Garamond'; font-size: 26px; font-weight: 500; color: var(--cream); line-height: 1.1; }
+.bars { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 108px; margin-top: 16px; padding-top: 8px; }
+.bars .goal-line { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(230,213,170,.55); }
+.bars .goal-line span { position: absolute; right: 0; top: -15px; font-size: 9.5px; letter-spacing: 1px; color: var(--gold-light); text-transform: uppercase; }
+.bar { border-radius: 6px 6px 3px 3px; background: rgba(193,132,139,.55); min-height: 4px; position: relative; }
+.bar.met { background: linear-gradient(180deg, #E6D5AA, #C8A96E); }
+.bar.now { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rose); }
+.bar.now.met { box-shadow: none; }
+.bar-x { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 6px; font-size: 9.5px; color: rgba(240,235,228,.45); text-align: center; }
+.act-legend { display: flex; gap: 14px; margin-top: 12px; font-size: 11px; color: rgba(240,235,228,.6); }
+.act-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* progress (badges, compact) */
+.prog-next { display: flex; gap: 16px; align-items: center; margin-top: 14px; }
+.prog-next b { font-weight: 500; font-size: 15px; display: block; }
+.prog-next small { font-size: 12.5px; color: var(--ink-soft); }
+.prog-bar { height: 6px; border-radius: 3px; background: var(--cream-2); margin-top: 8px; overflow: hidden; }
+.prog-bar i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+.earned-row { display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); align-items: center; }
+.earned-row .more { margin-left: auto; font-size: 12px; color: var(--rose-dark); white-space: nowrap; }
+
+/* programs + check-in */
+.prog { display: flex; gap: 14px; align-items: center; margin-top: 14px; }
+.prog-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; flex: none; }
+.prog h4 { font-weight: 500; font-size: 15px; }
+.prog p { font-size: 12.5px; color: var(--ink-soft); }
+.prog-go { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; flex: none; background: #fff; }
+.prog-note { font-size: 11px; color: var(--rose-dark); background: rgba(193,132,139,.08); border-radius: 10px; padding: 8px 10px; margin-top: 12px; }
+.ci-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; margin-top: 12px; }
+.ci-row label { font-size: 13px; color: var(--charcoal-2); }
+.ci-scale { display: flex; gap: 6px; }
+.ci-scale button { flex: 1; height: 34px; border-radius: 10px; border: 1px solid var(--line-2); background: #fff; font-size: 13px; color: var(--charcoal-2); }
+.ci-scale button.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+.ci-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--ink-soft); }
+.btn-dark { background: var(--charcoal); color: var(--cream); border: none; border-radius: 50px; padding: 11px 20px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* birthday card */
+.bday { position: relative; overflow: hidden; background: linear-gradient(160deg, #FFF8F2 0%, #F8E8E6 100%); border: 1px solid rgba(200,169,110,.35); }
+.bday-top { display: flex; gap: 14px; align-items: center; }
+.bday h3 { font-size: 26px; line-height: 1.1; }
+.bday h3 em { color: var(--rose); }
+.bday p { font-size: 13.5px; color: var(--charcoal-2); margin-top: 12px; }
+.bday-sign { font-family: 'Cormorant Garamond'; font-style: italic; font-size: 18px; color: var(--rose-dark); margin-top: 6px; }
+.gift { margin-top: 16px; background: #fff; border-radius: 16px; border: 1px dashed rgba(200,169,110,.7); padding: 14px; }
+.gift-k { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-deep); }
+.gift-main { font-size: 15px; font-weight: 500; margin-top: 6px; }
+.gift-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.gift-code b { font-family: ui-monospace, Menlo, monospace; font-size: 18px; letter-spacing: 2px; font-weight: 600; }
+.gift-code button { border: none; background: var(--cream-2); border-radius: 50px; padding: 7px 12px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.gift-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.gift-opts a { text-decoration: none; color: var(--charcoal); background: var(--cream-2); border-radius: 12px; padding: 10px; font-size: 12px; line-height: 1.35; }
+.gift-opts a b { display: block; font-weight: 500; font-size: 13px; }
+.gift-valid { font-size: 11.5px; color: var(--ink-soft); margin-top: 10px; }
+
+/* desktop layout */
+.desk .dash { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 900px; }
+.desk .d-side { background: var(--charcoal); color: var(--cream); padding: 28px 18px; display: flex; flex-direction: column; gap: 4px; }
+.desk .d-side .d-logo { color: var(--cream); margin: 0 10px 28px; }
+.d-side a { display: flex; align-items: center; gap: 12px; color: rgba(240,235,228,.7); text-decoration: none; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; }
+.d-side a.on { background: rgba(240,235,228,.08); color: var(--cream); }
+.d-side .side-sep { height: 1px; background: rgba(240,235,228,.1); margin: 14px 8px; }
+.d-side .side-member { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 12px; }
+.d-side .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--rose); display: grid; place-items: center; font-family: 'Cormorant Garamond'; font-size: 18px; color: #fff; }
+.mobile .d-side { display: none; }
+.desk .d-top { padding: 28px 36px 0; }
+.desk .d-top .d-logo { display: none; }
+.desk .d-main { padding: 18px 36px 40px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+.desk .col { display: grid; gap: 18px; min-width: 0; }
+.mobile .col { display: contents; }
+.desk .hello { padding: 0; }
+.desk .hello h1 { font-size: 40px; }
+.mobile .tabbar { position: sticky; bottom: 0; display: flex; justify-content: space-around; background: rgba(255,250,247,.94); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 10px 6px 26px; }
+.desk .tabbar { display: none; }
+.tabbar a { font-size: 10px; color: var(--ink-soft); text-decoration: none; display: grid; justify-items: center; gap: 3px; }
+.tabbar a.on { color: var(--charcoal); }
+/* mobile order: goal, next class, activity, progress, programs, check-in */
+.mobile .o1 { order: 1; } .mobile .o2 { order: 2; } .mobile .o3 { order: 3; } .mobile .o4 { order: 4; } .mobile .o5 { order: 5; } .mobile .o6 { order: 6; } .mobile .o7 { order: 7; } .mobile .o0 { order: 0; }
+
+/* ============================================================
+   MEDALLION BOARD
+   ============================================================ */
+.medal-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-top: 28px; }
+.medal-card { background: var(--warm-white); border-radius: 24px; padding: 26px 18px 20px; text-align: center; box-shadow: var(--shadow); }
+.medal-card .sizes { display: flex; gap: 16px; justify-content: center; align-items: flex-end; margin: 16px 0 12px; }
+.medal-card .sizes span { display: block; font-size: 10px; color: var(--ink-soft); letter-spacing: 1px; margin-top: 6px; }
+.watch { width: 64px; height: 76px; border-radius: 20px; background: #0E0D0F; display: grid; place-items: center; box-shadow: inset 0 0 0 3px #2A272B; }
+.medal-card h4 { font-family: 'Cormorant Garamond'; font-size: 22px; font-weight: 500; }
+.medal-card .cat { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--rose-dark); margin-bottom: 12px; }
+.medal-card p { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+.medal-card code { font-size: 11px; color: var(--gold-deep); }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 24px; }
+.cats div { background: var(--warm-white); border-radius: 16px; padding: 14px 16px; font-size: 12.5px; color: var(--charcoal-2); box-shadow: var(--shadow); }
+.cats b { display: block; font-weight: 500; color: var(--charcoal); font-size: 14px; }
+
+/* ============================================================
+   UNLOCK
+   ============================================================ */
+.unlock-stage { display: grid; grid-template-columns: 390px 1fr; gap: 40px; align-items: start; margin-top: 28px; }
+.unlock-overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(28,26,29,0); transition: background .35s, backdrop-filter .35s; pointer-events: none; }
+.unlock-overlay.show { background: rgba(28,26,29,.86); backdrop-filter: blur(6px); pointer-events: auto; cursor: pointer; }
+.unlock-inner { text-align: center; color: var(--cream); perspective: 900px; }
+.unlock-medal { width: 220px; height: 220px; margin: 0 auto; position: relative; transform-style: preserve-3d; opacity: 0; }
+.unlock-medal img { width: 100%; height: 100%; display: block; position: relative; }
+.unlock-glow { position: absolute; inset: -60px; border-radius: 50%; background: radial-gradient(circle, rgba(230,213,170,.55) 0%, rgba(200,169,110,.18) 38%, transparent 66%); opacity: 0; }
+.unlock-k, .unlock-name, .unlock-desc, .unlock-skip { opacity: 0; }
+.unlock-k { font-size: 10.5px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold-light); margin-top: 26px; }
+.unlock-name { font-family: 'Cormorant Garamond'; font-size: 32px; margin-top: 6px; }
+.unlock-desc { font-size: 13px; color: rgba(240,235,228,.7); margin-top: 4px; }
+.unlock-skip { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: rgba(240,235,228,.4); margin-top: 28px; }
+.landing { animation: land .6s var(--ease); }
+@keyframes land { 0% { transform: scale(1.35); filter: drop-shadow(0 0 14px rgba(200,169,110,.9)); } 100% { transform: scale(1); filter: none; } }
+
+/* ============================================================
+   MEMBERSHIPS
+   ============================================================ */
+.ms { padding: 54px 20px 40px; }
+.ms-back { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--charcoal-2); margin-bottom: 16px; }
+.ms h2 { font-size: 34px; }
+.ms-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 18px; }
+.plan { background: var(--charcoal); color: var(--cream); border-radius: 22px; padding: 20px; position: relative; overflow: hidden; }
+.plan::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; border: 1px solid rgba(200,169,110,.25); box-shadow: 0 0 0 18px rgba(200,169,110,.05); }
+.plan-k { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-light); }
+.plan h3 { font-size: 28px; font-weight: 500; margin-top: 4px; }
+.plan-price { font-size: 13px; color: rgba(240,235,228,.7); }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; padding: 5px 11px; border-radius: 50px; margin-top: 12px; }
+.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status.active { background: rgba(140,180,110,.16); color: #C9E2B3; }
+.status.ending { background: rgba(230,213,170,.16); color: var(--gold-light); }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(240,235,228,.12); }
+.plan-grid small { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(240,235,228,.5); }
+.plan-grid b { font-weight: 400; font-size: 15px; }
+.ending-note { background: rgba(200,169,110,.12); border: 1px solid rgba(200,169,110,.35); border-radius: 16px; padding: 14px; margin-top: 14px; font-size: 13px; color: var(--charcoal-2); }
+.ending-note b { font-weight: 500; color: var(--charcoal); }
+.ms-actions { display: grid; gap: 10px; margin-top: 14px; }
+.ms-btn { width: 100%; border-radius: 16px; padding: 15px; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--line-2); background: #fff; color: var(--charcoal); }
+.ms-btn.primary { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+.ms-btn.cancel { color: var(--rose-dark); border-color: rgba(155,107,111,.35); }
+.ms-btn small { text-transform: none; letter-spacing: 0; font-size: 11.5px; opacity: .7; }
+.pay { margin-top: 22px; }
+.pay-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.pay-row small { display: block; color: var(--ink-soft); font-size: 11.5px; }
+.pay-row .paid { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--green); background: rgba(94,125,74,.1); padding: 3px 8px; border-radius: 50px; }
+.pay-row a { color: var(--rose-dark); font-size: 12px; text-decoration: none; }
+.sheet { position: absolute; inset: 0; z-index: 30; background: rgba(28,26,29,.45); display: flex; align-items: flex-end; }
+.sheet-in { background: var(--warm-white); width: 100%; border-radius: 26px 26px 0 0; padding: 10px 22px 30px; animation: up .35s var(--ease); }
+@keyframes up { from { transform: translateY(100%); } }
+.sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 16px; }
+.sheet h3 { font-size: 26px; }
+.sheet p { font-size: 13.5px; color: var(--charcoal-2); margin-top: 8px; }
+.sheet ul { margin: 12px 0 14px 18px; font-size: 13px; color: var(--charcoal-2); display: grid; gap: 5px; }
+.reasons { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
+.reasons button { border: 1px solid var(--line-2); background: #fff; border-radius: 50px; padding: 7px 12px; font-size: 12px; color: var(--charcoal-2); }
+.reasons button.on { border-color: var(--charcoal); background: var(--charcoal); color: var(--cream); }
+.sheet .k { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
+
+/* public §312k page */
+.pub { padding: 54px 22px 40px; }
+.pub-logo { font-family: 'Cormorant Garamond'; letter-spacing: 5px; font-size: 19px; font-weight: 600; margin-bottom: 26px; }
+.pub h2 { font-size: 30px; line-height: 1.15; }
+.pub p { font-size: 13.5px; color: var(--charcoal-2); margin-top: 8px; }
+.pub label { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin-top: 14px; }
+.pub .field { margin-top: 6px; border: 1.5px solid rgba(232,180,184,.4); border-radius: 12px; padding: 12px 14px; font-size: 15px; background: #fff; color: var(--charcoal); }
+.pub .big-btn { width: 100%; margin-top: 20px; border: none; border-radius: 16px; padding: 17px; background: var(--charcoal); color: var(--cream); font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* emails */
+.mail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(600px, 1fr)); gap: 28px; margin-top: 28px; }
+.mail-frame { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.mail-head { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--charcoal-2); background: #FBF8F5; }
+.mail-head b { font-weight: 500; color: var(--charcoal); }
+.mail-frame iframe { width: 100%; height: 920px; border: 0; display: block; background: #F5EBE0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="pv-top"><div class="pv-top-inner">
+  <div class="pv-brand">BUSE <small>Design preview · v2</small></div>
+  <nav class="pv-nav">
+    <a href="#dashboard">1 Dashboard</a><a href="#medallions">2 Medallions</a><a href="#unlock">3 Unlock</a>
+    <a href="#memberships">4 Memberships</a><a href="#cancel312k">5 Public cancel page</a><a href="#birthday">6 Birthday</a><a href="#emails">7 Emails</a><a href="#data">8 Data</a>
+  </nav>
+</div></header>
+
+<!-- 1 DASHBOARD -->
+<section class="pv-section" id="dashboard">
+  <div class="pv-kicker">1 · Member dashboard</div>
+  <h2 class="pv-h">This week, the next class, the long view.</h2>
+  <p class="pv-note">Mock member <b>Mia</b>, Live Classes (Founding, monthly), weekly goal 3, today <b>Wednesday 24 March 2027</b> — week 12 since the classes started. Every number on this page (here, in the badge emails, in the memberships screen) is read from one object, <code>ME</code>, shaped like the future <code>/api/me/dashboard</code> response (section 8). Badges are now one compact card; the freed space shows 12 weeks of activity.</p>
+  <div class="pv-controls" id="joinCtl"><span>Join button</span>
+    <button class="pv-pill on" data-v="upcoming">Starts in 2h 14m</button><button class="pv-pill" data-v="open">Live now</button><button class="pv-pill" data-v="closed">Join closed → replay</button>
+  </div>
+  <div class="pv-controls" id="memberCtl"><span>Member</span>
+    <button class="pv-pill on" data-v="class">Classes only</button><button class="pv-pill" data-v="lab">Classes + Lab (after LAB_SALES_OPEN)</button>
+  </div>
+  <div class="pv-controls" id="bdayCtl"><span>Birthday today</span>
+    <button class="pv-pill" data-v="1">Yes</button><button class="pv-pill on" data-v="0">No</button>
+  </div>
+  <div class="pv-row">
+    <div><div class="pv-caption">Mobile · 390 × 844</div>
+      <div class="phone"><div class="phone-screen"><div class="phone-scroll"><div class="dash mobile" data-dash></div></div></div></div></div>
+    <div class="spec" style="flex:1 1 380px;align-self:stretch">
+      <b style="font-weight:500;color:var(--charcoal)">What changed from v1</b>
+      <table>
+        <tr><td>Progress card</td><td>“Next badges” + “Badge collection” merged: one next badge with its ring, one row of earned badges, “All badges”. Badges are the side note, not the headline.</td></tr>
+        <tr><td>Activity</td><td>New charcoal card: 12 weeks of sessions as bars (gold = weekly goal met), dashed goal line, and the streak: <b>weeks in a row with the goal met</b> — a rest day never breaks it.</td></tr>
+        <tr><td>Next class</td><td>Countdown boxes replaced by one line next to the title; the Join button gets the space.</td></tr>
+        <tr><td>Naming</td><td>“Live Classes” everywhere.</td></tr>
+        <tr><td>Hidden badges</td><td>Birthday stays hidden until earned (not shown locked, not counted in “x of y”).</td></tr>
+        <tr><td>Mobile order</td><td>Goal → next class → activity → progress → programs → check-in.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="pv-row"><div style="flex:1 1 100%;min-width:0;"><div class="pv-caption">Desktop · 1240 wide</div>
+    <div class="desk"><div class="desk-bar"><i></i><i></i><i></i><b>trainwithbuse.com/dashboard</b></div><div class="dash" data-dash></div></div></div></div>
+</section>
+
+<!-- 2 MEDALLIONS -->
+<section class="pv-section" id="medallions">
+  <div class="pv-kicker">2 · Badge medallions v2</div>
+  <h2 class="pv-h">A silhouette per category, real metal, readable on a watch.</h2>
+  <p class="pv-note">Each category has its own outline and finish, so a badge is recognisable at 40 px before you can read it. Numerals are engraved lining figures (Cormorant, converted to outlines — no font needed); other badges carry a raised or inlaid glyph, never a line icon. Every badge is a separate file, <code>badges/&lt;badge-id&gt;.svg</code>; the 3D renders replace these files one-to-one (PNG or SVG), nothing else changes. Repeat counts (“×8”) are drawn by the app on top, never baked into the art.</p>
+  <div class="cats">
+    <div><b>Live Classes</b>Circle · rose gold · engraved numerals</div>
+    <div><b>The Lab System</b>Hexagon · gunmetal · champagne inlay</div>
+    <div><b>Consistency</b>Rounded square · champagne gold · raised check</div>
+    <div><b>Coaching</b>Shield · antique gold, plum enamel · gold inlay</div>
+    <div><b>Birthday</b>Ten-point rosette · pearl rose · engraved cake</div>
+  </div>
+  <div class="medal-board" id="medalBoard"></div>
+</section>
+
+<!-- 3 UNLOCK -->
+<section class="pv-section" id="unlock">
+  <div class="pv-kicker">3 · Unlock moment</div>
+  <h2 class="pv-h">2.5 seconds, then it lands in the Progress card.</h2>
+  <p class="pv-note">Replays the moment Mia joined her 25th class (week 9).</p>
+  <div class="pv-controls"><button class="pv-pill on" id="playUnlock">▶ Play unlock</button><button class="pv-pill" id="playUnlockRM">▶ Play with reduced motion</button></div>
+  <div class="unlock-stage">
+    <div class="phone"><div class="phone-screen" id="unlockScreen">
+      <div class="phone-scroll"><div class="dash mobile" style="padding-top:40px;"><div class="d-main" id="unlockCards"></div></div></div>
+      <div class="unlock-overlay" id="unlockOverlay"><div class="unlock-inner">
+        <div class="unlock-medal" id="unlockMedal"><div class="unlock-glow" id="unlockGlow"></div><img src="badges/classes-25.svg" alt=""></div>
+        <div class="unlock-k" id="unlockK">New badge</div>
+        <div class="unlock-name" id="unlockName">25 Classes</div>
+        <div class="unlock-desc" id="unlockDesc">Twenty-five live classes. This is who you are now.</div>
+        <div class="unlock-skip" id="unlockSkip">Tap to continue</div>
+      </div></div>
+    </div></div>
+    <div class="spec">
+      <b style="font-weight:500;color:var(--charcoal)">Timeline</b> (Web Animations API — reused by the iOS app as the same keyframes)
+      <table>
+        <tr><td>0 – 350 ms</td><td>Dark overlay + blur fade in.</td></tr>
+        <tr><td>150 – 1350 ms</td><td>Badge scales 0.55 → 1 and turns once around its vertical axis, settling face-on.</td></tr>
+        <tr><td>900 – 1700 ms</td><td>Soft gold glow swells, then settles to a faint halo.</td></tr>
+        <tr><td>1100 – 1600 ms</td><td>“New badge”, name and one-line reason fade up.</td></tr>
+        <tr><td>2150 – 2500 ms</td><td>Badge shrinks into its place in the Progress card; one gold pulse.</td></tr>
+        <tr><td>tap</td><td>Skips to the landing.</td></tr>
+        <tr><td>reduced motion</td><td>No spin, no flight: 200 ms fade, stays until tapped.</td></tr>
+        <tr><td>several</td><td>Queued; after 3, the rest as “+2 more badges”.</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 4 MEMBERSHIPS -->
+<section class="pv-section" id="memberships">
+  <div class="pv-kicker">4 · My memberships (hamburger menu)</div>
+  <h2 class="pv-h">Plan, dates, payments, one honest cancel button.</h2>
+  <p class="pv-note">Payments and invoices live here now. “Cancel membership” is always visible and only ever ends the membership at the end of the paid period. The end date is the <b>last day of paid access in Berlin time</b> and is the same value everywhere: card, sheet, email (<code>ME.membership.ends_on</code>).</p>
+  <div class="pv-controls" id="msCtl"><span>State</span>
+    <button class="pv-pill on" data-v="active">Active</button><button class="pv-pill" data-v="sheet">Cancel sheet</button><button class="pv-pill" data-v="ending">Cancellation scheduled</button><button class="pv-pill" data-v="de">DE · scheduled</button>
+  </div>
+  <div class="pv-row">
+    <div class="phone"><div class="phone-screen" id="msScreen"><div class="phone-scroll" id="msScroll"></div></div></div>
+    <div class="spec" style="flex:1 1 380px;">
+      <b style="font-weight:500;color:var(--charcoal)">Rules</b>
+      <table>
+        <tr><td>Monthly</td><td>Ends at the end of the paid month (last day = day before the next renewal), simply doesn't renew.</td></tr>
+        <tr><td>Annual</td><td>Exactly 12 months, never renews automatically. A renewal offer email goes out 30 days before the last day.</td></tr>
+        <tr><td>No “cancel now”</td><td>Not in our sheet, not in the Stripe portal (set to “at end of billing period” only).</td></tr>
+        <tr><td>Reason</td><td>Optional chips in the sheet. If none is chosen, the cancellation email offers the one-click reasons instead — never both.</td></tr>
+        <tr><td>Undo</td><td>Until the last day; same price (founding price kept), no new checkout.</td></tr>
+        <tr><td>Manage</td><td>“Manage membership” opens the Stripe Customer Portal (card, invoices).</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 5 PUBLIC CANCEL PAGE -->
+<section class="pv-section" id="cancel312k">
+  <div class="pv-kicker">5 · Public cancellation page (§312k BGB, logged out)</div>
+  <h2 class="pv-h">„Verträge hier kündigen“ — reachable from every page footer.</h2>
+  <p class="pv-note">Works without logging in. The member is matched on the server by email; the response never reveals whether an email has an account (same confirmation either way, details go by email). EN/TR versions follow the same steps.</p>
+  <div class="pv-controls" id="pubCtl"><span>Step</span>
+    <button class="pv-pill on" data-v="1">1 Form</button><button class="pv-pill" data-v="2">2 Confirm</button><button class="pv-pill" data-v="3">3 Done</button>
+  </div>
+  <div class="pv-row"><div class="phone"><div class="phone-screen"><div class="phone-scroll" id="pubScroll"></div></div></div></div>
+</section>
+
+<!-- 6 BIRTHDAY -->
+<section class="pv-section" id="birthday">
+  <div class="pv-kicker">6 · Birthday</div>
+  <h2 class="pv-h">A personal note and a gift for something they don't have yet.</h2>
+  <p class="pv-note">Shown on the dashboard on the day; members who don't log in get the email instead (section 7). The Birthday badge unlocks once. Lab products are never part of a birthday gift.</p>
+  <div class="pv-controls" id="giftCtl"><span>Gift for</span>
+    <button class="pv-pill on" data-v="monthly">Monthly Live Classes</button><button class="pv-pill" data-v="annual">Annual Live Classes</button>
+    <button class="pv-pill" data-v="lab">Lab, no classes</button><button class="pv-pill" data-v="coaching">Coaching, no classes</button><button class="pv-pill" data-v="none">Registered, no purchase</button>
+  </div>
+  <div class="pv-row"><div style="width:390px;max-width:100%" id="bdayStandalone"></div></div>
+</section>
+
+<!-- 7 EMAILS -->
+<section class="pv-section" id="emails">
+  <div class="pv-kicker">7 · Emails</div>
+  <h2 class="pv-h">Same frame as the emails members already get.</h2>
+  <p class="pv-note">Badge images are the same asset files (hosted PNG exports in real emails). Repeatable badges email only at the 1st, 3rd, 6th and 12th time. Every email has an opt-out link; the same switches are in the dashboard profile.</p>
+  <div class="mail-grid" id="mailGrid"></div>
+</section>
+
+<!-- 8 DATA -->
+<section class="pv-section" id="data" style="padding-bottom:80px">
+  <div class="pv-kicker">8 · One source of truth</div>
+  <h2 class="pv-h">The mock <code style="font-size:28px">/api/me/dashboard</code> response.</h2>
+  <p class="pv-note">Everything above is rendered from this object. In step 2 the server computes it (badges, goal, streak, progress from <code>activity_events</code>); the web dashboard and the future iOS / watchOS apps only display it.</p>
+  <div class="spec" style="margin-top:20px"><pre id="meJson"></pre></div>
+</section>
+
+<script>
+/* ============================================================
+   ME — mock of GET /api/me/dashboard (Berlin time, ISO dates)
+   ============================================================ */
+const ME = {
+  member: { first_name: 'Mia', lang: 'en', is_birthday_today: false },
+  today: '2027-03-24',
+  weekly_goal: { goal: 3, done_this_week: 2, days_done: [0, 2], today_index: 2 },
+  activity_12w: [
+    { week: '2027-W01', sessions: 2 }, { week: '2027-W02', sessions: 3 }, { week: '2027-W03', sessions: 3 },
+    { week: '2027-W04', sessions: 1 }, { week: '2027-W05', sessions: 3 }, { week: '2027-W06', sessions: 4 },
+    { week: '2027-W07', sessions: 3 }, { week: '2027-W08', sessions: 2 }, { week: '2027-W09', sessions: 3 },
+    { week: '2027-W10', sessions: 3 }, { week: '2027-W11', sessions: 3 }, { week: '2027-W12', sessions: 2, current: true },
+  ],
+  next_class: { format: 'Strength', starts_at: '2027-03-24T18:00:00+01:00', ends_at: '2027-03-24T18:50:00+01:00',
+                join_opens_at: '17:50', starts_in: '2h 14m', state: 'upcoming' },
+  upcoming: [{ format: 'HIIT', when: 'Mon 18:00' }, { format: 'Mobility', when: 'Mon 19:00' }, { format: 'Pilates', when: 'Wed 07:00' }],
+  badges: {
+    earned: [ { id: 'first-class', name: '1 Class' }, { id: 'classes-10', name: '10 Classes' }, { id: 'classes-25', name: '25 Classes' },
+              { id: 'weekly-goal', name: 'Weekly Goal', count: null /* filled below from activity */ } ],
+    next: { id: 'classes-50', name: '50 Classes', metric: 'classes_attended' },
+    visible_total: 12, // hidden badges (Birthday) not counted until earned
+  },
+  programs: [{ kind: 'classes', name: 'Live Classes', detail: 'Founding · 4 classes a week' }],
+  checkin: { energy: 4, soreness: 2, motivation: 5 },
+  membership: { product: 'Live Classes', plan: 'Founding', interval: 'monthly', price: '€59', status: 'active',
+                started_on: '04.01.2027', next_renewal: '04.04.2027', ends_on: '03.04.2027',
+                payments: [['04.03.2027', '€59.00'], ['04.02.2027', '€59.00'], ['04.01.2027', '€59.00']] },
+  birthday: { gift_valid_until: '07.04.2027' },
+};
+// Derived once, the way the server will: totals, goal weeks, streak, next-badge progress
+(function derive() {
+  const done = ME.activity_12w.filter(w => !w.current);
+  ME.stats = {
+    classes_attended: ME.activity_12w.reduce((a, w) => a + w.sessions, 0),
+    goal_weeks_met: done.filter(w => w.sessions >= ME.weekly_goal.goal).length,
+  };
+  let streak = 0;
+  for (let i = done.length - 1; i >= 0 && done[i].sessions >= ME.weekly_goal.goal; i--) streak++;
+  ME.stats.goal_streak_weeks = streak;
+  ME.badges.earned.find(b => b.id === 'weekly-goal').count = ME.stats.goal_weeks_met;
+  ME.badges.next.current = ME.stats.classes_attended;
+  ME.badges.next.target = 50;
+  ME.badges.next.remaining = 50 - ME.stats.classes_attended;
+})();
+
+/* ---------- badge rendering (assets + overlays) ---------- */
+const badgeImg = (id, size, opts = {}) => `<span class="badge ${opts.locked ? 'locked' : ''} ${opts.cls || ''}" style="width:${size}px;height:${size}px" ${opts.attr || ''}>
+  <img src="badges/${id}.svg" alt="${opts.alt || ''}" width="${size}" height="${size}">
+  ${opts.count ? `<span class="count" style="font-size:${Math.max(9, size * .17)}px;padding:${Math.max(2, size * .035)}px ${Math.max(5, size * .08)}px">×${opts.count}</span>` : ''}</span>`;
+function ringed(id, size, value, opts = {}) {
+  const pad = Math.round(size * .14), outer = size + pad * 2, r = outer / 2 - 3, len = 2 * Math.PI * r;
+  return `<span class="ringed" style="width:${outer}px;height:${outer}px">
+    <svg class="ring" viewBox="0 0 ${outer} ${outer}"><circle cx="${outer/2}" cy="${outer/2}" r="${r}" fill="none" stroke="${opts.track || '#EDE5DC'}" stroke-width="4"/>
+    <circle cx="${outer/2}" cy="${outer/2}" r="${r}" fill="none" stroke="#C8A96E" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(len*value).toFixed(1)} ${len.toFixed(1)}"/></svg>
+    ${badgeImg(id, size, { locked: true })}</span>`;
+}
+
+/* ---------- 2 medallion board ---------- */
+const BOARD = [
+  ['first-class', 'Live Classes', '1 Class', 'First live class joined.'],
+  ['classes-25', 'Live Classes', '25 Classes', '25 live classes joined.'],
+  ['lab-movement-complete', 'The Lab System', 'Movement Lab Complete', 'Every lesson of the Movement Lab.'],
+  ['weekly-goal', 'Consistency', 'Weekly Goal', 'Weekly goal met — repeatable, count shown by the app.', 'count'],
+  ['coaching-5-sessions', 'Coaching', '5 Sessions', 'Five 1:1 coaching sessions completed.'],
+  ['coaching-3-months', 'Coaching', '3 Months', 'Coaching sessions across three months.'],
+  ['birthday', 'Birthday', 'Birthday', 'Hidden until earned.'],
+];
+document.getElementById('medalBoard').innerHTML = BOARD.map(([id, cat, name, crit, c]) => {
+  const count = c ? ME.stats.goal_weeks_met : null;
+  return `<div class="medal-card"><div class="cat">${cat}</div>
+    ${badgeImg(id, 240, { count })}
+    <div class="sizes">
+      <div>${badgeImg(id, 64, { count })}<span>64 px</span></div>
+      <div><div class="watch">${badgeImg(id, 40)}</div><span>40 px · watch</span></div>
+      <div>${badgeImg(id, 40, { locked: true })}<span>locked</span></div>
+    </div>
+    <h4>${name}</h4><p>${crit}</p><p><code>badges/${id}.svg</code></p></div>`;
+}).join('') + `<div class="medal-card"><div class="cat">Next badge · progress ring</div>
+    ${ringed('classes-50', 200, ME.badges.next.current / ME.badges.next.target)}
+    <div class="sizes"><div>${ringed('classes-50', 52, ME.badges.next.current / ME.badges.next.target)}<span>64 px</span></div></div>
+    <h4>50 Classes</h4><p>${ME.badges.next.current} of 50 · ${ME.badges.next.remaining} more to your 50th</p><p><code>badges/classes-50.svg</code></p></div>`;
+
+/* ============================================================
+   1 DASHBOARD
+   ============================================================ */
+const state = { join: 'upcoming', member: 'class', bday: false, gift: 'monthly' };
+const icon = {
+  menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  video: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/></svg>',
+  home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  chart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  card: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>',
+  inbox: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>',
+};
+
+function goalCard() {
+  const { goal, done_this_week: done, days_done, today_index } = ME.weekly_goal;
+  const r = 50, c = 2 * Math.PI * r, gap = 8, seg = c / goal - gap;
+  let arcs = '';
+  for (let i = 0; i < goal; i++) arcs += `<circle cx="62" cy="62" r="${r}" fill="none" stroke-width="10" stroke-linecap="round" stroke="${i < done ? '#C8A96E' : 'rgba(240,235,228,.14)'}" stroke-dasharray="${seg.toFixed(1)} ${(c - seg).toFixed(1)}" stroke-dashoffset="${(-i * (seg + gap)).toFixed(1)}"/>`;
+  const left = goal - done;
+  return `<div class="card dark goal o1"><div class="goal-ring"><svg viewBox="0 0 124 124">${arcs}</svg>
+      <div class="goal-num"><div><b>${done}<span style="font-size:22px;color:rgba(240,235,228,.5)">/${goal}</span></b><small>this week</small></div></div></div>
+    <div><div class="card-k">Weekly goal</div><h3>${left > 0 ? (left === 1 ? 'One more to go' : left + ' more to go') : 'Goal met'}</h3><p>Any class counts. Rest days are part of the plan.</p>
+      <div class="week">${['M','T','W','T','F','S','S'].map((d, i) => `<div class="${days_done.includes(i) ? 'done' : ''} ${i === today_index ? 'today' : ''}">${d}<i></i></div>`).join('')}</div></div></div>`;
+}
+
+function nextClassCard() {
+  const n = ME.next_class, s = state.join;
+  const right = s === 'open' ? '<span class="next-in live">Live now</span>' : s === 'closed' ? '<span class="next-in">Started 18:00</span>' : `<span class="next-in">Starts in ${n.starts_in}</span>`;
+  const btn = s === 'open' ? `<button class="join is-open">${icon.video} Join class</button><div class="next-hint">Opens Zoom · counts towards your week</div>`
+    : s === 'closed' ? `<button class="join is-replay">Watch the replay ${icon.arrow}</button><div class="next-hint">Joining closes 15 minutes after the start — coming in late means missing the warm-up, which raises the risk of injury. The recording stays up for 24 hours.</div>`
+    : `<button class="join is-wait" disabled>Join opens at ${n.join_opens_at}</button><div class="next-hint">10 minutes before the start · Berlin time</div>`;
+  return `<div class="card o2"><div class="card-k">Next live class</div>
+    <div class="next-head"><div class="next-format">${n.format}</div>${right}</div>
+    <div class="next-when">Today, Wednesday 24 March · 18:00 – 18:50</div>${btn}
+    <div class="next-more">${ME.upcoming.map(u => `<div><b>${u.format}</b> · ${u.when}</div>`).join('')}</div></div>`;
+}
+
+function activityCard() {
+  const max = Math.max(4, ...ME.activity_12w.map(w => w.sessions)), goal = ME.weekly_goal.goal;
+  const bars = ME.activity_12w.map(w => `<div class="bar ${w.sessions >= goal ? 'met' : ''} ${w.current ? 'now' : ''}" style="height:${(w.sessions / max * 100).toFixed(0)}%" title="${w.week}: ${w.sessions}"></div>`).join('');
+  return `<div class="card dark o3"><div class="card-k">Last 12 weeks <a>Details</a></div>
+    <div class="act-top"><div class="streak"><b>${ME.stats.goal_streak_weeks}</b><span>weeks in a row with your goal met</span></div>
+      <div class="act-total"><b>${ME.stats.classes_attended}</b>classes in total</div></div>
+    <div class="bars"><div class="goal-line" style="bottom:${(goal / max * 100).toFixed(0)}%"><span>Goal ${goal}</span></div>${bars}</div>
+    <div class="bar-x">${ME.activity_12w.map((w, i) => `<span>${i === 11 ? 'now' : (i % 2 ? '' : 'W' + (i + 1))}</span>`).join('')}</div>
+    <div class="act-legend"><span><i style="background:#C8A96E"></i>goal met (${ME.stats.goal_weeks_met} weeks)</span><span><i style="background:rgba(193,132,139,.55)"></i>below goal</span></div></div>`;
+}
+
+function progressCard(id) {
+  const nb = ME.badges.next, earned = ME.badges.earned;
+  return `<div class="card o4" ${id ? `id="${id}"` : ''}><div class="card-k">Progress <a>All badges · ${earned.length} of ${ME.badges.visible_total}</a></div>
+    <div class="prog-next">${ringed(nb.id, 56, nb.current / nb.target)}
+      <div style="flex:1"><b>${nb.name}</b><small>${nb.remaining} more classes to your 50th</small>
+        <div class="prog-bar"><i style="width:${(nb.current / nb.target * 100).toFixed(0)}%"></i></div></div></div>
+    <div class="earned-row">${earned.map(b => badgeImg(b.id, 40, { count: b.count, alt: b.name, attr: `title="${b.name}"` })).join('')}<span class="more">See all ›</span></div></div>`;
+}
+
+function programsCard() {
+  const live = `<div class="prog"><div class="prog-icon" style="background:rgba(193,132,139,.12);color:#9B6B6F">${icon.video}</div><div><h4>Live Classes</h4><p>Founding · 4 classes a week</p></div><div class="prog-go">${icon.arrow}</div></div>`;
+  const lab = `<div class="prog"><div class="prog-icon" style="background:#2D2A2E;color:#D9BF86">${icon.chart}</div><div><h4>Movement Lab · Foundation</h4><p>Lesson 5 of 12 · next: Hip control</p></div><div class="prog-go">${icon.arrow}</div></div>`;
+  return `<div class="card o5"><div class="card-k">My programs</div>${live}${state.member === 'lab' ? lab : '<div class="prog-note">Preview note: Lab cards and “Start your first Lab” stay hidden for class-only members while LAB_SALES_OPEN is false.</div>'}</div>`;
+}
+
+function checkinCard() {
+  const row = (label, on) => `<div class="ci-row"><label>${label}</label><div class="ci-scale">${[1,2,3,4,5].map(n => `<button class="${n === on ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
+  return `<div class="card o6"><div class="card-k">Weekly check-in <a>Week 12</a></div>${row('Energy', ME.checkin.energy)}${row('Soreness', ME.checkin.soreness)}${row('Motivation', ME.checkin.motivation)}
+    <div class="ci-foot"><span>Takes 10 seconds · only Buse sees it</span><button class="btn-dark">Save</button></div></div>`;
+}
+
+const GIFTS = {
+  monthly:  { main: '20% off your next month of Live Classes', how: 'Applied automatically to your payment on ' + ME.membership.next_renewal + ' — nothing to do.', code: null, opts: [] },
+  annual:   { main: '20% off a 1:1 Online Coaching session', how: 'Use this code at checkout.', code: 'MIA-BDAY-7K2Q', opts: ['<b>1:1 Online Coaching</b>one session'] },
+  lab:      { main: '20% off one month of Live Classes or one coaching session', how: 'Use this code at checkout.', code: 'MIA-BDAY-7K2Q', opts: ['<b>Live Classes</b>one month', '<b>1:1 Online Coaching</b>one session'] },
+  coaching: { main: '20% off one month of Live Classes', how: 'Use this code at checkout.', code: 'MIA-BDAY-7K2Q', opts: ['<b>Live Classes</b>one month'] },
+  none:     { main: '20% off one month of Live Classes or one coaching session', how: 'Use this code at checkout.', code: 'MIA-BDAY-7K2Q', opts: ['<b>Live Classes</b>one month', '<b>1:1 Online Coaching</b>one session'] },
+};
+function bdayCard(cls = '') {
+  const g = GIFTS[state.gift];
+  return `<div class="card bday ${cls}"><div class="bday-top">${badgeImg('birthday', 64)}
+      <div><div class="card-k" style="color:#A88B50">Today</div><h3>Happy birthday, <em>${ME.member.first_name}.</em></h3></div></div>
+    <p>Another year of showing up for yourself. I'm proud of every class you've joined — enjoy today, and take the rest day if you want it. That counts too.</p><div class="bday-sign">— Buse</div>
+    <div class="gift"><div class="gift-k">Your birthday gift</div><div class="gift-main">${g.main}</div>
+      ${g.code ? `<div class="gift-code"><b>${g.code}</b><button>Copy</button></div>` : ''}
+      ${g.opts.length > 1 ? `<div class="gift-opts">${g.opts.map(o => `<a>${o}</a>`).join('')}</div>` : ''}
+      <div class="gift-valid">${g.how}${g.code ? ` One use · valid until ${ME.birthday.gift_valid_until}.` : ''}</div></div></div>`;
+}
+
+function renderDash() {
+  document.querySelectorAll('[data-dash]').forEach(el => {
+    const mobile = el.classList.contains('mobile');
+    el.innerHTML = `
+      <aside class="d-side"><div class="d-logo">BUSE</div>
+        <a class="on">${icon.home} Today</a><a>${icon.cal} Live classes</a><a>${icon.chart} Progress</a><a>${icon.inbox} Inbox</a>
+        <div class="side-sep"></div><a>${icon.card} My memberships</a><a>${icon.user} Profile</a>
+        <div class="side-member"><div class="avatar">M</div><div style="font-size:12.5px">Mia Test<br><span style="color:rgba(240,235,228,.5)">Founding member</span></div></div></aside>
+      <div>
+        <div class="d-top"><div class="d-logo">BUSE</div><div class="d-icons"><button class="d-iconbtn">${icon.bell}<span class="dot"></span></button>${mobile ? `<button class="d-iconbtn">${icon.menu}</button>` : ''}</div></div>
+        <div class="d-main">
+          <div class="col">
+            <div class="hello o0"><div class="hello-date">Wednesday · 24 March</div><h1>Good evening, <em>${ME.member.first_name}.</em></h1></div>
+            ${state.bday ? bdayCard('o0') : ''}${goalCard()}${nextClassCard()}${mobile ? '' : checkinCard()}
+          </div>
+          <div class="col">${activityCard()}${progressCard()}${programsCard()}${mobile ? checkinCard() : ''}</div>
+        </div>
+        <nav class="tabbar"><a class="on">${icon.home}Today</a><a>${icon.cal}Classes</a><a>${icon.chart}Progress</a><a>${icon.user}Me</a></nav>
+      </div>`;
+  });
+  document.getElementById('bdayStandalone').innerHTML = bdayCard();
+  renderMails();
+}
+
+function bindPills(ctlId, fn) {
+  document.querySelectorAll(`#${ctlId} .pv-pill`).forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll(`#${ctlId} .pv-pill`).forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); fn(b.dataset.v);
+  }));
+}
+bindPills('joinCtl', v => { state.join = v; renderDash(); });
+bindPills('memberCtl', v => { state.member = v; renderDash(); });
+bindPills('bdayCtl', v => { state.bday = v === '1'; renderDash(); });
+bindPills('giftCtl', v => { state.gift = v; renderDash(); });
+
+/* ============================================================
+   3 UNLOCK DEMO (moment of the 25th class)
+   ============================================================ */
+function renderUnlockCards(landed) {
+  const earned = [['first-class', '1 Class'], ['classes-10', '10 Classes'], ['weekly-goal', 'Weekly Goal', 5]];
+  document.getElementById('unlockCards').innerHTML = `<div class="card"><div class="card-k">Progress <a>All badges</a></div>
+    <div class="prog-next">${ringed('classes-25', 56, landed ? 1 : 24 / 25)}<div style="flex:1"><b>25 Classes</b><small>${landed ? 'Earned today' : '1 more class to your 25th'}</small><div class="prog-bar"><i style="width:${landed ? 100 : 96}%"></i></div></div></div>
+    <div class="earned-row">${earned.map(([id, n, c]) => badgeImg(id, 40, { count: c, alt: n })).join('')}
+      ${landed ? badgeImg('classes-25', 40, { cls: 'landing', attr: 'id="slotNew"' }) : '<span id="slotNew" style="width:40px;height:40px;border-radius:50%;border:1.5px dashed #D9CFC4;display:inline-block"></span>'}<span class="more">See all ›</span></div></div>`;
+}
+renderUnlockCards(false);
+let unlockAnims = [], unlockTimer = null, unlocking = false, reducedRun = false;
+const unlockTexts = () => ['unlockK', 'unlockName', 'unlockDesc', 'unlockSkip'].map(id => document.getElementById(id));
+function playUnlock(reduced) {
+  if (unlocking) return;
+  unlocking = true; reducedRun = reduced;
+  renderUnlockCards(false);
+  const ov = document.getElementById('unlockOverlay'), medal = document.getElementById('unlockMedal'), glow = document.getElementById('unlockGlow');
+  ov.classList.add('show'); unlockAnims = [];
+  if (reduced) {
+    unlockAnims.push(medal.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'forwards' }));
+    unlockTexts().forEach(t => unlockAnims.push(t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'forwards' })));
+    glow.style.opacity = .35;
+    return;
+  }
+  unlockAnims.push(medal.animate([{ transform: 'scale(.55) rotateY(0deg)', opacity: 0 }, { transform: 'scale(.9) rotateY(240deg)', opacity: 1, offset: .55 }, { transform: 'scale(1) rotateY(360deg)', opacity: 1 }],
+    { duration: 1200, delay: 150, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }));
+  unlockAnims.push(glow.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .6 }, { opacity: .45, transform: 'scale(1)' }], { duration: 800, delay: 900, easing: 'ease-out', fill: 'forwards' }));
+  unlockTexts().forEach((t, i) => unlockAnims.push(t.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 1100 + i * 90, easing: 'ease-out', fill: 'forwards' })));
+  unlockTimer = setTimeout(land, 2150);
+}
+function land() {
+  clearTimeout(unlockTimer);
+  if (!unlocking) return;
+  const ov = document.getElementById('unlockOverlay'), medal = document.getElementById('unlockMedal'), glow = document.getElementById('unlockGlow');
+  const slot = document.getElementById('slotNew').getBoundingClientRect(), from = medal.getBoundingClientRect();
+  const dx = slot.left + slot.width / 2 - (from.left + from.width / 2), dy = slot.top + slot.height / 2 - (from.top + from.height / 2);
+  unlockAnims.forEach(a => a.finish());
+  const finish = () => {
+    ov.classList.remove('show');
+    [...unlockTexts(), medal, glow].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    glow.style.opacity = ''; unlocking = false;
+    renderUnlockCards(true);
+  };
+  if (reducedRun || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+  unlockTexts().forEach(t => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }));
+  medal.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${40 / 220})`, opacity: 1 }], { duration: 350, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).onfinish = finish;
+}
+document.getElementById('unlockOverlay').addEventListener('click', land);
+document.getElementById('playUnlock').addEventListener('click', () => playUnlock(window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+document.getElementById('playUnlockRM').addEventListener('click', () => playUnlock(true));
+
+/* ============================================================
+   4 MEMBERSHIPS
+   ============================================================ */
+const M = ME.membership;
+const MS_COPY = {
+  en: { back: 'Menu', title: 'My memberships', sub: 'Plan, renewal and payments.', tier: `Founding member · ${M.price} / month`, active: 'Active', ending: `Ends on ${M.ends_on}`,
+        started: 'Started', next: 'Next renewal', endsOn: 'Last day', manage: 'Manage membership', manageSub: 'card, invoices', cancel: 'Cancel membership', undo: 'Undo cancellation', undoSub: 'same price',
+        endNote: `<b>Your membership ends on ${M.ends_on}.</b> You can join every class until then and won't be charged again. Changed your mind? Undo any time before that date.`,
+        pay: 'Payments & invoices', paid: 'Paid', inv: 'Invoice', sheetT: 'Cancel your membership?', sheetP: `It ends on <b>${M.ends_on}</b>, the last day you've already paid for. Nothing stops today:`,
+        sheetL: [`Join every class until ${M.ends_on}.`, "You won't be charged again.", 'Undo any time until then — your founding price stays.'],
+        why: 'Why are you leaving? (optional)', reasons: ['No time right now', 'The price', 'Not what I expected', 'Something else'], sheetBtn: 'Cancel at end of period', keep: 'Keep my membership' },
+  de: { back: 'Menü', title: 'Meine Mitgliedschaften', sub: 'Tarif, Verlängerung und Zahlungen.', tier: 'Founding Member · 59 € / Monat', active: 'Aktiv', ending: `Endet am ${M.ends_on}`,
+        started: 'Seit', next: 'Nächste Verlängerung', endsOn: 'Letzter Tag', manage: 'Mitgliedschaft verwalten', manageSub: 'Karte, Rechnungen', cancel: 'Mitgliedschaft hier kündigen', undo: 'Kündigung zurücknehmen', undoSub: 'gleicher Preis',
+        endNote: `<b>Deine Mitgliedschaft endet am ${M.ends_on}.</b> Bis dahin kannst du alle Kurse besuchen, danach wird nichts mehr abgebucht. Du kannst die Kündigung bis dahin jederzeit zurücknehmen.`,
+        pay: 'Zahlungen & Rechnungen', paid: 'Bezahlt', inv: 'Rechnung' },
+};
+let msState = 'active', reasonPicked = null;
+function renderMs() {
+  const de = msState === 'de', c = MS_COPY[de ? 'de' : 'en'], ending = msState === 'ending' || de;
+  document.getElementById('msScroll').innerHTML = `<div class="ms">
+    <div class="ms-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>${c.back}</div>
+    <h2>${c.title}</h2><div class="ms-sub">${c.sub}</div>
+    <div class="plan"><div class="plan-k">${de ? 'Live-Kurse' : 'Live classes'}</div><h3>${M.product}</h3><div class="plan-price">${c.tier}</div>
+      <span class="status ${ending ? 'ending' : 'active'}">${ending ? c.ending : c.active}</span>
+      <div class="plan-grid"><div><small>${c.started}</small><b>${M.started_on}</b></div><div><small>${ending ? c.endsOn : c.next}</small><b>${ending ? M.ends_on : M.next_renewal}</b></div></div></div>
+    ${ending ? `<div class="ending-note">${c.endNote}</div>` : ''}
+    <div class="ms-actions">${ending ? `<button class="ms-btn primary">${c.undo} <small>${c.undoSub}</small></button>` : ''}
+      <button class="ms-btn">${c.manage} <small>${c.manageSub} ↗</small></button>
+      ${ending ? '' : `<button class="ms-btn cancel">${c.cancel} <small>›</small></button>`}</div>
+    <div class="pay"><div class="card-k" style="margin-bottom:4px">${c.pay}</div>
+      ${M.payments.map(([d, a]) => `<div class="pay-row"><div>${d}<small>${M.product} · ${a}</small></div><span class="paid">${c.paid}</span><a>${c.inv} ↓</a></div>`).join('')}</div></div>`;
+  const old = document.querySelector('#msScreen .sheet'); if (old) old.remove();
+  if (msState === 'sheet') {
+    document.getElementById('msScreen').insertAdjacentHTML('beforeend', `<div class="sheet"><div class="sheet-in"><div class="sheet-grip"></div>
+      <h3>${c.sheetT}</h3><p>${c.sheetP}</p><ul>${c.sheetL.map(l => `<li>${l}</li>`).join('')}</ul>
+      <div class="k">${c.why}</div><div class="reasons">${c.reasons.map(r => `<button class="${r === reasonPicked ? 'on' : ''}">${r}</button>`).join('')}</div>
+      <div style="display:grid;gap:10px"><button class="ms-btn cancel" style="justify-content:center">${c.sheetBtn}</button><button class="ms-btn primary" style="justify-content:center">${c.keep}</button></div></div></div>`);
+    document.querySelectorAll('#msScreen .reasons button').forEach(b => b.addEventListener('click', () => { reasonPicked = reasonPicked === b.textContent ? null : b.textContent; renderMs(); }));
+  }
+}
+bindPills('msCtl', v => { msState = v; renderMs(); });
+renderMs();
+
+/* ============================================================
+   5 PUBLIC §312k PAGE (DE shown)
+   ============================================================ */
+function renderPub(step) {
+  const done = step === '3', confirm = step === '2';
+  document.getElementById('pubScroll').innerHTML = `<div class="pub"><div class="pub-logo">BUSE</div>
+    ${done ? `<h2>Deine Kündigung ist eingegangen.</h2><p>Wir haben dir soeben eine Bestätigung per E-Mail geschickt — mit Datum, Uhrzeit und dem Tag, an dem deine Mitgliedschaft endet.</p><p>Keine E-Mail bekommen? Schau im Spam-Ordner nach oder schreib an hello@trainwithbuse.com.</p>`
+    : confirm ? `<h2>Bitte bestätige deine Kündigung.</h2>
+      <p><b>Name:</b> Mia Test<br><b>E-Mail:</b> mia@example.com<br><b>Vertrag:</b> Live Classes (Mitgliedschaft)<br><b>Kündigung zum:</b> nächstmöglichen Zeitpunkt (Ende des bezahlten Zeitraums)</p>
+      <button class="big-btn">Jetzt kündigen</button><p style="font-size:12px">Du erhältst sofort eine Bestätigung per E-Mail.</p>`
+    : `<h2>Mitgliedschaft hier kündigen</h2><p>Kündige deine Mitgliedschaft ohne Login. Sie endet zum Ende des bereits bezahlten Zeitraums.</p>
+      <label>Name</label><div class="field">Mia Test</div>
+      <label>E-Mail-Adresse deines Kontos</label><div class="field">mia@example.com</div>
+      <label>Vertrag</label><div class="field">Live Classes (Mitgliedschaft) ▾</div>
+      <label>Kündigung zum</label><div class="field">Nächstmöglicher Zeitpunkt</div>
+      <button class="big-btn">Weiter</button>`}</div>`;
+}
+bindPills('pubCtl', renderPub); renderPub('1');
+
+/* ============================================================
+   7 EMAILS
+   ============================================================ */
+const shell = (inner, footer) => `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="font-family:Arial,sans-serif;background:#F5EBE0;padding:32px 16px;margin:0;">
+<table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:20px;overflow:hidden;margin:0 auto;">
+  <tr><td style="background:#2D2A2E;padding:24px 32px;"><div style="font-family:Georgia,serif;font-size:20px;color:#FDF6F0;letter-spacing:3px;font-weight:600;">BUSE</div></td></tr>
+  <tr><td style="padding:36px 32px 32px;">${inner}</td></tr>
+  <tr><td style="padding:16px 32px;border-top:1px solid #F5EBE0;font-size:11px;color:#9A9297;line-height:1.6;">${footer}</td></tr>
+</table></body></html>`;
+const p = (t, center) => `<p style="font-size:14px;color:#4A4548;line-height:1.7;margin:0 0 16px;${center ? 'text-align:center;' : ''}">${t}</p>`;
+const btn = (t, outline) => `<div style="text-align:center;margin:26px 0;"><a style="display:inline-block;padding:14px 30px;${outline ? 'background:#fff;color:#2D2A2E;border:1.5px solid #2D2A2E;' : 'background:#2D2A2E;color:#FDF6F0;'}font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border-radius:50px;">${t}</a></div>`;
+const h = t => `<div style="font-family:Georgia,serif;font-size:27px;color:#2D2A2E;line-height:1.25;margin-bottom:18px;text-align:center;">${t}</div>`;
+const img = id => `<div style="text-align:center;margin:4px 0 18px;"><img src="badges/${id}.svg" width="180" height="180" alt=""></div>`;
+
+function renderMails() {
+  const nb = ME.badges.next, name = ME.member.first_name, g = GIFTS[state.gift];
+  const EMAILS = [
+    { label: 'Badge earned · EN', subject: 'Congratulations, you earned a new badge!', html: shell(img('classes-25') + h('25 Classes') +
+        p(`Congratulations, ${name} — you earned a new badge! Twenty-five live classes: this isn't a phase any more, it's who you are. Thank you for showing up.`, true) +
+        `<div style="text-align:center;font-size:12px;color:#9B6B6F;letter-spacing:1px;">Next up: <b>50 Classes</b></div>` + btn('See your badge →') + p('Warmly,<br>Buse', true),
+        'You get this email when you earn a badge. <a style="color:#9B6B6F">Turn off badge emails</a> · Train With Buse · hello@trainwithbuse.com') },
+    { label: 'Badge earned · TR (repeatable: 3rd time)', subject: 'Tebrikler, yeni bir rozet kazandın!', html: shell(img('weekly-goal') + h('Haftalık Hedef · 3. kez') +
+        p(`Tebrikler ${name}, yeni bir rozet kazandın! Haftalık hedefini üçüncü kez tamamladın. İstikrar, yoğunluktan her zaman daha değerlidir.`, true) +
+        btn('Rozetini gör →') + p('Sevgiler,<br>Buse', true),
+        'Bu e-postayı bir rozet kazandığında alıyorsun (tekrarlanan rozetlerde yalnızca 1., 3., 6. ve 12. seferde). <a style="color:#9B6B6F">Rozet e-postalarını kapat</a> · Train With Buse · hello@trainwithbuse.com') },
+    { label: 'Cancellation · EN (no reason given in the sheet)', subject: `Your membership ends on ${M.ends_on}`, html: shell(h(`We're sorry to see you go, ${name}.`) +
+        p(`Your cancellation is confirmed. Your Live Classes membership <b>ends on ${M.ends_on}</b> — until then every class and replay is still yours, and you won't be charged again.`) +
+        p('Thank you for every class you trained with us. Whatever comes next, I hope you keep moving in a way that feels good.') +
+        `<div style="background:#FDF6F0;border-radius:14px;padding:18px 20px;margin:22px 0;"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A88B50;margin-bottom:10px;">One click, if you like: why are you leaving?</div>
+          ${MS_COPY.en.reasons.map(r => `<a style="display:inline-block;margin:0 6px 8px 0;padding:9px 14px;border:1px solid #E4D6C6;border-radius:50px;font-size:13px;color:#2D2A2E;text-decoration:none;background:#fff;">${r}</a>`).join('')}
+          <div style="font-size:12px;color:#9A9297;margin-top:4px;">It only helps me make the classes better — no follow-up emails.</div></div>` +
+        p('You can come back any time — the door stays open.') + btn('See the classes →', true) +
+        p(`Changed your mind before ${M.ends_on}? Undo it in <a style="color:#9B6B6F">My memberships</a> and nothing changes.`) + p('Warmly,<br>Buse'),
+        `Cancellation received on 24.03.2027 at 14:32 (Berlin time) · Live Classes, Founding, monthly · last day ${M.ends_on} · Train With Buse · hello@trainwithbuse.com`) },
+    { label: `Birthday · EN (gift: ${state.gift} — switch in section 6)`, subject: `Happy birthday, ${name}`, html: shell(img('birthday') + h(`Happy birthday, ${name}.`) +
+        p("Another year of showing up for yourself — I'm proud of you. Take the rest day if you want it today; that counts too. You also earned the Birthday badge.", true) +
+        `<div style="border:1.5px dashed #C8A96E;border-radius:16px;padding:20px;text-align:center;margin:22px 0;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A88B50;">Your birthday gift</div>
+          <div style="font-size:16px;color:#2D2A2E;font-weight:bold;margin:8px 0;">${g.main}</div>
+          ${g.code ? `<div style="font-family:Menlo,monospace;font-size:22px;letter-spacing:3px;font-weight:700;color:#2D2A2E;margin:10px 0;">${g.code}</div>` : ''}
+          <div style="font-size:13px;color:#4A4548;line-height:1.6;">${g.how}${g.code ? `<br>One use · valid until ${ME.birthday.gift_valid_until}.` : ''}</div></div>` +
+        (g.code ? btn('Use my gift →') : '') + p('With love,<br>Buse', true),
+        'You get one birthday email a year. <a style="color:#9B6B6F">Turn off birthday emails</a> · Train With Buse · hello@trainwithbuse.com') },
+  ];
+  document.getElementById('mailGrid').innerHTML = EMAILS.map((m, i) => `<div class="mail-frame"><div class="mail-head"><b>${m.label}</b><br>From: Buse &lt;hello@trainwithbuse.com&gt; · Subject: <b>${m.subject}</b></div><iframe id="mail${i}" title="${m.label}"></iframe></div>`).join('');
+  EMAILS.forEach((m, i) => { document.getElementById('mail' + i).srcdoc = m.html; });
+}
+
+renderDash();
+document.getElementById('meJson').textContent = JSON.stringify(ME, null, 2);
+</script>
+</body>
+</html>
