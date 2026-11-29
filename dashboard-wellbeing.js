@@ -325,10 +325,14 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ign
 
 let W = null;   // api_me_wellbeing
 
+// WELLBEING_OPEN (config.js) hides everything for members; the database enforces the
+// same switch (api_me_wellbeing returns {open: false} and every write is refused).
+const wbIsAdmin = () => (currentUser?.email || '').toLowerCase() === 'hello@trainwithbuse.com';
 async function loadWellbeing() {
+  if (typeof WELLBEING_OPEN !== 'undefined' && !WELLBEING_OPEN && !wbIsAdmin()) { W = null; return; }
   const { data, error } = await sb.rpc('api_me_wellbeing');
   if (error) { console.error('Wellbeing load failed:', error.message); W = null; return; }
-  W = data;
+  W = data && data.open !== false ? data : null;
 }
 async function wbRefresh() { await loadWellbeing(); if (typeof renderHome === 'function') renderHome(); }
 async function wbRpc(fn, args) {
@@ -383,19 +387,19 @@ function wbCheckinCard() {
   if (!W) return '';
   const T = wt();
   if (!W.consent.checkin) {
-    return `<div class="h-card wb-ci-entry o-checkin"><div style="flex:1"><div class="h-k">${esc(T.ciK)}</div><div class="wb-muted" style="margin-top:4px">${esc(T.ciSetupS)}</div></div>
+    return `<div class="h-card wb-ci-entry o-dcheckin"><div style="flex:1"><div class="h-k">${esc(T.ciK)}</div><div class="wb-muted" style="margin-top:4px">${esc(T.ciSetupS)}</div></div>
       <button class="h-btn" onclick="wbOpenConsent()">${esc(T.setUp)}</button></div>`;
   }
   const ci = W.checkin;
   if (!ci.today) {
-    return `<div class="h-card wb-ci-entry o-checkin"><div style="flex:1"><div class="h-k">${esc(T.ciK)}</div><h3>${esc(T.ciTitle)}</h3><div class="wb-muted">${esc(T.ciEntryS)}</div></div>
+    return `<div class="h-card wb-ci-entry o-dcheckin"><div style="flex:1"><div class="h-k">${esc(T.ciK)}</div><h3>${esc(T.ciTitle)}</h3><div class="wb-muted">${esc(T.ciEntryS)}</div></div>
       <button class="h-btn" onclick="wbOpenCheckin()">${esc(T.ciStart)}</button></div>`;
   }
   const v = ci.today, ctx = ci.context;
   const breathe = ctx && ctx.breathe ? `<div class="wb-nudge"><span class="wb-dot sm"></span><span style="flex:1">${esc(T.ctx.stress)}</span><button class="h-btn gold" onclick="wbOpenBreathe()">${esc(T.breathe)}</button></div>` : '';
   const line = ctx && ctx.rule !== 'stress' ? `<div class="wb-ctx">${esc(wbContextText(ctx))}</div>` : '';
   const days = (ci.logged_days || []).map(d => `<i class="${d ? 'f' : ''}"></i>`).join('');
-  return `<div class="o-checkin wb-ci-done"><button class="wb-chip" onclick="wbOpenCheckin()"><span class="tick">✓</span><span><b>${esc(T.logged)}</b>
+  return `<div class="o-dcheckin wb-ci-done"><button class="wb-chip" onclick="wbOpenCheckin()"><span class="tick">✓</span><span><b>${esc(T.logged)}</b>
       <span class="vals">${WB_QS.map(k => `<span>${esc(T.short[k])} <b>${v[k]}</b></span>`).join('')}${v.sleep_minutes ? `<span>${esc(T.dur(v.sleep_minutes))}</span>` : ''}</span></span><span class="edit">${esc(T.tapEdit)} ›</span></button>
     ${breathe}${line}<div class="wb-streak">${days}<span>${esc(T.loggedDays(ci.logged_14, ci.run))}</span></div></div>`;
 }
@@ -470,7 +474,12 @@ function wbPatternsCard() {
 // Monday review once per week; goal setup once for every member
 function wbAutoPrompts() {
   if (!W || document.getElementById('wbOverlay')?.classList.contains('open')) return;
-  if (W.goal.needs_setup && !lsGet(uidKey('twb_goal_prompted_'))) { lsSet(uidKey('twb_goal_prompted_'), '1'); wbOpenGoalSetup(); }
+  // Shown once per member (stored on the server, so every device agrees)
+  if (W.goal.needs_setup && !W.once.goal_setup_seen) {
+    W.once.goal_setup_seen = true;
+    sb.rpc('mark_once', { p_key: 'goal_setup' }).then(() => {}, () => {});
+    wbOpenGoalSetup();
+  }
 }
 
 // ── Overlay (full-screen sheet) ─────────────────────────────────────────
@@ -701,8 +710,8 @@ async function wbRenderJournal() {
       ${j.weekly.length ? wbWeeklyRows(j.weekly) : ''}</div>`;
     return;
   }
-  const old = wbOldNotes(), oldPending = old.length && !lsGet(uidKey('twb_notes_imported_'));
-  const imp = oldPending ? `<div class="wb-import"><span>${esc(T.importP(old.length))}</span><button class="h-btn" onclick="wbImportNotes()">${esc(T.importBtn)}</button></div>` : '';
+  const old = wbOldNotes(), oldPending = old.length && W && !W.once.notes_import_done;
+  const imp = oldPending ? `<div class="wb-import"><span>${esc(T.importP(old.length))}</span><span class="wb-imp-actions"><button class="h-btn" onclick="wbImportNotes()">${esc(T.importBtn)}</button><button class="wb-link" onclick="wbSkipNotesImport()">${esc(T.skipImp)}</button></span></div>` : '';
   const review = `<button class="wb-row-link" onclick="wbOpenLastReview()">${esc(T.lastReview)} <span>›</span></button>`;
   const p = W && W.patterns;
   const pats = p ? (p.unlocked ? (p.items.length ? `<div class="wb-sec"><div class="h-k">${esc(T.patK)}</div>${p.items.map(x => `<div class="wb-pat-row"><p>${esc(wbPatternText(x))}${x.private ? ` <span class="wb-lock">${lockSvg}</span>` : ''}</p>
@@ -755,10 +764,15 @@ async function wbDeleteNote(id) { if (!confirm(wt().deleteNoteQ)) return; try { 
 async function wbImportNotes() {
   const old = wbOldNotes().map(n => ({ text: n.text, date: n.date }));
   try {
-    const n = await wbRpc('import_journal_notes', { p_notes: old });
-    lsSet(uidKey('twb_notes_imported_'), '1');
+    const n = await wbRpc('import_journal_notes', { p_notes: old });   // also marks the offer as answered
+    if (W) W.once.notes_import_done = true;
     alert(wt().imported(n));
   } catch (e) { console.error(e); return; }
+  wbRenderJournal();
+}
+async function wbSkipNotesImport() {
+  try { await wbRpc('mark_once', { p_key: 'notes_import' }); } catch (e) { console.error(e); }
+  if (W) W.once.notes_import_done = true;
   wbRenderJournal();
 }
 
@@ -785,14 +799,14 @@ async function wbGiveCycleConsent() {
   // One-time import of the old browser tracker (start date only)
   let old = null; try { old = JSON.parse(lsGet(uidKey('twb_cycle_')) || 'null'); } catch (e) { old = null; }
   const T = wt();
-  if (old && old.startDate && !lsGet(uidKey('twb_cycle_imported_'))) {
+  if (old && old.startDate && W && !W.once.cycle_import_done) {
     wbSheet(`${wbX()}<div class="wb-pad"><div class="h-k">${esc(T.cConsentK)}</div><p style="margin-top:10px">${esc(T.impCycle(wbDate(old.startDate)))}</p>
       <div class="wb-actions"><button class="h-btn" onclick="wbImportCycle('${esc(old.startDate)}')">${esc(T.impBtn)}</button><button class="h-btn ghost" onclick="wbSkipCycleImport()">${esc(T.skipImp)}</button></div></div>`);
   } else { wbClose(); }
   await loadWellbeing(); renderHome(); if (window.MemberShell) wbSyncTabs();
 }
-async function wbImportCycle(day) { try { await wbRpc('import_cycle_start', { p_day: day }); } catch (e) { console.error(e); } lsSet(uidKey('twb_cycle_imported_'), '1'); wbClose(); wbRefresh(); }
-function wbSkipCycleImport() { lsSet(uidKey('twb_cycle_imported_'), '1'); wbClose(); }
+async function wbImportCycle(day) { try { await wbRpc('import_cycle_start', { p_day: day }); } catch (e) { console.error(e); } wbClose(); wbRefresh(); }
+async function wbSkipCycleImport() { try { await wbRpc('mark_once', { p_key: 'cycle_import' }); } catch (e) { console.error(e); } wbClose(); wbRefresh(); }
 async function wbRenderCycle() {
   const host = document.getElementById('hostCycle');
   if (!host) return;
@@ -843,7 +857,8 @@ async function wbSaveSymptoms() {
 // ── Profile cards ────────────────────────────────────────────────────────
 async function wbRenderProfile() {
   const host = document.getElementById('wbProfile');
-  if (!host || !W) return;
+  if (!host) return;
+  if (!W) { host.innerHTML = ''; return; }
   const T = wt(), g = W.goal;
   const since = p => { const at = W.consent[`${p}_since`]; return at ? wbDate(String(at).slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
   const wake = W.wake_times || {};
@@ -915,8 +930,11 @@ async function wbExport(kind) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-// Progress tabs: "Cycle" only for members who turned cycle tracking on
+// Progress tabs: "Cycle" only for members who turned cycle tracking on; "Notes & body"
+// becomes "Journal" only while wellbeing is on for this member
 function wbSyncTabs() {
   const btn = document.querySelector('.vtabs[data-tabs="progress"] button[data-tab="cycle"]');
   if (btn) btn.hidden = !(W && W.consent.cycle);
+  const notes = document.querySelector('.vtabs[data-tabs="progress"] button[data-tab="notes"]');
+  if (notes && typeof vt === 'function') notes.textContent = W ? vt().tJournal : vt().tNotes;
 }

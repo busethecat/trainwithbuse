@@ -12,6 +12,12 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xNmBmtMoxeeYsrtohlookw_yadawA3q';
 const CLASSES_SALES_OPEN = false;
 const LAB_SALES_OPEN = false;
 
+// Wellbeing (daily check-in, journal, goals, weekly review, breathe, sleep planner, cycle,
+// patterns). false = only the admin account sees it; members keep the current dashboard.
+// The member-api Worker copies this value into the database within the hour, and the
+// database enforces it for every member request and email.
+const WELLBEING_OPEN = false;
+
 // Member API Worker (workers/member-api): memberships, payments, cancellation, birthday gifts
 const MEMBER_API = 'https://member-api.trainwithbuse.workers.dev';
 

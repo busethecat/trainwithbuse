@@ -22,6 +22,46 @@ returns integer language sql immutable as $$
 $$;
 
 
+-- ── 0. WELLBEING_OPEN switch (server side) ──────────────────────────────────
+-- The site's config.js has WELLBEING_OPEN; the member-api Worker copies it here every
+-- hour (sync_wellbeing_open). While false, only the admin (hello@trainwithbuse.com) can
+-- use the wellbeing functions; members get {"open": false} / "wellbeing_closed".
+-- Withdrawing consent, exporting and deleting own data always work (GDPR).
+create table if not exists public.app_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_settings enable row level security;   -- no policies: functions only
+revoke all on public.app_settings from anon, authenticated;
+insert into public.app_settings (key, value) values ('wellbeing_open', 'false') on conflict (key) do nothing;
+
+create or replace function public.wellbeing_open()
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select (value)::text = 'true' from public.app_settings where key = 'wellbeing_open'), false);
+$$;
+create or replace function public.wellbeing_allowed()
+returns boolean language sql stable security definer set search_path = public as $$
+  select public.wellbeing_open() or public.is_admin();
+$$;
+create or replace function public.require_wellbeing()
+returns void language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.wellbeing_allowed() then raise exception 'wellbeing_closed'; end if;
+end $$;
+create or replace function public.sync_wellbeing_open(p_open boolean)
+returns boolean language sql security definer set search_path = public as $$
+  insert into public.app_settings (key, value, updated_at) values ('wellbeing_open', to_jsonb(p_open), now())
+  on conflict (key) do update set value = excluded.value, updated_at = now()
+  where app_settings.value is distinct from excluded.value
+  returning p_open;
+$$;
+revoke all on function public.wellbeing_open(), public.require_wellbeing(), public.sync_wellbeing_open(boolean) from public, anon, authenticated;
+grant execute on function public.wellbeing_open(), public.sync_wellbeing_open(boolean) to service_role;
+revoke all on function public.wellbeing_allowed() from public, anon;
+grant execute on function public.wellbeing_allowed() to authenticated;
+
+
 -- ── 1. Consents (Art. 9 GDPR): append-only, the latest row per purpose counts ─
 create table if not exists public.health_consents (
   id bigint generated always as identity primary key,
@@ -98,6 +138,10 @@ alter table public.user_profiles add column if not exists goal_set_at timestampt
 alter table public.user_profiles add column if not exists review_emails boolean not null default true;
 alter table public.user_profiles add column if not exists review_seen_week text;
 alter table public.user_profiles add column if not exists wake_times jsonb not null default '{}'::jsonb; -- {"mon":"06:30",…}
+-- "Show once" flags live on the server (every device sees the same state)
+alter table public.user_profiles add column if not exists goal_setup_seen_at timestamptz;
+alter table public.user_profiles add column if not exists notes_import_done_at timestamptz;
+alter table public.user_profiles add column if not exists cycle_import_done_at timestamptz;
 
 create table if not exists public.habit_ticks (
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -526,6 +570,7 @@ declare
   v_review jsonb;
 begin
   if v_user is null then raise exception 'not_signed_in'; end if;
+  if not public.wellbeing_allowed() then return jsonb_build_object('open', false); end if;
   select * into p from public.user_profiles where user_id = v_user;
   v_ci := public.has_health_consent(v_user, 'checkin');
   v_cy := public.has_health_consent(v_user, 'cycle');
@@ -544,7 +589,10 @@ begin
   end if;
 
   return jsonb_build_object(
+    'open', true,
     'today', v_today,
+    'once', jsonb_build_object('goal_setup_seen', p.goal_setup_seen_at is not null, 'notes_import_done', p.notes_import_done_at is not null,
+                               'cycle_import_done', p.cycle_import_done_at is not null),
     'consent', jsonb_build_object('checkin', v_ci, 'cycle', v_cy,
       'checkin_since', case when v_ci then (select max(created_at) from public.health_consents where user_id = v_user and purpose = 'checkin' and given) end,
       'cycle_since', case when v_cy then (select max(created_at) from public.health_consents where user_id = v_user and purpose = 'cycle' and given) end),
@@ -584,6 +632,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
   if p_purpose not in ('checkin', 'cycle') then raise exception 'invalid_purpose'; end if;
+  if p_given then perform public.require_wellbeing(); end if;
   insert into public.health_consents (user_id, purpose, given, lang)
   values (auth.uid(), p_purpose, p_given, case when p_lang in ('en', 'de', 'tr') then p_lang end);
   if not p_given and p_delete then perform public.delete_my_health_data(p_purpose); end if;
@@ -601,6 +650,7 @@ declare
   v_bm integer; v_wm integer;
 begin
   if v_user is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(v_user, 'checkin') then raise exception 'no_consent'; end if;
   if p_wake ~ '^\d{2}:\d{2}$' and p_bedtime ~ '^\d{2}:\d{2}$' then
     v_wm := split_part(p_wake, ':', 1)::integer * 60 + split_part(p_wake, ':', 2)::integer;
@@ -623,6 +673,7 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'checkin') then raise exception 'no_consent'; end if;
   if char_length(trim(coalesce(p_body, ''))) = 0 then raise exception 'empty'; end if;
   if p_id is null then
@@ -639,12 +690,12 @@ end $$;
 
 create or replace function public.set_note_shared(p_id uuid, p_shared boolean)
 returns boolean language sql security definer set search_path = public as $$
-  update public.journal_notes set shared_with_buse = p_shared, updated_at = now() where id = p_id and user_id = auth.uid() returning true;
+  update public.journal_notes set shared_with_buse = p_shared, updated_at = now() where id = p_id and user_id = auth.uid() and public.wellbeing_allowed() returning true;
 $$;
 
 create or replace function public.delete_journal_note(p_id uuid)
 returns boolean language sql security definer set search_path = public as $$
-  delete from public.journal_notes where id = p_id and user_id = auth.uid() returning true;
+  delete from public.journal_notes where id = p_id and user_id = auth.uid() and public.wellbeing_allowed() returning true;
 $$;
 
 -- One-time import of the old browser notes ([{text, date}]); private; repeats are skipped
@@ -653,6 +704,7 @@ returns integer language plpgsql security definer set search_path = public as $$
 declare v_n integer;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'checkin') then raise exception 'no_consent'; end if;
   with src as (
     select distinct left(trim(x ->> 'text'), 4000) as body,
@@ -666,6 +718,7 @@ begin
     where not exists (select 1 from public.journal_notes j where j.user_id = auth.uid() and j.body = s.body and j.created_at = s.at)
     returning 1
   ) select count(*) into v_n from ins;
+  update public.user_profiles set notes_import_done_at = coalesce(notes_import_done_at, now()) where user_id = auth.uid();
   return v_n;
 end $$;
 
@@ -677,6 +730,7 @@ declare
   v_email text;
 begin
   if v_user is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   select email into v_email from auth.users where id = v_user;
   return jsonb_build_object(
     'consent', public.has_health_consent(v_user, 'checkin'),
@@ -705,6 +759,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare v_habits jsonb;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if p_sessions not between 1 and 4 then raise exception 'invalid_sessions'; end if;
   if coalesce(array_length(p_focus, 1), 0) > 3
      or not coalesce(p_focus, '{}') <@ array['strength', 'mobility', 'stress_recovery', 'consistency', 'energy', 'body_composition']::text[] then
@@ -727,6 +782,7 @@ create or replace function public.tick_habit(p_habit text, p_done boolean defaul
 returns boolean language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if p_habit not in ('mobility10', 'custom') then raise exception 'invalid_habit'; end if;
   if p_done then
     insert into public.habit_ticks (user_id, day, habit) values (auth.uid(), public.berlin_today(), p_habit) on conflict do nothing;
@@ -740,6 +796,7 @@ create or replace function public.set_wake_times(p_times jsonb)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if exists (select 1 from jsonb_each_text(coalesce(p_times, '{}'::jsonb)) e
              where e.key not in ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun') or e.value !~ '^([01]\d|2[0-3]):[0-5]\d$') then
     raise exception 'invalid_wake_times';
@@ -749,18 +806,31 @@ end $$;
 
 create or replace function public.set_review_emails(p_on boolean)
 returns void language sql security definer set search_path = public as $$
-  update public.user_profiles set review_emails = p_on, updated_at = now() where user_id = auth.uid();
+  update public.user_profiles set review_emails = p_on, updated_at = now() where user_id = auth.uid() and public.wellbeing_allowed();
 $$;
 
 create or replace function public.review_done(p_action text)
 returns void language sql security definer set search_path = public as $$
   update public.user_profiles set review_seen_week = public.berlin_week_key(public.berlin_week_start(now()) - 7), updated_at = now()
-  where user_id = auth.uid() and p_action in ('keep', 'change');
+  where user_id = auth.uid() and p_action in ('keep', 'change') and public.wellbeing_allowed();
 $$;
+
+-- "Show once" flags: goal_setup (the setup was offered), notes_import / cycle_import (offer answered)
+create or replace function public.mark_once(p_key text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  update public.user_profiles set
+    goal_setup_seen_at = case when p_key = 'goal_setup' then coalesce(goal_setup_seen_at, now()) else goal_setup_seen_at end,
+    notes_import_done_at = case when p_key = 'notes_import' then coalesce(notes_import_done_at, now()) else notes_import_done_at end,
+    cycle_import_done_at = case when p_key = 'cycle_import' then coalesce(cycle_import_done_at, now()) else cycle_import_done_at end
+  where user_id = auth.uid();
+end $$;
 
 create or replace function public.api_weekly_review(p_week_start date default null)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select public.weekly_review(auth.uid(), coalesce(public.berlin_week_start(p_week_start::timestamp at time zone 'Europe/Berlin'), public.berlin_week_start(now()) - 7));
+  select case when public.wellbeing_allowed() then
+    public.weekly_review(auth.uid(), coalesce(public.berlin_week_start(p_week_start::timestamp at time zone 'Europe/Berlin'), public.berlin_week_start(now()) - 7)) end;
 $$;
 
 -- Breathing (≥ 80 % of the chosen time is checked on the page; the server only bounds it)
@@ -768,6 +838,7 @@ create or replace function public.log_breathing(p_technique text, p_seconds inte
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if p_technique not in ('sigh', 'resonance', 'long') or p_seconds not between 30 and 900 then raise exception 'invalid_session'; end if;
   insert into public.activity_events (user_id, source, type, occurred_at, ref, metadata)
   values (auth.uid(), 'breathing', p_technique, now(), gen_random_uuid()::text, jsonb_build_object('technique', p_technique, 'seconds', p_seconds));
@@ -778,6 +849,7 @@ create or replace function public.set_cycle_settings(p_hormonal boolean)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'cycle') then raise exception 'no_consent'; end if;
   insert into public.cycle_settings (user_id, hormonal_contraception) values (auth.uid(), p_hormonal)
   on conflict (user_id) do update set hormonal_contraception = excluded.hormonal_contraception, updated_at = now();
@@ -790,6 +862,7 @@ declare
   v_open public.cycle_periods;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'cycle') then raise exception 'no_consent'; end if;
   if p_action = 'start' then
     insert into public.cycle_periods (user_id, start_day) values (auth.uid(), v_day) on conflict (user_id, start_day) do nothing;
@@ -805,7 +878,7 @@ end $$;
 
 create or replace function public.delete_period(p_id uuid)
 returns boolean language sql security definer set search_path = public as $$
-  delete from public.cycle_periods where id = p_id and user_id = auth.uid() returning true;
+  delete from public.cycle_periods where id = p_id and user_id = auth.uid() and public.wellbeing_allowed() returning true;
 $$;
 
 create or replace function public.log_symptoms(p_symptoms text[], p_other text default null, p_day date default null)
@@ -813,6 +886,7 @@ returns void language plpgsql security definer set search_path = public as $$
 declare v_day date := least(coalesce(p_day, public.berlin_today()), public.berlin_today());
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'cycle') then raise exception 'no_consent'; end if;
   if coalesce(array_length(p_symptoms, 1), 0) = 0 and nullif(trim(coalesce(p_other, '')), '') is null then
     delete from public.cycle_symptoms where user_id = auth.uid() and day = v_day;
@@ -827,8 +901,10 @@ create or replace function public.import_cycle_start(p_day date)
 returns boolean language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'cycle') then raise exception 'no_consent'; end if;
   if p_day is null or p_day > public.berlin_today() or p_day < public.berlin_today() - 365 then raise exception 'invalid_day'; end if;
+  update public.user_profiles set cycle_import_done_at = coalesce(cycle_import_done_at, now()) where user_id = auth.uid();
   if exists (select 1 from public.cycle_periods where user_id = auth.uid()) then return false; end if;
   insert into public.cycle_periods (user_id, start_day, source) values (auth.uid(), p_day, 'imported');
   return true;
@@ -838,6 +914,7 @@ create or replace function public.api_cycle()
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  perform public.require_wellbeing();
   if not public.has_health_consent(auth.uid(), 'cycle') then return jsonb_build_object('consent', false); end if;
   return jsonb_build_object('consent', true, 'state', public.cycle_state(auth.uid()),
     'periods', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'start', start_day, 'end', end_day) order by start_day desc), '[]'::jsonb)
@@ -923,7 +1000,7 @@ begin
     'tick_habit(text, boolean)', 'set_wake_times(jsonb)', 'set_review_emails(boolean)', 'review_done(text)',
     'api_weekly_review(date)', 'log_breathing(text, integer)', 'set_cycle_settings(boolean)', 'log_period(text, date)',
     'delete_period(uuid)', 'log_symptoms(text[], text, date)', 'import_cycle_start(date)', 'api_cycle()',
-    'export_my_health_data()', 'delete_my_health_data(text)'] loop
+    'export_my_health_data()', 'delete_my_health_data(text)', 'mark_once(text)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
@@ -1011,6 +1088,7 @@ language sql stable security definer set search_path = public as $$
          public.weekly_review(p.user_id, public.berlin_week_start(now()) - 7)
   from public.user_profiles p join auth.users u on u.id = p.user_id
   where coalesce(p.review_emails, true)
+    and (public.wellbeing_open() or lower(u.email) = 'hello@trainwithbuse.com')
     and (exists (select 1 from public.activity_events e where e.user_id = p.user_id and e.source in ('class', 'coaching', 'lab', 'breathing')
                  and e.occurred_at > now() - interval '28 days')
          or exists (select 1 from public.daily_checkins c where c.user_id = p.user_id and c.day > public.berlin_today() - 28));
@@ -1018,7 +1096,18 @@ $$;
 revoke all on function public.due_weekly_reviews() from public, anon, authenticated;
 grant execute on function public.due_weekly_reviews() to service_role;
 
--- Retention: check-in, sleep, journal and cycle data 24 months after the member's last entry
+-- Retention (daily, member-api 03:00 Berlin). For every member whose LAST wellbeing entry
+-- (check-in, journal note, cycle period start/end, cycle symptoms, breathing session or
+-- habit tick) is more than 24 months old, delete all of their:
+--   daily_checkins (incl. sleep times) · journal_notes · cycle_symptoms · cycle_periods ·
+--   cycle_settings · habit_ticks · activity_events with source 'breathing'
+-- Independently of that:
+--   checkins (old weekly check-ins): rows older than 24 months
+--   outbox: sent check-in digests and weekly review emails older than 30 days
+-- Kept: health_consents (proof of consent; deleted with the account), class / coaching /
+-- Lab activity and badges (not health data), goal settings on the profile.
+-- Account deletion removes everything above through ON DELETE CASCADE, and the old
+-- weekly check-ins (matched by email) through the trigger below.
 create or replace function public.purge_old_health_data()
 returns integer language plpgsql security definer set search_path = public as $$
 declare v_users uuid[]; v_cut date := public.berlin_today() - interval '24 months';
@@ -1029,21 +1118,40 @@ begin
       union all select user_id, day from public.journal_notes
       union all select user_id, start_day from public.cycle_periods
       union all select user_id, coalesce(end_day, start_day) from public.cycle_periods
-      union all select user_id, day from public.cycle_symptoms) x
+      union all select user_id, day from public.cycle_symptoms
+      union all select user_id, day from public.habit_ticks
+      union all select user_id, (occurred_at at time zone 'Europe/Berlin')::date from public.activity_events where source = 'breathing') x
     group by user_id) l
   where l.last < v_cut;
-  if v_users is null then return 0; end if;
-  delete from public.daily_checkins where user_id = any (v_users);
-  delete from public.journal_notes where user_id = any (v_users);
-  delete from public.cycle_symptoms where user_id = any (v_users);
-  delete from public.cycle_periods where user_id = any (v_users);
-  delete from public.cycle_settings where user_id = any (v_users);
-  delete from public.habit_ticks where user_id = any (v_users);
-  -- old weekly check-ins (matched by email) older than 24 months
+  if v_users is not null then
+    delete from public.daily_checkins where user_id = any (v_users);
+    delete from public.journal_notes where user_id = any (v_users);
+    delete from public.cycle_symptoms where user_id = any (v_users);
+    delete from public.cycle_periods where user_id = any (v_users);
+    delete from public.cycle_settings where user_id = any (v_users);
+    delete from public.habit_ticks where user_id = any (v_users);
+    delete from public.activity_events where user_id = any (v_users) and source = 'breathing';
+  end if;
   delete from public.checkins where created_at < now() - interval '24 months';
-  return array_length(v_users, 1);
+  delete from public.outbox where kind in ('email_checkin_digest', 'email_weekly_review') and done_at < now() - interval '30 days';
+  return coalesce(array_length(v_users, 1), 0);
 end $$;
 revoke all on function public.purge_old_health_data() from public, anon, authenticated;
 grant execute on function public.purge_old_health_data() to service_role;
+
+-- Account deletion: the old weekly check-ins are matched by email (no foreign key)
+create or replace function public.delete_legacy_checkins_on_account_delete()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  begin
+    delete from public.checkins where lower(email) = lower(old.email);
+  exception when others then
+    raise warning 'legacy check-in cleanup failed for %: %', old.id, sqlerrm;
+  end;
+  return old;
+end $$;
+drop trigger if exists delete_legacy_checkins on auth.users;
+create trigger delete_legacy_checkins before delete on auth.users
+  for each row execute function public.delete_legacy_checkins_on_account_delete();
 
 notify pgrst, 'reload schema';

@@ -184,9 +184,37 @@ On low-energy days (energy ≤ 2) the end screen also repeats the member's own "
 - **In the dashboard (Mondays, until "Keep my goal" / "Change goal"):** sessions vs goal; average sleep quality, energy and stress vs the week before; habits; best day (highest mean of energy and mood); journal entry count; badges; the member's "why".
 - **Email (Mondays 08:00, on by default, opt-out):** "Your weekly review is ready", sessions vs goal, habits, badges and a link. **No health values in the email.**
 
-## 10. Retention
+## 10. Retention (member-api, daily at 03:00 Berlin: `purge_old_health_data()`)
 
-Check-in, sleep and cycle data are deleted 24 months after the member's last entry (daily job), and when the account is deleted. Withdrawing a consent asks "Also delete my data?", ticked by default.
+**Per member, 24 months after their last wellbeing entry.** The last entry is the newest of: a check-in, a journal note, a cycle period start or end, a symptom log, a breathing session, or a habit tick. All of these are then deleted for that member:
+
+| Table | What |
+|---|---|
+| `daily_checkins` | the daily check-ins, including bedtime, wake time and sleep minutes |
+| `journal_notes` | all notes, private and shared |
+| `cycle_periods`, `cycle_symptoms`, `cycle_settings` | all cycle data, including the contraception answer |
+| `habit_ticks` | the "Done today?" ticks |
+| `activity_events` (source `breathing`) | the breathing sessions |
+
+**Independently of the member's last entry:**
+
+| Table | Rule |
+|---|---|
+| `checkins` (old weekly check-ins) | each row is deleted 24 months after it was created |
+| `outbox` | sent check-in digests and weekly review emails are deleted 30 days after sending |
+
+**On account deletion**, everything above is deleted immediately: by foreign key cascade, and the old weekly check-ins (matched by email) by a trigger.
+
+**Withdrawing a consent** asks "Also delete my data?", ticked by default. If kept ticked, the check-in or cycle data above is deleted at once.
+
+**Not deleted by this job:**
+- `health_consents`: kept as proof of consent until the account is deleted.
+- Class, coaching and Lab activity and badges: these are not health data.
+- The goal settings on the profile (sessions, focus, habits, "why", "what makes it hard", wake times): deleted with the account.
+
+**Exports** are created on request and downloaded to the member's device. Nothing is stored on the server.
+
+**Switch:** while `WELLBEING_OPEN` is off, members cannot add new data, but withdraw, export and delete keep working.
 
 ## 11. Readiness (prepared, not built)
 

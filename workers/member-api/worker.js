@@ -1,4 +1,4 @@
-// Member API — v1.3
+// Member API — v1.4
 // Source of truth: workers/member-api/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
@@ -15,7 +15,9 @@
 //   Berlin; Mondays 08:00 Berlin a check-in digest to Buse (flagged members only, counts and
 //   flags, no notes; none = no email) and the weekly review emails to members (no health
 //   values); 03:00 Berlin the retention job (health data 24 months after the last entry);
-//   retry anything left in the outbox.
+//   retry anything left in the outbox. Every run copies WELLBEING_OPEN from the live
+//   config.js into the database; while it is false there is no digest and review emails go
+//   only to the admin account (the database enforces the same).
 //
 // Required environment variables (Cloudflare → Worker → Settings → Variables and Secrets):
 //   SUPABASE_URL           https://<project>.supabase.co, no trailing slash
@@ -604,6 +606,16 @@ async function processOutbox(env, id) {
 }
 
 // ── Birthdays ───────────────────────────────────────────────────────────
+// WELLBEING_OPEN from the live config.js (site, Worker and database follow one switch)
+async function wellbeingOpen() {
+  try {
+    const text = await (await fetch(`${SITE}/config.js`, { cf: { cacheTtl: 300 } })).text();
+    return /const\s+WELLBEING_OPEN\s*=\s*true\b/.test(text);
+  } catch {
+    return null;   // unknown: leave the database setting as it is
+  }
+}
+
 // CLASSES_SALES_OPEN from the live config.js (one switch for site and Worker)
 async function classesSalesOpen() {
   try {
@@ -675,6 +687,11 @@ async function runHourly(env) {
 
   log.push(`coaching sessions recorded: ${await sbRpc(env, 'record_completed_coaching_sessions')}`);
 
+  // Wellbeing switch: config.js → database (the database enforces it for every member call)
+  const wbOpen = await wellbeingOpen();
+  if (wbOpen !== null) await sbRpc(env, 'sync_wellbeing_open', { p_open: wbOpen });
+  log.push(`wellbeing open: ${wbOpen}`);
+
   const due = await sbRpc(env, 'due_birthdays', { p_day: today });
   if (due?.length) {
     const open = await classesSalesOpen();
@@ -703,7 +720,9 @@ async function runHourly(env) {
   // Mondays 08:00 Berlin: check-in digest for Buse (flagged only, counts and flags, no notes)
   // and the weekly review emails for members (no health values)
   if (hour === 8 && new Date(`${today}T12:00:00Z`).getUTCDay() === 1) {
-    const overview = (await sbRpc(env, 'checkin_overview', { p_weeks: 8 })) || [];
+    // Digest only while wellbeing is open; review emails: the database returns only the
+    // admin account while it is closed
+    const overview = wbOpen ? (await sbRpc(env, 'checkin_overview', { p_weeks: 8 })) || [] : [];
     const flagged = overview.filter(m => m.flagged_now).map(m => ({
       name: m.name, email: m.email, reasons: m.reasons_now || [],
       counts: (m.weeks || []).slice(0, 2).map(w => ({ week: w.week, n: w.n })) }));

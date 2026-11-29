@@ -2,8 +2,8 @@
    Values from tokens.css; design in design-preview/wellbeing.html. */
 
 /* Mobile order of the Today cards (one column) */
-@media (max-width: 999px) {
-  .home .o-hello { order: 0; } .home .o-review { order: 1; } .home .o-prompt { order: 2; } .home .o-checkin { order: 3; }
+@media (max-width: 1179px) {
+  .home .o-hello { order: 0; } .home .o-review { order: 1; } .home .o-prompt { order: 2; } .home .o-dcheckin { order: 3; } .home .o-checkin { order: 13; }
   .home .o-goal { order: 4; } .home .o-next { order: 5; } .home .o-tonight { order: 6; } .home .o-strip { order: 7; }
   .home .o-activity { order: 8; } .home .o-progress { order: 9; } .home .o-patterns { order: 10; } .home .o-breathe { order: 11; } .home .o-programs { order: 12; }
 }
@@ -259,3 +259,17 @@ textarea.wb-input { resize: vertical; min-height: 80px; }
 .wb-wake label { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--twb-line-2); border-radius: 12px; padding: 6px 10px; font-size: 13px; }
 .wb-wake input { border: 0; font-family: inherit; font-size: 14px; background: none; color: var(--twb-charcoal); }
 .wb-sheet:focus { outline: none; }
+
+/* Touch targets ≥ 44 px (phones and tablets; harmless on desktop) */
+.h-k a, .h-k button, .wb-goal-line button, .wb-link, .wb-cchip, .goal-change { min-height: 44px; display: inline-flex; align-items: center; }
+.wb-cchip { padding: 0 12px; }
+.wb-tick, .wb-chips button, .wb-yn button, .b-mins span, .fsum span { min-height: 44px; }
+.wb-tick, .wb-chips button { display: inline-flex; align-items: center; }
+.b-mins span { display: inline-flex; align-items: center; padding: 0 14px; }
+.fback, .wb-x, .wb-round { width: 44px; height: 44px; }
+.tstep button { width: 44px; height: 44px; }
+.wb-switch { width: 48px; height: 28px; } .wb-switch::after { width: 22px; height: 22px; } .wb-switch:checked::after { transform: translateX(20px); }
+.wb-switch.sm { width: 44px; height: 26px; } .wb-switch.sm::after { width: 20px; height: 20px; } .wb-switch.sm:checked::after { transform: translateX(18px); }
+.jnote-foot .wb-link.sm { min-height: 44px; padding: 0 4px; }
+.wb-imp-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.home .earned-row .badge { cursor: pointer; }

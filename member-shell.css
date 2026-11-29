@@ -1,16 +1,21 @@
 /* ============================================================
    Member area navigation (dashboard.html, memberships.html)
-   Desktop ≥ 1024 px: persistent dark sidebar, 232 px.
-   Mobile: top bar (logo + inbox) and a bottom tab bar.
-   Taken from design-preview/v1-reference.html (.d-side, .tabbar).
+   Phone   < 768 px     : top bar (logo + inbox) and a bottom tab bar
+   Tablet  768–1023 px  : icon rail, 84 px (portrait)
+   Tablet  1024–1279 px : narrow sidebar, 200 px (landscape)
+   Desktop ≥ 1280 px    : sidebar, 232 px
+   Taken from design-preview/v1-reference.html (.d-side, .tabbar). Every target ≥ 44 px;
+   nothing depends on hover.
    ============================================================ */
 :root { --shell-side: 232px; --shell-tabbar: 64px; }
+@media (min-width: 768px) and (max-width: 1023px) { :root { --shell-side: 84px; } }
+@media (min-width: 1024px) and (max-width: 1279px) { :root { --shell-side: 200px; } }
 
 .shell-side { display: none; }
 .shell-top, .shell-tabbar { display: flex; }
 
-/* ── desktop sidebar ─────────────────────────────────────── */
-@media (min-width: 1024px) {
+/* ── sidebar (tablet and desktop) ────────────────────────── */
+@media (min-width: 768px) {
   body.has-shell { padding-left: var(--shell-side); }
   .shell-side {
     position: fixed; inset: 0 auto 0 0; width: var(--shell-side); z-index: 300;
@@ -21,7 +26,7 @@
   .shell-top, .shell-tabbar { display: none; }
 }
 .shell-side .d-logo { font-family: var(--twb-font-display); letter-spacing: 5px; font-size: 19px; font-weight: 600; color: var(--twb-cream); margin: 0 10px 28px; text-decoration: none; }
-.shell-side a { display: flex; align-items: center; gap: 12px; color: rgba(240,235,228,.7); text-decoration: none; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; position: relative; transition: background var(--twb-duration-fast) var(--twb-ease), color var(--twb-duration-fast) var(--twb-ease); }
+.shell-side a { display: flex; align-items: center; gap: 12px; min-height: 44px; color: rgba(240,235,228,.7); text-decoration: none; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; position: relative; transition: background var(--twb-duration-fast) var(--twb-ease), color var(--twb-duration-fast) var(--twb-ease); }
 .shell-side a:hover { color: var(--twb-cream); background: rgba(240,235,228,.04); }
 .shell-side a svg { opacity: .8; flex-shrink: 0; }
 .shell-side a.on { background: rgba(240,235,228,.08); color: var(--twb-gold-light); }
@@ -40,7 +45,7 @@
 /* ── mobile top bar ──────────────────────────────────────── */
 .shell-top { align-items: center; justify-content: space-between; padding: 18px 16px 6px; max-width: 1180px; margin: 0 auto; }
 .shell-top .d-logo { font-family: var(--twb-font-display); letter-spacing: 5px; font-size: 19px; font-weight: 600; color: var(--twb-charcoal); text-decoration: none; }
-.shell-top .d-iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--twb-line); background: #fff; display: grid; place-items: center; position: relative; color: var(--twb-charcoal); }
+.shell-top .d-iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--twb-line); background: #fff; display: grid; place-items: center; position: relative; color: var(--twb-charcoal); }
 .shell-top .d-iconbtn .shell-dot { top: 9px; right: 10px; border: 2px solid #fff; box-sizing: content-box; }
 
 /* ── mobile bottom tab bar ───────────────────────────────── */
@@ -50,12 +55,29 @@
   border-top: 1px solid var(--twb-line); padding: 10px 6px calc(10px + env(safe-area-inset-bottom, 0px));
   font-family: var(--twb-font-body);
 }
-.shell-tabbar a { font-size: 10px; letter-spacing: .5px; color: var(--twb-ink-soft); text-decoration: none; display: grid; justify-items: center; gap: 3px; min-width: 64px; position: relative; padding: 2px 0; }
+.shell-tabbar a { font-size: 10px; letter-spacing: .5px; color: var(--twb-ink-soft); text-decoration: none; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 64px; min-height: 44px; position: relative; padding: 2px 0; }
 .shell-tabbar a.on { color: var(--twb-charcoal); }
 .shell-tabbar a.on svg { color: var(--twb-gold-deep); }
 .shell-tabbar .shell-dot { top: 0; left: calc(50% + 7px); border: 2px solid #FFFAF7; box-sizing: content-box; }
-@media (max-width: 1023px) {
+@media (max-width: 767px) {
   body.has-shell { padding-bottom: calc(var(--shell-tabbar) + 20px + env(safe-area-inset-bottom, 0px)); }
+}
+/* tablet landscape: narrow sidebar */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .shell-side { padding: 24px 12px; }
+  .shell-side a { padding: 10px; gap: 10px; font-size: 13px; }
+  .shell-side .d-logo { margin: 0 10px 24px; }
+}
+/* tablet portrait: icon rail with short labels under the icons (no hover tooltips needed) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shell-side { padding: 22px 8px; align-items: stretch; }
+  .shell-side .d-logo { margin: 0 0 20px; text-align: center; font-size: 15px; letter-spacing: 3px; }
+  .shell-side a { flex-direction: column; justify-content: center; gap: 4px; padding: 9px 2px; font-size: 10.5px; line-height: 1.2; text-align: center; min-height: 58px; }
+  .shell-side a span { max-width: 76px; overflow-wrap: anywhere; }
+  .shell-side .shell-dot { left: auto; right: 22px; top: 8px; }
+  .shell-side .side-sep { margin: 10px 6px; }
+  .shell-side .side-member { padding: 10px 0; justify-content: center; }
+  .shell-side .side-member-text { display: none; }
 }
 
 /* ── pages inside the dashboard ──────────────────────────── */
@@ -66,7 +88,7 @@
 .view-head p { font-size: 13px; color: var(--twb-ink-soft); margin-top: 4px; }
 .vtabs { display: flex; gap: 6px; margin: 16px 0 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .vtabs::-webkit-scrollbar { display: none; }
-.vtabs button { flex-shrink: 0; border: 1px solid var(--twb-line-2); background: var(--twb-white); color: var(--twb-charcoal-2); border-radius: 50px; padding: 8px 15px; font-family: var(--twb-font-body); font-size: 12.5px; cursor: pointer; transition: all var(--twb-duration-fast) var(--twb-ease); }
+.vtabs button { flex-shrink: 0; min-height: 44px; border: 1px solid var(--twb-line-2); background: var(--twb-white); color: var(--twb-charcoal-2); border-radius: 50px; padding: 8px 16px; font-family: var(--twb-font-body); font-size: 12.5px; cursor: pointer; transition: all var(--twb-duration-fast) var(--twb-ease); }
 .vtabs button:hover { border-color: var(--twb-charcoal-2); }
 .vtabs button.on { background: var(--twb-charcoal); border-color: var(--twb-charcoal); color: var(--twb-cream); }
 .vpanel[hidden] { display: none !important; }
@@ -111,5 +133,10 @@
 .view[data-view="profile"], .view[data-view="inbox"], .view[data-view="me"] { max-width: 760px; }
 /* Language pills on the Profile page (override the old top-bar switcher look) */
 .vlang.lang-switcher { background: none; border-radius: 0; padding: 14px 0 6px; gap: 6px; }
-.vlang .lang-pill { padding: 8px 16px; box-shadow: none; font-size: 12px; }
+.vlang .lang-pill { padding: 8px 16px; box-shadow: none; font-size: 12px; min-height: 44px; min-width: 52px; display: inline-flex; align-items: center; justify-content: center; }
 .vlang .lang-pill.lang-pill-active { background: var(--twb-charcoal); color: var(--twb-cream); box-shadow: none; }
+
+/* Tablet content width: one readable column next to the rail / narrow sidebar */
+@media (min-width: 768px) {
+  .page { padding-left: 32px; padding-right: 32px; }
+}
