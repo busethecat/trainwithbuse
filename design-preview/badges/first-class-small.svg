@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<!-- Train With Buse badge "first-class-small" · circle · rose-gold. Placeholder art; replace with the 3D render. -->
+<defs>
+  <linearGradient id="firstclasssmallbz" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#F6D9CF"/><stop offset="0.20" stop-color="#D9A493"/><stop offset="0.40" stop-color="#F3CDBF"/><stop offset="0.60" stop-color="#B97C6C"/><stop offset="0.80" stop-color="#E8B8A8"/><stop offset="1.00" stop-color="#9E6455"/></linearGradient>
+  <linearGradient id="firstclasssmallbv" x1="0" y1="0" x2="1" y2="1"><stop offset="0.00" stop-color="#9E6455"/><stop offset="0.20" stop-color="#E8B8A8"/><stop offset="0.40" stop-color="#B97C6C"/><stop offset="0.60" stop-color="#F3CDBF"/><stop offset="0.80" stop-color="#D9A493"/><stop offset="1.00" stop-color="#F6D9CF"/></linearGradient>
+  <radialGradient id="firstclasssmallfc" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#F8DDD3"/><stop offset=".55" stop-color="#E8BBAD"/><stop offset="1" stop-color="#CE9888"/></radialGradient>
+  <linearGradient id="firstclasssmallcut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A2E24" stop-opacity="0.92"/><stop offset="1" stop-color="#5A2E24" stop-opacity="1"/></linearGradient>
+  <radialGradient id="firstclasssmallsh" cx=".3" cy=".15" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="firstclasssmallds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2D2A2E" flood-opacity=".28"/></filter>
+  <filter id="firstclasssmallin" x="-10%" y="-10%" width="120%" height="120%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="3"/><feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="inner"/>
+    <feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="inner" operator="in"/><feComposite in2="SourceGraphic" operator="over"/>
+  </filter>
+  <clipPath id="firstclasssmallclip"><path d="M27.60000000000001,120 a92.39999999999999,92.39999999999999 0 1,0 184.79999999999998,0 a92.39999999999999,92.39999999999999 0 1,0 -184.79999999999998,0 Z"/></clipPath>
+  
+</defs>
+<g filter="url(#firstclasssmallds)"><path d="M10,120 a110,110 0 1,0 220,0 a110,110 0 1,0 -220,0 Z" fill="url(#firstclasssmallbz)"/></g>
+<path d="M10,120 a110,110 0 1,0 220,0 a110,110 0 1,0 -220,0 Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+<path d="M18.799999999999997,120 a101.2,101.2 0 1,0 202.4,0 a101.2,101.2 0 1,0 -202.4,0 Z" fill="url(#firstclasssmallbv)"/>
+<path d="M27.60000000000001,120 a92.39999999999999,92.39999999999999 0 1,0 184.79999999999998,0 a92.39999999999999,92.39999999999999 0 1,0 -184.79999999999998,0 Z" fill="url(#firstclasssmallfc)" filter="url(#firstclasssmallin)"/>
+<g clip-path="url(#firstclasssmallclip)"><g><g transform="translate(0,1.8)"><g transform="translate(120,116) scale(1.12)" fill="#FFF1EB" color="#FFF1EB" opacity=".85"><path d="M-67.0,48 L-57.0,48 L-20.0,-50 L-24.0,-50 Z"/><path d="M-26.0,48 L-16.0,48 L-5.0,-50 L-9.0,-50 Z"/><path d="M16.0,48 L26.0,48 L9.0,-50 L5.0,-50 Z"/><path d="M57.0,48 L67.0,48 L24.0,-50 L20.0,-50 Z"/><path d="M-54,14 L54,14 L57,28 L-57,28 Z"/></g></g><g transform="translate(0,-1.4)"><g transform="translate(120,116) scale(1.12)" fill="#000" color="#000" opacity=".35"><path d="M-67.0,48 L-57.0,48 L-20.0,-50 L-24.0,-50 Z"/><path d="M-26.0,48 L-16.0,48 L-5.0,-50 L-9.0,-50 Z"/><path d="M16.0,48 L26.0,48 L9.0,-50 L5.0,-50 Z"/><path d="M57.0,48 L67.0,48 L24.0,-50 L20.0,-50 Z"/><path d="M-54,14 L54,14 L57,28 L-57,28 Z"/></g></g><g transform="translate(120,116) scale(1.12)" fill="url(#firstclasssmallcut)" color="#5A2E24"><path d="M-67.0,48 L-57.0,48 L-20.0,-50 L-24.0,-50 Z"/><path d="M-26.0,48 L-16.0,48 L-5.0,-50 L-9.0,-50 Z"/><path d="M16.0,48 L26.0,48 L9.0,-50 L5.0,-50 Z"/><path d="M57.0,48 L67.0,48 L24.0,-50 L20.0,-50 Z"/><path d="M-54,14 L54,14 L57,28 L-57,28 Z"/></g></g><ellipse cx="96" cy="70" rx="120" ry="78" fill="url(#firstclasssmallsh)" transform="rotate(-24 96 70)"/></g>
+<path d="M27.60000000000001,120 a92.39999999999999,92.39999999999999 0 1,0 184.79999999999998,0 a92.39999999999999,92.39999999999999 0 1,0 -184.79999999999998,0 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+
+</svg>

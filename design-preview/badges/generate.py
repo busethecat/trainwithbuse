@@ -16,7 +16,7 @@ UPM = DIGITS['upm']
 # ── finishes: bezel (brushed band), face, engraving ─────────────────────
 FINISH = {
     'rose-gold':  {'bezel': ['#F6D9CF', '#D9A493', '#F3CDBF', '#B97C6C', '#E8B8A8', '#9E6455'],
-                   'face': ['#F1C9BC', '#D79E8E', '#B9786A'], 'cut': '#7A4639', 'lip': '#FFE9E1'},
+                   'face': ['#F8DDD3', '#E8BBAD', '#CE9888'], 'cut': '#5A2E24', 'lip': '#FFF1EB'},
     'gunmetal':   {'bezel': ['#9A979D', '#56535A', '#8C8990', '#3A373D', '#6E6B72', '#2B282E'],
                    'face': ['#59565C', '#3B383E', '#26232A'], 'cut': '#D9BF86', 'lip': '#6E6A72', 'inlay': True},
     'champagne':  {'bezel': ['#FBF1D9', '#DCC594', '#F6E7C2', '#B89A5E', '#EAD6A6', '#9C7E45'],
@@ -108,13 +108,13 @@ def C(w=4):
     return f'fill="none" stroke="#000" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"'
 
 # Live Classes — the athlete's journey
-def g_starting_blocks():
-    fill = ('<path d="M-56,30 L56,30 Q60,30 60,36 L60,40 L-60,40 L-60,36 Q-60,30 -56,30 Z"/>'
-            '<path d="M-46,30 L-46,-14 Q-46,-20 -40,-17 L-8,24 Q-6,30 -12,30 Z"/>'
-            '<path d="M8,30 L8,-2 Q8,-8 14,-5 L40,24 Q42,30 36,30 Z"/>'
-            '<path d="M-58,40 L-58,48 M58,40 L58,48" ' + S(6) + '/>')
-    cut = ('<path d="M-38,-4 L-16,22 M10,8 L30,26" ' + C(3) + '/>'
-           '<path d="M-36,-10 L-30,-3 M-31,-16 L-25,-9" ' + C(2.5) + '/>')
+def g_start_line():
+    # Running track in perspective: four lane lines converging, a bold start line across
+    def lane(xb, xt, wb=10, wt=4):
+        return f'<path d="M{xb-wb/2},48 L{xb+wb/2},48 L{xt+wt/2},-50 L{xt-wt/2},-50 Z"/>'
+    fill = (''.join(lane(xb, xt) for xb, xt in ((-62, -22), (-21, -7), (21, 7), (62, 22)))
+            + '<path d="M-54,14 L54,14 L57,28 L-57,28 Z"/>')
+    cut = ''
     return fill, cut
 
 def g_running_shoe():
@@ -186,11 +186,12 @@ def g_motion_arc():  # Movement Lab: joint angle with range-of-motion arc
     cut = '<circle cx="-34" cy="30" r="5" fill="#000"/>'
     return fill, cut
 
-def g_muscle():  # Sculpt Lab: flexed arm with contour lines
-    fill = ('<path d="M-56,-2 C-50,-34 -12,-44 6,-16 L8,-32 C6,-44 10,-54 20,-56 L36,-56 C44,-56 47,-48 44,-40 '
-            'L42,-30 C40,-16 48,6 42,18 C36,32 10,34 -12,30 L-56,28 Z"/>')
-    cut = ('<path d="M-42,-6 Q-20,-30 2,-12" ' + C(3.5) + '/><path d="M-50,8 Q-44,-12 -32,-18" ' + C(3) + '/>'
-           '<path d="M24,-30 Q30,-4 32,12" ' + C(3) + '/><path d="M18,-44 L36,-44" ' + C(2.5) + '/>')
+def g_dumbbell():  # Sculpt Lab: dumbbell, two plates a side
+    fill = ('<rect x="-26" y="-6" width="52" height="12" rx="3"/>'
+            '<rect x="-40" y="-32" width="15" height="64" rx="5"/><rect x="25" y="-32" width="15" height="64" rx="5"/>'
+            '<rect x="-53" y="-23" width="12" height="46" rx="4"/><rect x="41" y="-23" width="12" height="46" rx="4"/>'
+            '<rect x="-60" y="-7" width="8" height="14" rx="2.5"/><rect x="52" y="-7" width="8" height="14" rx="2.5"/>')
+    cut = '<path d="M-14,-6 L-14,6 M-6,-6 L-6,6 M6,-6 L6,6 M14,-6 L14,6" ' + C(2.5) + '/>'
     return fill, cut
 
 def g_kettlebell():  # Strength Lab
@@ -252,7 +253,7 @@ def g_sunrise():
 
 def g_all_labs():  # All four Labs: the four Lab glyphs in a 2 × 2 grid
     import re as _re
-    parts = [(g_motion_arc, -27, -27), (g_muscle, 27, -27), (g_kettlebell, -27, 27), (g_flame_hr, 27, 27)]
+    parts = [(g_motion_arc, -27, -27), (g_dumbbell, 27, -27), (g_kettlebell, -27, 27), (g_flame_hr, 27, 27)]
     fill = cut = ''
     for fn, x, y in parts:
         f, c = fn()[:2]
@@ -349,15 +350,15 @@ def medal(badge_id, shape, finish, glyph, number=None, scale=1.0, cy=108):
 </svg>
 '''
 
-for name, ink in {'rose-gold': '#6E3D31', 'gunmetal': '#E6CF96', 'champagne': '#6E562A', 'antique': '#5A3F1B', 'pearl-rose': '#8A5252', 'satin': '#777'}.items():
+for name, ink in {'rose-gold': '#5A2E24', 'gunmetal': '#E6CF96', 'champagne': '#6E562A', 'antique': '#5A3F1B', 'pearl-rose': '#8A5252', 'satin': '#777'}.items():
     FINISH[name]['plaque_ink'] = ink
 
-LABS = [('movement', g_motion_arc, 1.0), ('sculpt', g_muscle, .98), ('strength', g_kettlebell, .98), ('metabolic', g_flame_hr, .98)]
+LABS = [('movement', g_motion_arc, 1.0), ('sculpt', g_dumbbell, .98), ('strength', g_kettlebell, .98), ('metabolic', g_flame_hr, .98)]
 
 # id: (shape, finish, glyph, plate: engraved number / 'marks:N' / 'star' / None, glyph scale)
 BADGES = {
     # Live Classes — the athlete's journey (extends: 500 = trophy)
-    'first-class':  ('circle', 'rose-gold', g_starting_blocks, '1', 1.0),
+    'first-class':  ('circle', 'rose-gold', g_start_line, '1', 1.0),
     'classes-10':   ('circle', 'rose-gold', g_running_shoe, '10', 1.0),
     'classes-25':   ('circle', 'rose-gold', g_stopwatch, '25', .98),
     'classes-50':   ('circle', 'rose-gold', g_podium, '50', 1.0),
@@ -388,4 +389,7 @@ for bid, (shape, finish, glyph, number, scale) in BADGES.items():
     cy = 98 if number else 116
     with open(os.path.join(OUT, f'{bid}.svg'), 'w') as fh:
         fh.write(medal(bid, shape, finish, glyph, number, scale, cy))
-print(len(BADGES), 'badges written')
+    # Below 48 px: no number plate, no level marks; the glyph grows to use the room
+    with open(os.path.join(OUT, f'{bid}-small.svg'), 'w') as fh:
+        fh.write(medal(f'{bid}-small', shape, finish, glyph, None, scale * (1.12 if number else 1.0), 116))
+print(len(BADGES), 'badges written (+ -small variants)')

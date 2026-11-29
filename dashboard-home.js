@@ -117,7 +117,9 @@ async function loadHome() {
 // ── badge art ────────────────────────────────────────────────────────────
 function badgeImg(id, size, opts = {}) {
   const count = opts.count > 1 ? `<span class="count" style="font-size:${Math.max(9, size * .17)}px;padding:${Math.max(2, size * .035)}px ${Math.max(5, size * .08)}px">×${opts.count}</span>` : '';
-  return `<span class="badge ${opts.locked ? 'locked' : ''} ${opts.cls || ''}" style="width:${size}px;height:${size}px" ${opts.attr || ''}><img src="badges/${esc(id)}.png" alt="${esc(opts.alt || '')}" width="${size}" height="${size}" loading="lazy">${count}</span>`;
+  // Below 48 px the plate-less art (no number plate, no level marks) stays legible
+  const file = size < 48 ? `${id}-small` : id;
+  return `<span class="badge ${opts.locked ? 'locked' : ''} ${opts.cls || ''}" style="width:${size}px;height:${size}px" ${opts.attr || ''}><img src="badges/${esc(file)}.png" alt="${esc(opts.alt || '')}" width="${size}" height="${size}" loading="lazy">${count}</span>`;
 }
 function ringed(id, size, value) {
   const pad = Math.round(size * .14), outer = size + pad * 2, r = outer / 2 - 3, len = 2 * Math.PI * r;
