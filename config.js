@@ -21,6 +21,9 @@ const WELLBEING_OPEN = false;
 // Member API Worker (workers/member-api): memberships, payments, cancellation, birthday gifts
 const MEMBER_API = 'https://member-api.trainwithbuse.workers.dev';
 
+// Email capture Worker (workers/email-capture): waitlist, quiz result, newsletter (double opt-in)
+const EMAIL_CAPTURE_API = 'https://email-capture.trainwithbuse.workers.dev';
+
 // Stripe pricing (get from Stripe Dashboard)
 const STRIPE_PRICES = {
   'movement-lab-1': 'price_MOVEMENT1',

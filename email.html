@@ -17,15 +17,17 @@ body { font-family: var(--twb-font-body); font-weight: 300; background: var(--tw
 .logo { font-family: var(--twb-font-display); letter-spacing: 5px; font-size: 20px; font-weight: 600; margin-bottom: 22px; }
 h1 { font-family: var(--twb-font-display); font-weight: 500; font-size: 28px; line-height: 1.2; }
 p { font-size: 14px; color: var(--twb-charcoal-2); margin-top: 10px; line-height: 1.6; }
-a.btn { display: inline-block; margin-top: 22px; background: var(--twb-charcoal); color: var(--twb-cream); text-decoration: none; border-radius: 50px; padding: 13px 26px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; }
+.btn { display: inline-block; border: 0; cursor: pointer; font-family: inherit; margin-top: 22px; background: var(--twb-charcoal); color: var(--twb-cream); text-decoration: none; border-radius: 50px; padding: 13px 26px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; }
 </style>
 </head>
 <body>
-<div class="card"><div class="logo">BUSE</div><h1 id="h">…</h1><p id="p"></p><a class="btn" id="b" href="index.html" hidden></a></div>
+<div class="card"><div class="logo">BUSE</div><h1 id="h">…</h1><p id="p"></p><button class="btn" id="go" type="button" hidden></button><a class="btn" id="b" href="index.html" hidden></a></div>
 <script src="config.js"></script>
 <script>
 // One page for the links in our emails: ?a=optout (badge / birthday / weekly review emails),
-// ?a=feedback (one-click "why are you leaving?"), ?a=accept (proposed session time).
+// ?a=feedback (one-click "why are you leaving?"), ?a=accept (proposed session time),
+// ?a=confirm / ?a=unsub (waitlist, quiz result and newsletter; via the email-capture Worker).
+// confirm and unsub need a button press, so mail scanners that open links cannot trigger them.
 // Each link carries a random token; the database functions accept nothing else.
 (async function () {
   const q = new URLSearchParams(location.search);
@@ -33,17 +35,23 @@ a.btn { display: inline-block; margin-top: 22px; background: var(--twb-charcoal)
   const lang = ['en', 'de', 'tr'].includes(q.get('lang')) ? q.get('lang') : 'en';
   document.documentElement.lang = lang;
   const T = {
-    en: { optoutBadge: 'Badge emails are off.', optoutBirthday: 'Birthday emails are off.', optoutReview: 'Weekly review emails are off.', optoutP: 'You can switch them on again any time in your dashboard.',
+    en: { confirmH: 'Confirm your email', confirmP: 'One tap and you are on the list.', confirmBtn: 'Confirm my email', confirmedH: 'Thank you — your email is confirmed.', confirmedLab: "We'll email you when The Lab System opens.", confirmedQuiz: 'Your quiz result is on its way to your inbox.', confirmedNews: "You'll receive Buse's newsletter. You can unsubscribe in every email.",
+          unsubH: 'Unsubscribe?', unsubP: 'You will not receive any more of these emails.', unsubBtn: 'Unsubscribe', unsubbedH: 'You are unsubscribed.', unsubbedP: 'Thank you for being here. The door stays open.', busy: 'One moment…',
+          optoutBadge: 'Badge emails are off.', optoutBirthday: 'Birthday emails are off.', optoutReview: 'Weekly review emails are off.', optoutP: 'You can switch them on again any time in your dashboard.',
           thanks: 'Thank you.', thanksP: 'Your answer helps make the classes better. No further emails about it.',
           accepted: 'Your session is confirmed.', acceptedP: (d, t) => `See you on ${d} at ${t} (Berlin time).`,
           already: 'This session is already confirmed.', closed: 'This time is no longer open.', closedP: 'Please reply to the email and Buse will find a time with you.',
           invalid: 'This link is not valid any more.', invalidP: 'If you need help, write to hello@trainwithbuse.com.', dash: 'Go to my dashboard', home: 'Back to the website' },
-    de: { optoutBadge: 'Abzeichen-E-Mails sind abbestellt.', optoutBirthday: 'Geburtstags-E-Mails sind abbestellt.', optoutReview: 'Wochenrückblick-E-Mails sind abbestellt.', optoutP: 'Du kannst sie jederzeit in deinem Dashboard wieder einschalten.',
+    de: { confirmH: 'Bestätige deine E-Mail', confirmP: 'Ein Tipp und du bist auf der Liste.', confirmBtn: 'E-Mail bestätigen', confirmedH: 'Danke — deine E-Mail ist bestätigt.', confirmedLab: 'Wir schreiben dir, wenn The Lab System startet.', confirmedQuiz: 'Dein Quiz-Ergebnis ist auf dem Weg in dein Postfach.', confirmedNews: 'Du bekommst Buses Newsletter. Abmelden kannst du dich in jeder E-Mail.',
+          unsubH: 'Abmelden?', unsubP: 'Du bekommst dann keine dieser E-Mails mehr.', unsubBtn: 'Abmelden', unsubbedH: 'Du bist abgemeldet.', unsubbedP: 'Danke, dass du da warst. Die Tür bleibt offen.', busy: 'Einen Moment…',
+          optoutBadge: 'Abzeichen-E-Mails sind abbestellt.', optoutBirthday: 'Geburtstags-E-Mails sind abbestellt.', optoutReview: 'Wochenrückblick-E-Mails sind abbestellt.', optoutP: 'Du kannst sie jederzeit in deinem Dashboard wieder einschalten.',
           thanks: 'Danke dir.', thanksP: 'Deine Antwort hilft, die Classes besser zu machen. Dazu kommen keine weiteren E-Mails.',
           accepted: 'Deine Session ist bestätigt.', acceptedP: (d, t) => `Bis zum ${d} um ${t} Uhr (Berliner Zeit).`,
           already: 'Diese Session ist bereits bestätigt.', closed: 'Dieser Termin ist nicht mehr offen.', closedP: 'Antworte einfach auf die E-Mail, dann findet Buse einen Termin mit dir.',
           invalid: 'Dieser Link ist nicht mehr gültig.', invalidP: 'Wenn du Hilfe brauchst, schreib an hello@trainwithbuse.com.', dash: 'Zu meinem Dashboard', home: 'Zur Website' },
-    tr: { optoutBadge: 'Rozet e-postaları kapatıldı.', optoutBirthday: 'Doğum günü e-postaları kapatıldı.', optoutReview: 'Haftalık özet e-postaları kapatıldı.', optoutP: 'İstediğin zaman panelinden yeniden açabilirsin.',
+    tr: { confirmH: 'E-postanı onayla', confirmP: 'Tek dokunuşla listedesin.', confirmBtn: 'E-postamı onayla', confirmedH: 'Teşekkürler — e-postan onaylandı.', confirmedLab: 'The Lab System açıldığında sana e-posta göndereceğiz.', confirmedQuiz: 'Test sonucun gelen kutuna doğru yolda.', confirmedNews: "Buse'nin bültenini alacaksın. Her e-postadan abonelikten çıkabilirsin.",
+          unsubH: 'Abonelikten çıkmak mı istiyorsun?', unsubP: 'Bu e-postalardan artık hiçbirini almayacaksın.', unsubBtn: 'Abonelikten çık', unsubbedH: 'Abonelikten çıktın.', unsubbedP: 'Burada olduğun için teşekkürler. Kapı her zaman açık.', busy: 'Bir dakika…',
+          optoutBadge: 'Rozet e-postaları kapatıldı.', optoutBirthday: 'Doğum günü e-postaları kapatıldı.', optoutReview: 'Haftalık özet e-postaları kapatıldı.', optoutP: 'İstediğin zaman panelinden yeniden açabilirsin.',
           thanks: 'Teşekkür ederim.', thanksP: 'Cevabın dersleri daha iyi hale getirmeye yardımcı olur. Bununla ilgili başka e-posta gelmeyecek.',
           accepted: 'Seansın onaylandı.', acceptedP: (d, t) => `${d} tarihinde saat ${t}'da (Berlin saati) görüşmek üzere.`,
           already: 'Bu seans zaten onaylandı.', closed: 'Bu saat artık açık değil.', closedP: 'E-postayı yanıtlaman yeterli; Buse seninle bir zaman bulur.',
@@ -66,6 +74,28 @@ a.btn { display: inline-block; margin-top: 22px; background: var(--twb-charcoal)
   const dmy = v => (v ? `${String(v).slice(8, 10)}.${String(v).slice(5, 7)}.${String(v).slice(0, 4)}` : '');
   if (!/^[0-9a-f-]{36}$/i.test(token)) return show(T.invalid, T.invalidP, 'index.html', T.home);
   try {
+    if (action === 'confirm' || action === 'unsub') {
+      const confirm = action === 'confirm';
+      show(confirm ? T.confirmH : T.unsubH, confirm ? T.confirmP : T.unsubP);
+      const go = document.getElementById('go');
+      go.textContent = confirm ? T.confirmBtn : T.unsubBtn; go.hidden = false;
+      go.addEventListener('click', async () => {
+        go.disabled = true; go.textContent = T.busy;
+        try {
+          const res = await fetch(`${EMAIL_CAPTURE_API}/${confirm ? 'confirm' : 'unsubscribe'}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+          });
+          const r = await res.json().catch(() => ({}));
+          go.hidden = true;
+          if (!res.ok || !r.ok) return show(T.invalid, T.invalidP, 'index.html', T.home);
+          if (!confirm) return show(T.unsubbedH, T.unsubbedP, 'index.html', T.home);
+          const src = r.sources || [];
+          const lines = [src.includes('lab-waitlist') && T.confirmedLab, src.includes('quiz') && T.confirmedQuiz, src.includes('homepage') && T.confirmedNews].filter(Boolean);
+          show(T.confirmedH, lines.join(' '), 'index.html', T.home);
+        } catch (err) { console.error(err); go.hidden = true; show(T.invalid, T.invalidP, 'index.html', T.home); }
+      });
+      return;
+    }
     if (action === 'optout') {
       const kind = ['birthday', 'review'].includes(q.get('k')) ? q.get('k') : 'badge';
       const ok = await rpc('email_opt_out', { p_token: token, p_kind: kind });

@@ -112,6 +112,12 @@ body { background: var(--charcoal); color: white; }
 .notify-form input:focus { outline: none; border-color: var(--gold); }
 .notify-form button { white-space: nowrap; }
 .notify-msg { font-size: 13px; color: var(--gold); margin-top: 16px; display: none; }
+.notify-box { max-width: 420px; margin: 0 auto; }
+.notify-consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-top: 14px; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,.6); cursor: pointer; }
+.notify-consent input { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; accent-color: var(--gold); }
+.notify-consent a { color: var(--gold); }
+.notify-err { font-size: 12.5px; color: #E8B4B0; margin-top: 10px; min-height: 1em; }
+.notify-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .footer-mini { background: #232025; padding: 32px 60px; border-top: 1px solid rgba(255,255,255,.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
 .footer-mini span { font-size: 12px; color: rgba(255,255,255,.25); letter-spacing: 1px; }
@@ -268,16 +274,21 @@ body { background: var(--charcoal); color: white; }
 <section class="closing-section" id="notify">
   <div class="closing-badge">Yakında</div>
   <h2>The Lab System<br>çok yakında açılıyor.</h2>
-  <p>Kendi kombinasyonunu şimdiden mi oluşturmak istiyorsun? Bundle fiyatlarına göz at — 2 Lab'da %5, 3 Lab'da %10, 4 Lab'da %15 indirim — açılmadan önce yerini şimdiden ayırt.</p>
+  <p>Bekleme listesine katıl — The Lab System açıldığında sana e-posta göndereceğiz. Önce adresini onaylaman için kısa bir e-posta alacaksın.</p>
   <div class="closing-btns">
     <a href="welcome.html#bundlePicker" class="btn-gold">Kendi Bundle'ını Oluştur →</a>
     <a href="welcome.html" class="btn-outline-gold">Labları Keşfet ↗</a>
   </div>
-  <form class="notify-form" id="notifyForm">
-    <input type="email" id="notifyEmail" placeholder="E-posta adresin" required>
-    <button type="submit" class="btn-gold" id="notifyBtn">Haberdar Ol</button>
+  <form class="notify-box" id="notifyForm" novalidate>
+    <div class="notify-form">
+      <input type="email" id="notifyEmail" placeholder="E-posta adresin" autocomplete="email" required>
+      <button type="submit" class="btn-gold" id="notifyBtn">Listeye katıl</button>
+    </div>
+    <div class="notify-hp" aria-hidden="true"><label>Website <input type="text" id="notifyWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="notify-consent"><input type="checkbox" id="notifyConsent" required><span>The Lab System açıldığında bana e-posta gönderin. İstediğim zaman abonelikten çıkabilirim. Ayrıntılar <a href="policy-tr.html#privacy">gizlilik politikasında</a>.</span></label>
+    <div class="notify-err" id="notifyErr" role="alert"></div>
   </form>
-  <div class="notify-msg" id="notifyMsg">Listeye eklendin — açıldığında sana hemen e-posta göndereceğiz.</div>
+  <div class="notify-msg" id="notifyMsg">Neredeyse tamam — gelen kutuna bak ve onay bağlantısına dokun. The Lab System açıldığında sana e-posta göndereceğiz.</div>
 </section>
 
 <div class="footer-mini">
@@ -355,24 +366,31 @@ document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
 
 document.getElementById('notifyForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const M = { need: 'Sana e-posta gönderebilmemiz için lütfen kutuyu işaretle.', bad: 'Lütfen geçerli bir e-posta adresi gir.', many: 'Çok fazla deneme — lütfen biraz sonra tekrar dene.', err: 'Bir şey çalışmadı. Lütfen birazdan tekrar dene.' };
   const email = document.getElementById('notifyEmail').value.trim();
+  const consent = document.getElementById('notifyConsent').checked;
   const btn = document.getElementById('notifyBtn');
-  if (!email) return;
+  const errEl = document.getElementById('notifyErr');
+  errEl.textContent = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { errEl.textContent = M.bad; return; }
+  if (!consent) { errEl.textContent = M.need; return; }
   btn.disabled = true;
-  btn.textContent = 'Gönderiliyor...';
+  btn.textContent = 'Gönderiliyor…';
   try {
     const res = await fetch('https://email-capture.trainwithbuse.workers.dev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, source: 'lab_system_notify' }),
+      body: JSON.stringify({ email, source: 'lab-waitlist', lang: 'tr', consent: true, website: document.getElementById('notifyWebsite').value }),
     });
-    if (!res.ok) throw new Error('Failed');
+    if (res.status === 429) throw new Error('many');
+    if (res.status === 400) throw new Error('bad');
+    if (!res.ok) throw new Error('err');
     document.getElementById('notifyForm').style.display = 'none';
     document.getElementById('notifyMsg').style.display = 'block';
   } catch (err) {
     btn.disabled = false;
-    btn.textContent = 'Haberdar Ol';
-    alert('Bir şeyler ters gitti. Lütfen tekrar dene.');
+    btn.textContent = 'Listeye katıl';
+    errEl.textContent = M[err.message] || M.err;
   }
 });
 

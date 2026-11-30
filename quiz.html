@@ -747,6 +747,11 @@
     margin-top: 8px;
     display: none;
   }
+  .email-capture-consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--charcoal-light, #4A4548); cursor: pointer; }
+  .email-capture-consent input { width: 18px; height: 18px; margin-top: 0; flex-shrink: 0; accent-color: var(--charcoal, #2D2A2E); }
+  .email-capture-consent a { color: var(--rose-dark, #9B6B6F); }
+  .email-capture-err { font-size: 12px; color: #9B3B44; margin-top: 8px; min-height: 1em; }
+  .email-capture-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   @media (max-width: 480px) {
     .email-capture-row { flex-direction: column; }
   }
@@ -2031,21 +2036,19 @@ function showResult() {
     ${plan !== 'program' ? '' : `<a href="book-coaching${lang === 'en' ? '' : '-' + lang}.html" class="btn-result-secondary">${callLabel}</a>`}
 
     <div class="email-capture" id="emailCapture">
-      <div style="background:linear-gradient(135deg,rgba(200,169,110,0.12),rgba(200,169,110,0.06));border:1px solid rgba(200,169,110,0.3);border-radius:14px;padding:18px 20px;margin-bottom:16px;text-align:center;">
-        <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#C8A96E;margin-bottom:8px;">${lang === 'tr' ? 'HOŞGELDİN HEDİYEN' : lang === 'de' ? 'WILLKOMMENSGESCHENK' : 'WELCOME GIFT'}</div>
-        <div style="font-family:'Cormorant Garamond',serif;font-size:16px;color:#2D2A2E;margin-bottom:10px;">${lang === 'tr' ? 'İlk programında %15 indirim' : lang === 'de' ? '15 % Rabatt auf dein erstes Programm' : '15% off your first program'}</div>
-        <div style="font-family:monospace;font-size:22px;font-weight:700;letter-spacing:5px;color:#C8A96E;background:#2D2A2E;display:inline-block;padding:8px 20px;border-radius:8px;">WELCOME15</div>
-        <div style="font-size:11px;color:#888;margin-top:8px;">${lang === 'tr' ? '7 gün geçerli · ödeme sırasında uygula' : lang === 'de' ? '7 Tage gültig · beim Checkout eingeben' : 'Valid 7 days · apply at checkout'}</div>
-      </div>
       <div class="email-capture-tag">${lang === 'tr' ? 'Ücretsiz' : lang === 'de' ? 'Kostenlos' : 'Free'}</div>
-      <div class="email-capture-title">${lang === 'tr' ? 'Sonucunu kaydet & haftalık bilim ipuçları al' : lang === 'de' ? 'Ergebnis speichern & wöchentliche Tipps erhalten' : 'Save your result & get weekly science tips'}</div>
-      <div class="email-capture-sub">${lang === 'tr' ? 'Buse sana haftalık hareket bilimi içerikleri göndersin — spam yok, söz.' : lang === 'de' ? 'Buse schickt dir persönlich wissenschaftlich fundierte Bewegungstipps — kein Spam, versprochen.' : "Buse will send you personalised movement science tips — no spam, ever."}</div>
+      <div class="email-capture-title">${lang === 'tr' ? 'Sonucunu e-postayla al' : lang === 'de' ? 'Dein Ergebnis per E-Mail' : 'Get your result by email'}</div>
+      <div class="email-capture-sub">${lang === 'tr' ? 'Önce adresini onaylaman için kısa bir e-posta göndereceğiz, sonucun hemen ardından gelir.' : lang === 'de' ? 'Wir schicken dir zuerst eine kurze E-Mail, um deine Adresse zu bestätigen — dein Ergebnis kommt direkt danach.' : "We'll send a short email to confirm your address first — your result follows right after."}</div>
       <div class="email-capture-row">
-        <input class="email-capture-input" type="email" id="quizEmail" placeholder="${lang === 'tr' ? 'E-posta adresin' : lang === 'de' ? 'Deine E-Mail-Adresse' : 'Your email address'}">
-        <button class="email-capture-btn" onclick="submitQuizEmail('${plan}', '${r.title}')">${lang === 'tr' ? 'Gönder →' : lang === 'de' ? 'Senden →' : 'Send →'}</button>
+        <input class="email-capture-input" type="email" id="quizEmail" autocomplete="email" placeholder="${lang === 'tr' ? 'E-posta adresin' : lang === 'de' ? 'Deine E-Mail-Adresse' : 'Your email address'}">
+        <button class="email-capture-btn" onclick="submitQuizEmail('${plan}')">${lang === 'tr' ? 'Gönder →' : lang === 'de' ? 'Senden →' : 'Send →'}</button>
       </div>
+      <div class="email-capture-hp" aria-hidden="true"><label>Website <input type="text" id="quizWebsite" tabindex="-1" autocomplete="off"></label></div>
+      <label class="email-capture-consent"><input type="checkbox" id="quizConsent"><span>${lang === 'tr' ? 'Test sonucumu bana e-postayla gönderin. İstediğim zaman abonelikten çıkabilirim. Ayrıntılar <a href="policy-tr.html#privacy" target="_blank">gizlilik politikasında</a>.' : lang === 'de' ? 'Schickt mir mein Quiz-Ergebnis per E-Mail. Ich kann mich jederzeit abmelden. Details in der <a href="policy-de.html#privacy" target="_blank">Datenschutzerklärung</a>.' : 'Email me my quiz result. I can unsubscribe at any time. Details in the <a href="policy.html#privacy" target="_blank">privacy policy</a>.'}</span></label>
+      <label class="email-capture-consent"><input type="checkbox" id="quizNewsletter"><span>${lang === 'tr' ? "Ayrıca Buse'nin antrenman ipuçlarını e-postayla gönderin (bülten, isteğe bağlı)." : lang === 'de' ? 'Schickt mir außerdem Buses Trainingstipps per E-Mail (Newsletter, freiwillig).' : "Also send me Buse's training tips by email (newsletter, optional)."}</span></label>
+      <div class="email-capture-err" id="quizEmailErr" role="alert"></div>
       <div class="email-capture-success" id="emailSuccess">
-        ${lang === 'tr' ? '✓ Kaydedildi! Yakında senden haber alacağım.' : lang === 'de' ? '✓ Gespeichert! Ich melde mich bald bei dir.' : '✓ Saved! I will be in touch soon. — Buse'}
+        ${lang === 'tr' ? 'Neredeyse tamam — gelen kutuna bak ve onay bağlantısına dokun. Sonucun hemen ardından gelir.' : lang === 'de' ? 'Fast geschafft — schau in dein Postfach und tippe auf den Bestätigungslink. Dein Ergebnis kommt direkt danach.' : 'Almost there — check your inbox and tap the confirmation link. Your result follows right after.'}
       </div>
     </div>
     <div class="result-note">${lang === 'tr' ? '🌸 Tüm planlar bilimsel temelli, Buse tarafından tasarlanmış' : lang === 'de' ? '🌸 Alle Pläne sind wissenschaftlich fundiert und von Buse entwickelt' : '🌸 All plans are science-backed and designed by Buse'}</div>
@@ -2155,46 +2158,50 @@ function buildAnalysis() {
   }
 })();
 
-// Quiz email capture — sends lead data to Formspree
-async function submitQuizEmail(plan, planTitle) {
+// Quiz result by email — double opt-in via the email-capture Worker (no discount codes)
+async function submitQuizEmail(plan) {
   const emailEl = document.getElementById('quizEmail');
+  const errEl = document.getElementById('quizEmailErr');
   const email = emailEl ? emailEl.value.trim() : '';
-  if (!email || !email.includes('@')) {
+  const planTitle = (document.querySelector('.result-title') || {}).textContent || '';
+  const M = {
+    bad: { tr: 'Lütfen geçerli bir e-posta adresi gir.', de: 'Bitte gib eine gültige E-Mail-Adresse ein.', en: 'Please enter a valid email address.' },
+    need: { tr: 'Sonucunu gönderebilmemiz için lütfen ilk kutuyu işaretle.', de: 'Bitte setz das erste Häkchen, damit wir dir dein Ergebnis schicken dürfen.', en: 'Please tick the first box so we may email you your result.' },
+    many: { tr: 'Çok fazla deneme — lütfen biraz sonra tekrar dene.', de: 'Zu viele Versuche — bitte versuch es gleich noch einmal.', en: 'Too many attempts — please try again in a little while.' },
+    err: { tr: 'Bir şey çalışmadı. Lütfen birazdan tekrar dene.', de: 'Das hat nicht geklappt. Bitte versuch es gleich noch einmal.', en: "Something didn't work. Please try again in a moment." },
+  };
+  const say = k => { if (errEl) errEl.textContent = (M[k] || M.err)[lang] || (M[k] || M.err).en; };
+  if (errEl) errEl.textContent = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     if (emailEl) emailEl.style.borderColor = '#C1848B';
-    return;
+    say('bad'); return;
   }
+  if (!document.getElementById('quizConsent').checked) { say('need'); return; }
   const btn = document.querySelector('.email-capture-btn');
   if (btn) { btn.disabled = true; btn.textContent = '...'; }
 
-  // Also send to Formspree for your own records
-  fetch('https://formspree.io/f/mnjbpvbl', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({ email, quiz_result: planTitle, quiz_plan_key: plan, language: lang, source: 'quiz_result' })
-  }).catch(() => {});
-
-  // Quiz sonucunu localStorage'a kaydet
+  // Remember the result on this device
   localStorage.setItem('twb_quiz_plan', plan);
   localStorage.setItem('twb_quiz_title', planTitle);
   localStorage.setItem('twb_quiz_lang', lang);
 
-  // Send personalised email to user via Cloudflare Worker
   try {
-    const emailRes = await fetch('https://quiz-email-sender.trainwithbuse.workers.dev', {
+    const emailRes = await fetch('https://email-capture.trainwithbuse.workers.dev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        email: email,
-        planTitle: planTitle,
-        planKey: plan,
-        lang: lang,
-        firstName: ''
+        email, source: 'quiz', lang: ['en', 'de', 'tr'].includes(lang) ? lang : 'en', consent: true,
+        newsletter: document.getElementById('quizNewsletter').checked,
+        plan, website: document.getElementById('quizWebsite').value,
       })
     });
-    if (!emailRes.ok) throw new Error('Email send failed with status ' + emailRes.status);
+    if (emailRes.status === 429) throw new Error('many');
+    if (emailRes.status === 400) throw new Error('bad');
+    if (!emailRes.ok) throw new Error('err');
     const row = document.querySelector('.email-capture-row');
     const success = document.getElementById('emailSuccess');
     if (row) row.style.display = 'none';
+    document.querySelectorAll('.email-capture-consent').forEach(el => { el.style.display = 'none'; });
     if (success) success.style.display = 'block';
 
     // Show Stripe CTA button (reuses STRIPE_LINKS — single source of truth, see top of script)
@@ -2232,6 +2239,7 @@ async function submitQuizEmail(plan, planTitle) {
       }
     }
   } catch(e) {
+    say(e.message);
     if (btn) {
       btn.disabled = false;
       btn.textContent = lang === 'tr' ? 'Gönder →' : lang === 'de' ? 'Senden →' : 'Send →';

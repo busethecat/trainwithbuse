@@ -112,6 +112,12 @@ body { background: var(--charcoal); color: white; }
 .notify-form input:focus { outline: none; border-color: var(--gold); }
 .notify-form button { white-space: nowrap; }
 .notify-msg { font-size: 13px; color: var(--gold); margin-top: 16px; display: none; }
+.notify-box { max-width: 420px; margin: 0 auto; }
+.notify-consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-top: 14px; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,.6); cursor: pointer; }
+.notify-consent input { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; accent-color: var(--gold); }
+.notify-consent a { color: var(--gold); }
+.notify-err { font-size: 12.5px; color: #E8B4B0; margin-top: 10px; min-height: 1em; }
+.notify-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .footer-mini { background: #232025; padding: 32px 60px; border-top: 1px solid rgba(255,255,255,.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
 .footer-mini span { font-size: 12px; color: rgba(255,255,255,.25); letter-spacing: 1px; }
@@ -268,16 +274,21 @@ body { background: var(--charcoal); color: white; }
 <section class="closing-section" id="notify">
   <div class="closing-badge">Coming Soon</div>
   <h2>The Lab System is<br>launching soon.</h2>
-  <p>Want to build your own combination in advance? Explore bundle pricing — 2 Labs at 5% off, 3 Labs at 10% off, 4 Labs at 15% off — and lock in your spot before we open.</p>
+  <p>Join the waitlist — we'll email you when The Lab System opens. You'll get a short email to confirm your address first.</p>
   <div class="closing-btns">
     <a href="welcome.html#bundlePicker" class="btn-gold">Create Your Own Bundle →</a>
     <a href="welcome.html" class="btn-outline-gold">Explore The Labs ↗</a>
   </div>
-  <form class="notify-form" id="notifyForm">
-    <input type="email" id="notifyEmail" placeholder="Your email address" required>
-    <button type="submit" class="btn-gold" id="notifyBtn">Notify Me</button>
+  <form class="notify-box" id="notifyForm" novalidate>
+    <div class="notify-form">
+      <input type="email" id="notifyEmail" placeholder="Your email address" autocomplete="email" required>
+      <button type="submit" class="btn-gold" id="notifyBtn">Join the waitlist</button>
+    </div>
+    <div class="notify-hp" aria-hidden="true"><label>Website <input type="text" id="notifyWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="notify-consent"><input type="checkbox" id="notifyConsent" required><span>Email me when The Lab System opens. I can unsubscribe at any time. Details in the <a href="policy.html#privacy">privacy policy</a>.</span></label>
+    <div class="notify-err" id="notifyErr" role="alert"></div>
   </form>
-  <div class="notify-msg" id="notifyMsg">You're on the list — we'll email you the moment it launches.</div>
+  <div class="notify-msg" id="notifyMsg">Almost there — please check your inbox and tap the link to confirm. We'll email you when The Lab System opens.</div>
 </section>
 
 <div class="footer-mini">
@@ -355,24 +366,31 @@ document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
 
 document.getElementById('notifyForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const M = { need: 'Please tick the box so we may email you.', bad: 'Please enter a valid email address.', many: 'Too many attempts — please try again in a little while.', err: "Something didn't work. Please try again in a moment." };
   const email = document.getElementById('notifyEmail').value.trim();
+  const consent = document.getElementById('notifyConsent').checked;
   const btn = document.getElementById('notifyBtn');
-  if (!email) return;
+  const errEl = document.getElementById('notifyErr');
+  errEl.textContent = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { errEl.textContent = M.bad; return; }
+  if (!consent) { errEl.textContent = M.need; return; }
   btn.disabled = true;
-  btn.textContent = 'Sending...';
+  btn.textContent = 'Sending…';
   try {
     const res = await fetch('https://email-capture.trainwithbuse.workers.dev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, source: 'lab_system_notify' }),
+      body: JSON.stringify({ email, source: 'lab-waitlist', lang: 'en', consent: true, website: document.getElementById('notifyWebsite').value }),
     });
-    if (!res.ok) throw new Error('Failed');
+    if (res.status === 429) throw new Error('many');
+    if (res.status === 400) throw new Error('bad');
+    if (!res.ok) throw new Error('err');
     document.getElementById('notifyForm').style.display = 'none';
     document.getElementById('notifyMsg').style.display = 'block';
   } catch (err) {
     btn.disabled = false;
-    btn.textContent = 'Notify Me';
-    alert('Something went wrong. Please try again.');
+    btn.textContent = 'Join the waitlist';
+    errEl.textContent = M[err.message] || M.err;
   }
 });
 
