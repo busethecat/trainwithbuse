@@ -1014,131 +1014,6 @@
   /* ========== TESTIMONIALS ========== */
   .testimonials-bg { background: var(--cream); }
 
-  .testimonials-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-
-  .testimonial-card {
-    background: white;
-    border-radius: var(--radius);
-    padding: 36px;
-    position: relative;
-    border: 1px solid rgba(232, 180, 184, 0.12);
-  }
-
-  .testimonial-quote {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 64px;
-    color: var(--blush-light);
-    line-height: 1;
-    margin-bottom: -10px;
-  }
-
-  .testimonial-card p {
-    font-size: 15px;
-    color: var(--charcoal-light);
-    line-height: 1.7;
-    font-style: italic;
-    margin-bottom: 20px;
-  }
-
-  .testimonial-author {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .testimonial-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--blush-light), var(--nude));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 600;
-    color: white;
-    font-size: 16px;
-  }
-
-  .testimonial-name {
-    font-weight: 500;
-    font-size: 14px;
-    color: var(--charcoal);
-  }
-
-  .testimonial-role {
-    font-size: 12px;
-    color: var(--charcoal-light);
-  }
-
-  .stars {
-    color: var(--gold);
-    font-size: 14px;
-    letter-spacing: 2px;
-    margin-bottom: 12px;
-  }
-
-  /* ========== NEWSLETTER ========== */
-  .newsletter-section {
-    padding: 100px 60px;
-    text-align: center;
-  }
-
-  .newsletter-box {
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  .newsletter-box .section-tag { justify-content: center; }
-
-  .newsletter-box .section-title {
-    text-align: center;
-  }
-
-  .newsletter-box .section-desc {
-    text-align: center;
-    margin: 0 auto 30px;
-  }
-
-  .newsletter-form {
-    display: flex;
-    gap: 12px;
-    max-width: 480px;
-    margin: 0 auto;
-  }
-
-  .newsletter-form input {
-    flex: 1;
-    padding: 16px 24px;
-    border-radius: 50px;
-    border: 1.5px solid rgba(232, 180, 184, 0.3);
-    background: white;
-    font-family: 'Outfit', sans-serif;
-    font-size: 14px;
-    font-weight: 300;
-    outline: none;
-    transition: border 0.3s;
-    color: var(--charcoal);
-  }
-
-  .newsletter-form input:focus {
-    border-color: var(--blush);
-  }
-
-  .newsletter-form input::placeholder {
-    color: var(--nude);
-
-  .newsletter-form .btn-primary {
-    border-radius: 50px;
-    padding: 16px 36px;
-    white-space: nowrap;
-}
-  }
-
   /* ========== FOOTER ========== */
   footer {
     background: var(--charcoal);
@@ -1401,7 +1276,7 @@
     .hero-content { grid-template-columns: 1fr; gap: 40px; padding: 120px 30px 60px; }
     .hero-image-wrapper { max-width: 360px; margin: 0 auto; }
     .about-grid { grid-template-columns: 1fr; gap: 40px; }
-    .services-grid, .programs-grid, .blog-grid, .testimonials-grid { grid-template-columns: 1fr 1fr; }
+    .services-grid, .programs-grid, .blog-grid { grid-template-columns: 1fr 1fr; }
     .mini-services-grid { grid-template-columns: 1fr 1fr; }
     .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
   }
@@ -1454,12 +1329,11 @@
     .hero h1 { font-size: 36px; }
     .hero-stats { left: 10px; bottom: -10px; }
     .floating-badge { right: 0px; top: 20px; }
-    .services-grid, .programs-grid, .blog-grid, .testimonials-grid { grid-template-columns: 1fr; }
+    .services-grid, .programs-grid, .blog-grid { grid-template-columns: 1fr; }
     .mini-services-grid { grid-template-columns: 1fr; }
     .hero-buttons { flex-direction: column; }
     .btn-primary, .btn-secondary { text-align: center; }
     .about-numbers { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .newsletter-form { flex-direction: column; }
     .footer-grid { grid-template-columns: 1fr; gap: 30px; }
     .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
   
@@ -1469,7 +1343,6 @@
   .hero-buttons { justify-content: center !important; }
   .about-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
   .services-grid { grid-template-columns: 1fr !important; }
-  .testimonials-grid { grid-template-columns: 1fr !important; }
   .blog-grid { grid-template-columns: 1fr !important; }
   .footer-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
   .nav-menu { gap: 16px !important; }
@@ -1573,7 +1446,7 @@
       "@id": "https://trainwithbuse.com/#buse",
       "name": "Buse Kosif",
       "jobTitle": "Sports Scientist & Personal Trainer",
-      "description": "Berlin ansässige Sportwissenschaftlerin mit MSc in Bewegungswissenschaft und MBA. Gastwissenschaftlerin an der Charité Universitätsmedizin Berlin. Gründerin von Train With Buse und Schöpferin von The Lab System, einem Trainingssystem, das Kraft, Bewegungsqualität, Körperzusammensetzung und Kondition miteinander verbindet — ohne jede Person in dieselbe Methode zu zwingen.",
+      "description": "Bewegungswissenschaftlerin aus Berlin (MSc Bewegungs- und Trainingswissenschaft) mit über 12 Jahren Erfahrung als Coach — sie trainiert Menschen vom Einstieg bis zum Profisport. Gründerin von Train With Buse und Schöpferin von The Lab System, einem Trainingssystem, das Kraft, Bewegungsqualität, Körperzusammensetzung und Kondition miteinander verbindet — ohne jede Person in dieselbe Methode zu zwingen.",
       "url": "https://trainwithbuse.com",
       "image": "https://trainwithbuse.com/Buse-main.jpg",
       "sameAs": [
@@ -1584,7 +1457,7 @@
       "hasCredential": [
         {
           "@type": "EducationalOccupationalCredential",
-          "name": "MSc Movement Science",
+          "name": "MSc Movement and Training Science",
           "credentialCategory": "degree"
         },
         {
@@ -1593,11 +1466,6 @@
           "credentialCategory": "degree"
         }
       ],
-      "affiliation": {
-        "@type": "Organization",
-        "name": "Charité Universitätsmedizin Berlin",
-        "url": "https://www.charite.de"
-      },
       "knowsAbout": [
         "Movement Science",
         "Exercise Physiology",
@@ -1690,7 +1558,7 @@
           "name": "Wer ist Buse Kosif?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Buse Kosif ist eine Berlin ansässige Sportwissenschaftlerin und Personal Trainerin mit über 12 Jahren Erfahrung und mehr als 1.000 trainierten Kund:innen. Sie hat einen MSc in Bewegungswissenschaft und einen MBA. Sie ist Gastwissenschaftlerin an der Charité Universitätsmedizin Berlin und Gründerin von Train With Buse."
+            "text": "Buse Kosif ist Bewegungswissenschaftlerin und Coach in Berlin. Sie hat einen MSc in Bewegungs- und Trainingswissenschaft, über 12 Jahre Erfahrung als Coach und arbeitet mit Profisportler:innen ebenso wie mit Menschen, die einfach fitter werden wollen. Sie ist Gründerin von Train With Buse."
           }
         },
         {
@@ -1960,51 +1828,6 @@
 </section>
 
 <!-- THE LAB SYSTEM -->
-<!-- BRIDGE TEASER -->
-<div id="bridgeTeaser" style="padding:60px 40px 0;background:var(--warm-white);text-align:center;position:relative;">
-  <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#C8A96E;margin-bottom:20px;">Trainiere nach deinen eigenen Regeln</div>
-  <h3 style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,52px);font-weight:300;color:#2D2A2E;line-height:1.2;margin-bottom:40px;">Jetzt zeige ich dir etwas,<br><em style="font-style:italic;color:var(--rose);">das du noch nie gesehen hast.</em></h3>
-
-  <!-- Animated scroll line -->
-  <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
-    <svg width="2" height="40" viewBox="0 0 2 40">
-      <line x1="1" y1="0" x2="1" y2="40" stroke="#C8A96E" stroke-width="1.5" stroke-dasharray="5 5" stroke-opacity="0.5"/>
-    </svg>
-    <div id="bridgeLine" style="width:1.5px;height:0;background:linear-gradient(to bottom,#C8A96E,rgba(200,169,110,.2));transition:height .6s ease;"></div>
-    <svg id="bridgeArrow" class="bounce-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8A96E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0;transition:opacity .4s ease;margin-top:-1px;">
-      <polyline points="6 9 12 15 18 9"/>
-    </svg>
-  </div>
-</div>
-<div style="height:0;background:var(--warm-white);"></div>
-
-<style>
-.bounce-arrow { animation: bounceDown 2s ease-in-out infinite; }
-@keyframes bounceDown {
-  0%,100%{transform:translateY(0);} 50%{transform:translateY(5px);}
-}
-</style>
-<script>
-(function(){
-  const line = document.getElementById('bridgeLine');
-  const arrow = document.getElementById('bridgeArrow');
-  const teaser = document.getElementById('bridgeTeaser');
-  let animated = false;
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if(entry.isIntersecting && !animated){
-        animated = true;
-        setTimeout(()=>{
-          line.style.height = '60px';
-          setTimeout(()=>{ arrow.style.opacity = '0.7'; }, 500);
-        }, 200);
-      }
-    });
-  }, { threshold: 0.5 });
-  if(teaser) observer.observe(teaser);
-})();
-</script>
-
 <section id="programs" style="background:#2D2A2E;padding:120px 0;position:relative;overflow:hidden;">
 
   <div style="position:absolute;top:-100px;right:-100px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(193,132,139,.08) 0%,transparent 65%);pointer-events:none;"></div>
@@ -2035,64 +1858,19 @@
 
 
 
-<!-- TESTIMONIALS -->
-<section class="testimonials-bg" id="testimonials">
-  <div class="section">
+<!-- STATS -->
+<section class="testimonials-bg" id="stats">
+  <div class="section" style="padding-bottom:0">
 
     <!-- Stats bar -->
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(232,180,184,.2);border-radius:20px;overflow:hidden;margin-bottom:56px;">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);border:1px solid rgba(232,180,184,.2);border-radius:20px;overflow:hidden;">
       <div style="padding:28px 32px;border-right:1px solid rgba(232,180,184,.15);text-align:center;">
         <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:400;color:var(--charcoal,#2D2A2E);line-height:1;margin-bottom:6px;">1.000<span style="color:#C8A96E">+</span></div>
         <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#D4A89A;">Trainierte Kund:innen</div>
       </div>
-      <div style="padding:28px 32px;border-right:1px solid rgba(232,180,184,.15);text-align:center;">
+      <div style="padding:28px 32px;text-align:center;">
         <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:400;color:var(--charcoal,#2D2A2E);line-height:1;margin-bottom:6px;">12<span style="color:#C8A96E">+</span></div>
         <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#D4A89A;">Jahre Erfahrung</div>
-      </div>
-      <div style="padding:28px 32px;text-align:center;">
-        <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:400;color:var(--charcoal,#2D2A2E);line-height:1;margin-bottom:6px;">5.0<span style="color:#C8A96E">★</span></div>
-        <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#D4A89A;">Durchschnittsbewertung</div>
-      </div>
-    </div>
-    <div class="section-tag">Erfahrungen</div>
-    <h2 class="section-title">Was Kund:innen <em>sagen</em></h2>
-    <p class="section-desc">Geschichten von Menschen, die klüger trainiert haben — nicht nur härter.</p>
-    <div class="testimonials-grid">
-      <div class="testimonial-card reveal">
-        <div class="testimonial-quote">"</div>
-        <div class="stars" style="color:#C8A96E">★★★★★</div>
-        <p>Buse completely changed my understanding of training. It's not just workouts — she teaches you the science behind every movement. I've never felt stronger.</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">L</div>
-          <div>
-            <div class="testimonial-name">Laura M.</div>
-            <div class="testimonial-role">Online Coaching Client</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card reveal">
-        <div class="testimonial-quote">"</div>
-        <div class="stars" style="color:#C8A96E">★★★★★</div>
-        <p>The neuroscience approach is a game-changer. Understanding how my brain affects my training made everything click. Best investment I've made in my health.</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">M</div>
-          <div>
-            <div class="testimonial-name">Marcus T.</div>
-            <div class="testimonial-role">In-Person Client, Berlin</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card reveal">
-        <div class="testimonial-quote">"</div>
-        <div class="stars" style="color:#C8A96E">★★★★★</div>
-        <p>As someone who's tried every PT out there, Buse stands out. Her programs are smart, backed by real science, and she genuinely cares about your progress.</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">S</div>
-          <div>
-            <div class="testimonial-name">Sophie K.</div>
-            <div class="testimonial-role">Program Participant</div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -2156,27 +1934,6 @@
   }
 })();
 </script>
-
-<!-- NEWSLETTER -->
-<section class="newsletter-section">
-  <div class="newsletter-box">
-    <div class="section-tag" style="justify-content:center">Bleib in Kontakt</div>
-    <h2 class="section-title">Werde Teil der <em>Community</em></h2>
-    <p class="section-desc">Wöchentliche, wissenschaftlich fundierte Tipps zu Training, Neurowissenschaft und einem besseren Leben — direkt in dein Postfach.</p>
-   <div class="newsletter-container" style="max-width: 600px; margin: 0 auto; text-align: center;">
-  <form action="https://formspree.io/f/mnjbpvbl" method="POST" style="display: flex; flex-direction: column; gap: 15px;">
-
-    <input type="email" name="email" placeholder="Deine E-Mail-Adresse" required
-      style="padding: 18px 25px; border-radius: 100px; border: 1px solid var(--nude); background: white; font-family: 'Outfit', sans-serif; color: var(--charcoal); font-size: 16px; outline: none;">
-
-    <button type="submit" class="btn-primary">Abonnieren</button>
-
-    </button>
-    
-  </form>
-</div>
-  </div>
-</section>
 
 <!-- FOOTER -->
 <footer>
@@ -2345,113 +2102,5 @@
   }
 })();
 </script>
-</body>
-</html><!-- TESTIMONIALS -->
-
-
-<!-- ABOUT (compact) -->
-
-<!-- EMAIL CAPTURE POPUP -->
-<div id="emailPopup" style="display:none;position:fixed;inset:0;background:rgba(45,42,46,.55);backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;padding:24px;">
-  <div style="background:#fff;border-radius:28px;max-width:480px;width:100%;padding:48px 44px;position:relative;box-shadow:0 32px 80px rgba(45,42,46,.2);animation:popupIn .4s cubic-bezier(.16,1,.3,1);">
-    <button onclick="closePopup()" style="position:absolute;top:20px;right:20px;background:none;border:none;cursor:pointer;font-size:20px;color:#4A4548;line-height:1;padding:4px 8px;" aria-label="Close">✕</button>
-
-    <div style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#C1848B;font-weight:600;margin-bottom:10px;text-align:center;">Willkommensgeschenk</div>
-    <div style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:400;color:#2D2A2E;margin-bottom:12px;line-height:1.2;text-align:center;">20 % Rabatt auf dein<br><em style="font-style:italic;color:#C1848B;">erstes Programm.</em></div>
-    <p style="font-size:14px;color:#4A4548;line-height:1.7;margin-bottom:28px;text-align:center;">Wissenschaftlich fundiertes Training, ganz für dich. Trag deine E-Mail-Adresse ein und wir schicken dir sofort deinen Rabattcode.</p>
-
-    <div id="popupForm">
-      <input type="email" id="popupEmail" placeholder="deine@email.com"
-        style="width:100%;padding:14px 18px;border-radius:14px;border:1.5px solid rgba(232,180,184,.35);background:#fff;font-family:'Outfit',sans-serif;font-size:14px;color:#2D2A2E;outline:none;margin-bottom:10px;transition:border .2s;box-sizing:border-box;"
-        onfocus="this.style.borderColor='#C1848B'" onblur="this.style.borderColor='rgba(232,180,184,.35)'"
-        onkeydown="if(event.key==='Enter')submitPopup()">
-      <button onclick="submitPopup()" id="popupBtn"
-        style="width:100%;padding:16px;border-radius:50px;background:#2D2A2E;color:#FDF6F0;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;"
-        onmouseover="this.style.background='#9B6B6F'" onmouseout="this.style.background='#2D2A2E'">
-        Meinen 20%-Rabatt sichern →
-      </button>
-      <div id="popupError" style="display:none;font-size:12px;color:#c0392b;text-align:center;margin-top:8px;"></div>
-    </div>
-
-    <div id="popupSuccess" style="display:none;text-align:center;padding:10px 0;">
-      <div style="font-size:32px;margin-bottom:12px;">🌸</div>
-      <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:#2D2A2E;margin-bottom:8px;">Schau in dein Postfach!</div>
-      <div style="font-size:14px;color:#4A4548;line-height:1.7;">Dein Code <strong>WELCOME20</strong> ist unterwegs.</div>
-    </div>
-
-    <div style="text-align:center;margin-top:16px;">
-      <button onclick="closePopup()" style="background:none;border:none;cursor:pointer;font-size:12px;color:#4A4548;letter-spacing:.5px;text-decoration:underline;font-family:'Outfit',sans-serif;">Nein, danke</button>
-    </div>
-  </div>
-</div>
-
-<style>
-@keyframes popupIn {
-  from { opacity:0; transform:scale(.92) translateY(16px); }
-  to { opacity:1; transform:scale(1) translateY(0); }
-}
-</style>
-
-<script>
-(function() {
-  // Don't show if already seen
-  if (localStorage.getItem('twb_popup_seen')) return;
-
-  setTimeout(function() {
-    const popup = document.getElementById('emailPopup');
-    if (popup) {
-      popup.style.display = 'flex';
-      localStorage.setItem('twb_popup_seen', '1');
-    }
-  }, 30000); // 30 seconds
-})();
-
-function closePopup() {
-  document.getElementById('emailPopup').style.display = 'none';
-}
-
-// Close on overlay click
-document.getElementById('emailPopup').addEventListener('click', function(e) {
-  if (e.target === this) closePopup();
-});
-
-async function submitPopup() {
-  const email = document.getElementById('popupEmail').value.trim();
-  const errorEl = document.getElementById('popupError');
-  errorEl.style.display = 'none';
-
-  if (!email || !email.includes('@')) {
-    errorEl.textContent = 'Bitte gib eine gültige E-Mail-Adresse ein.';
-    errorEl.style.display = 'block';
-    return;
-  }
-
-  const btn = document.getElementById('popupBtn');
-  btn.disabled = true;
-  btn.textContent = 'Wird gesendet...';
-
-  try {
-    const res = await fetch('https://email-capture.trainwithbuse.workers.dev', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    });
-
-    if (res.ok) {
-      document.getElementById('popupForm').style.display = 'none';
-      document.getElementById('popupSuccess').style.display = 'block';
-      setTimeout(closePopup, 3000);
-    } else {
-      throw new Error('Failed');
-    }
-  } catch(e) {
-    errorEl.textContent = 'Etwas ist schiefgelaufen. Bitte versuch es erneut.';
-    errorEl.style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = 'Meinen 20%-Rabatt sichern →';
-  }
-}
-</script>
-
 </body>
 </html>
