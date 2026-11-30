@@ -397,7 +397,7 @@ insert into public.badge_definitions (id, category, metric, threshold, metric_pa
   ('first-class',  'classes', 'classes_attended', 1,   null, false, false, '{1}', 10,
    '{"en":"First Class","de":"Erste Class","tr":"İlk Ders"}', '{"en":"Joined your first live class.","de":"Deine erste Live-Class.","tr":"İlk canlı dersine katıldın."}', true),
   ('classes-10',   'classes', 'classes_attended', 10,  null, false, false, '{1}', 11,
-   '{"en":"10 Classes","de":"10 Classes","tr":"10 Ders"}', '{"en":"Ten live classes joined.","de":"Zehn Live-Classes.","tr":"On canlı ders."}', true),
+   '{"en":"10 Classes","de":"10 Classes","tr":"10 Ders"}', '{"en":"Ten live classes joined.","de":"Zehn Live-Classes.","tr":"On canlı ders! Gelmeye devam ediyorsun, bütün sır da bu."}', true),
   ('classes-25',   'classes', 'classes_attended', 25,  null, false, false, '{1}', 12,
    '{"en":"25 Classes","de":"25 Classes","tr":"25 Ders"}', '{"en":"Twenty-five live classes joined.","de":"25 Live-Classes.","tr":"Yirmi beş canlı ders."}', true),
   ('classes-50',   'classes', 'classes_attended', 50,  null, false, false, '{1}', 13,
@@ -415,7 +415,7 @@ insert into public.badge_definitions (id, category, metric, threshold, metric_pa
   -- Coaching: sessions count when completed; "first week / month / 3 months" = a completed
   -- session at least 7 / 28 / 84 days after the first one (rewards coming back, not volume)
   ('coaching-first-session', 'coaching', 'coaching_sessions', 1,  null, false, false, '{1}', 40,
-   '{"en":"First Session","de":"Erste Session","tr":"İlk Seans"}', '{"en":"Your first 1:1 coaching session.","de":"Deine erste 1:1-Session.","tr":"İlk birebir koçluk seansın."}', true),
+   '{"en":"First Session","de":"Erste Session","tr":"İlk Seans"}', '{"en":"Your first 1:1 coaching session.","de":"Deine erste 1:1-Session.","tr":"İlk birebir seansın. Güzel bir şeyin başlangıcı."}', true),
   ('coaching-first-week',    'coaching', 'coaching_days_since_first', 7,  null, false, false, '{1}', 41,
    '{"en":"First Week","de":"Erste Woche","tr":"İlk Hafta"}', '{"en":"Back for coaching a week after your first session.","de":"Eine Woche nach deiner ersten Session wieder dabei.","tr":"İlk seansından bir hafta sonra yine buradasın."}', true),
   ('coaching-first-month',   'coaching', 'coaching_days_since_first', 28, null, false, false, '{1}', 42,

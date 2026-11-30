@@ -39,7 +39,7 @@ const VIEW_T = {
         coachingH: 'Buse ile kişisel seanslar', coachingP: "Zoom üzerinden online ya da Berlin'de yüz yüze. Bir zaman talep et, Buse e-postayla onaylar.",
         progress: 'İlerleme', progressSub: 'Rozetler, dersler, günlüğün ve raporun', tBadges: 'Rozetler', tLessons: 'Tamamlanan dersler', tNotes: 'Notlar & vücut', tJournal: 'Günlük', tCycle: 'Döngü', tReport: 'Raporu paylaş',
         labs: "Lab'ler", labsSub: 'The Lab System', tDiscover: 'Keşfet', tPurchases: 'Satın aldıklarım', tFavs: 'Favoriler', tRemaining: 'Kalan dersler',
-        discoverH: "Dört Lab, her biri üç seviye", discoverP: "Movement, Sculpt, Strength ve Metabolic — her Lab'de Foundation, Intermediate ve Advanced seviyeleri, seviye başına 12 ders.", discoverBtn: "Tüm Lab'leri keşfet",
+        discoverH: "Dört Lab, her biri üç seviye", discoverP: "Movement, Sculpt, Strength ve Metabolic. Her Lab'de Foundation, Intermediate ve Advanced seviyeleri, seviye başına 12 ders.", discoverBtn: "Tüm Lab'leri keşfet",
         inbox: 'Gelen kutusu', inboxSub: "Buse'den mesajlar", profile: 'Profil', kPersonal: 'Kişisel bilgiler', kLang: 'Dil', kEmail: 'E-posta tercihleri',
         badgeEmails: 'Rozet e-postaları', badgeEmailsSub: 'Yeni bir rozet kazandığında', bdayEmails: 'Doğum günü e-postaları', bdayEmailsSub: 'Doğum gününde bir not ve küçük bir hediye',
         saved: 'Kaydedildi', saveErr: 'Kaydedilemedi. Lütfen tekrar dene.', kInvite: 'Arkadaşını davet et', kCoaching: 'Birebir Koçluk', book: 'Seans ayırt', bookSub: 'Buse ile birebir seans talep et',
