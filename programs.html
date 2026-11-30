@@ -432,7 +432,7 @@ function render(){
             <div class="store-price"><span>€</span>${course.price}</div>
             <div class="store-desc">${tl.storeDesc}</div>
             ${LAB_WHY[course.category]?`<div class="store-why"><span class="store-why-label">${tl.whyThisLab||'Why this Lab'}</span>${LAB_WHY[course.category][lang]}</div>`:''}
-            ${course.comingSoon ?
+            ${course.comingSoon || !LAB_OPEN ?
               '<button class="btn-buy" style="background:var(--nude);cursor:default;opacity:.7;" disabled>Coming Soon</button>' : 
               `<button class="btn-buy" onclick="buyCourse('${id}')">${tl.buy}</button>`}
           </div>
@@ -492,7 +492,10 @@ function render(){
   content.innerHTML=html;
 }
 
+// Lab purchases only once LAB_SALES_OPEN is true in config.js (var: hoisted, so it reads as closed until set)
+var LAB_OPEN = typeof LAB_SALES_OPEN !== 'undefined' && LAB_SALES_OPEN === true;
 async function buyCourse(courseId){
+  if(courseId!=='live-lab-classes'&&!LAB_OPEN)return;
   const links={
     'movement-lab-1':'https://buy.stripe.com/YOUR_LINK_ML1',
     'movement-lab-2':'https://buy.stripe.com/YOUR_LINK_ML2',

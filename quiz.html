@@ -2028,9 +2028,8 @@ function showResult() {
     </span>` : plan === 'inperson' ? `
     <a href="${APPLY_URLS[lang] || APPLY_URLS.en}" class="btn-result btn-buy" style="background:var(--charcoal)">${APPLY_LABELS[lang] || APPLY_LABELS.en}</a>` : isClassesReserve(plan) ? `
     <a href="${CLASSES_RESERVE_URLS[lang] || CLASSES_RESERVE_URLS.en}" class="btn-result btn-buy" style="background:var(--charcoal)">${RESERVE_LABELS[lang] || RESERVE_LABELS.en}</a>` : `
-    <a href="${STRIPE_LINKS[plan] || r.link}" class="btn-result btn-buy" target="_blank" style="background:var(--charcoal);position:relative">
+    <a href="${STRIPE_LINKS[plan] || r.link}" class="btn-result btn-buy" target="_blank" style="background:var(--charcoal)">
       ${lang === 'tr' ? 'Hemen Başla' : lang === 'de' ? 'Jetzt starten' : 'Start Now'} — ${r.price} ${r.pricePer}
-      <span style="position:absolute;top:-8px;right:-8px;background:var(--rose);color:white;font-size:9px;letter-spacing:1px;padding:3px 8px;border-radius:50px;text-transform:uppercase">${lang === 'tr' ? 'Özel' : lang === 'de' ? 'Exklusiv' : 'Exclusive'}</span>
     </a>`}
     <a href="plans.html" class="btn-result-secondary" target="_blank" style="font-size:12px;opacity:.7">${lang === 'tr' ? 'Diğer planları incele' : lang === 'de' ? 'Andere Programme ansehen' : 'Explore other programs'}</a>
     ${plan !== 'program' ? '' : `<a href="book-coaching${lang === 'en' ? '' : '-' + lang}.html" class="btn-result-secondary">${callLabel}</a>`}

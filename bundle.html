@@ -230,7 +230,10 @@
   </div>
 </div>
 
+<script src="config.js"></script>
 <script>
+// Checkout stays "Coming Soon" until LAB_SALES_OPEN is true in config.js
+const LAB_OPEN = typeof LAB_SALES_OPEN !== 'undefined' && LAB_SALES_OPEN === true;
 const LAB_PRICE = 89;
 const DISCOUNTS = { 1: 0, 2: 0.15, 3: 0.20, 4: 0.25 };
 const LAB_NAMES = { movement: 'Movement Lab', sculpt: 'Sculpt Lab', strength: 'Strength Lab', metabolic: 'Metabolic Lab' };
@@ -292,7 +295,10 @@ function updateSummary() {
     : [...selected].map(id => `<div class="summary-lab-tag">${LAB_NAMES[id]}</div>`).join('');
 
   const btn = document.getElementById('checkoutBtn');
-  if (count < 2) {
+  if (!LAB_OPEN) {
+    btn.disabled = true;
+    btn.textContent = 'Coming Soon';
+  } else if (count < 2) {
     btn.disabled = true;
     btn.textContent = count === 0 ? 'Select at least 2 Labs to unlock discount' : 'Add 1 more Lab to unlock discount';
   } else {
@@ -302,6 +308,7 @@ function updateSummary() {
 }
 
 async function checkout() {
+  if (!LAB_OPEN) return;
   const btn = document.getElementById('checkoutBtn');
   const errorEl = document.getElementById('errorMsg');
   errorEl.style.display = 'none';

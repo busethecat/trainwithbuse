@@ -113,6 +113,7 @@ body { background: var(--charcoal); color: white; }
 .notify-form button { white-space: nowrap; }
 .notify-msg { font-size: 13px; color: var(--gold); margin-top: 16px; display: none; }
 .notify-box { max-width: 420px; margin: 0 auto; }
+[hidden] { display: none !important; }
 .notify-consent { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-top: 14px; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,.6); cursor: pointer; }
 .notify-consent input { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; accent-color: var(--gold); }
 .notify-consent a { color: var(--gold); }
@@ -276,7 +277,7 @@ body { background: var(--charcoal); color: white; }
   <h2>The Lab System is<br>launching soon.</h2>
   <p>Join the waitlist — we'll email you when The Lab System opens. You'll get a short email to confirm your address first.</p>
   <div class="closing-btns">
-    <a href="welcome.html#bundlePicker" class="btn-gold">Create Your Own Bundle →</a>
+    <a href="welcome.html#bundlePicker" class="btn-gold" data-lab-sales="open" hidden>Create Your Own Bundle →</a>
     <a href="welcome.html" class="btn-outline-gold">Explore The Labs ↗</a>
   </div>
   <form class="notify-box" id="notifyForm" novalidate>
@@ -301,6 +302,11 @@ body { background: var(--charcoal); color: white; }
   </div>
 </div>
 
+<script src="config.js"></script>
+<script>
+// Lab purchase buttons (data-lab-sales="open") appear only once LAB_SALES_OPEN is true in config.js
+if (typeof LAB_SALES_OPEN !== 'undefined' && LAB_SALES_OPEN === true) document.querySelectorAll('[data-lab-sales="open"]').forEach(el => { el.hidden = false; });
+</script>
 <script>
 const hamburger = document.getElementById('hamburger');
 const navLinks = document.getElementById('navLinks');
