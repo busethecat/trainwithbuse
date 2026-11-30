@@ -14,4 +14,4 @@ Open items collected for the homepage redesign (EN/DE/TR). Not live work; nothin
 - `about.html`, `about-de.html`, `about-tr.html` still name Charité (meta description, og:description, Charité section, credentials list) and Kioyo Performance Center. The homepage JSON-LD no longer names any institution (Person description and FAQ: movement scientist, MSc Movement and Training Science, 12+ years of coaching, works with professional athletes). Align the about pages in the redesign.
 
 ## Before the Lab launch
-- **Bundle discounts don't match:** `bundle.html` uses 15 / 20 / 25 % (2 / 3 / 4 Labs), while the Lab pages and `welcome.html` say 5 / 10 / 15 %. Resolve before `LAB_SALES_OPEN` is switched on (and check the Stripe bundle links on `welcome.html` against the chosen prices).
+Moved to [lab-prelaunch-notes.md](lab-prelaunch-notes.md) (bundle discounts, bundle-checkout rebuild, Movement Lab price ID).
