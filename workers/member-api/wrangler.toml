@@ -1,0 +1,15 @@
+# Member API Worker — deploy with `npx wrangler@4 deploy` from this folder, only after Buse says "deploy".
+# Values match the live Worker (read with the Cloudflare API on 2026-11-30). No secrets or vars here:
+# they stay in Cloudflare, and keep_vars = true keeps dashboard variables on deploy.
+name = "member-api"
+main = "worker.js"
+compatibility_date = "2026-11-29"
+workers_dev = true          # keep member-api.trainwithbuse.workers.dev
+preview_urls = false        # as live
+keep_vars = true
+
+[observability]
+enabled = true              # as live
+
+[triggers]
+crons = ["0 * * * *"]   # hourly jobs (worker.js header). NOT live yet: the live Worker has no cron trigger, the first deploy adds it

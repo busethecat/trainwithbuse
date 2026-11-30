@@ -1,0 +1,15 @@
+# Email Capture Worker — deploy with `npx wrangler@4 deploy` from this folder, only after Buse says "deploy".
+# Values match the live Worker (read with the Cloudflare API on 2026-11-30). No secrets or vars here:
+# they stay in Cloudflare, and keep_vars = true keeps dashboard variables on deploy.
+name = "email-capture"
+main = "worker.js"
+compatibility_date = "2026-07-14"
+workers_dev = true          # keep email-capture.trainwithbuse.workers.dev
+preview_urls = false        # as live
+keep_vars = true
+
+[observability]
+enabled = true              # as live
+
+[triggers]
+crons = ["0 * * * *"]   # 08:00 summary, 03:00 cleanup (worker.js header); matches live
