@@ -1,4 +1,4 @@
-// Member API — v1.4.2 (Turkish tone edits, fewer em dashes in EN/DE emails, badge email subject with first name)
+// Member API — v1.4.3 (email labels uppercased per language in the HTML, <html lang>; v1.4.2: Turkish tone edits, badge subject with name)
 // Source of truth: workers/member-api/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
@@ -324,6 +324,17 @@ async function routePublicCancel(env, request, body) {
 }
 
 // ── Emails ──────────────────────────────────────────────────────────────
+// Email clients (Gmail) apply CSS text-transform with the reader's locale, so "Confirm" became
+// "CONFİRM" for Turkish readers. Labels are therefore uppercased in the HTML itself, in the email's
+// language, and <html lang> is set. Entities (&amp; …) are left untouched. Safe to run twice.
+function localizeHtml(html, lang) {
+  const L = ['en', 'de', 'tr'].includes(lang) ? lang : 'en';
+  return String(html)
+    .replace(/<html>/, `<html lang="${L}">`)
+    .replace(/(<[a-z][a-z0-9]*\b[^>]*?style="[^"]*?)text-transform:\s*uppercase;?([^"]*"[^>]*>)([^<]*)/gi,
+      (m, open, rest, text) => open + rest + text.replace(/(&#?[a-z0-9]+;)|([^&]+)/gi, (t, ent, plain) => ent || plain.toLocaleUpperCase(L)));
+}
+
 function emailShell(inner, footer) {
   return `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#F5EBE0;padding:32px 16px;margin:0;">
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:20px;overflow:hidden;margin:0 auto;max-width:100%;">
@@ -445,6 +456,7 @@ const COPY = {
 };
 
 async function sendEmail(env, to, subject, html, replyTo) {
+  html = localizeHtml(html, 'en');   // no-op for emails already localized in their own language (admin emails are English)
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -473,7 +485,7 @@ async function handleOutboxItem(env, item) {
         + BTN(c.btn, `${SITE}/dashboard.html#progress`) + P(SIGN[lang], true),
         `${c.why} <a href="${SITE}/email.html?a=optout&k=badge&t=${prof.email_prefs_token}&lang=${lang}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`);
       // Subject is plain text (not HTML): raw first name on one line; without a name the short version
-      await sendEmail(env, prof.email, c.subject(String(prof.first_name || '').replace(/\s+/g, ' ').trim().slice(0, 60)), html);
+      await sendEmail(env, prof.email, c.subject(String(prof.first_name || '').replace(/\s+/g, ' ').trim().slice(0, 60)), localizeHtml(html, lang));
       return 'sent';
     }
     case 'email_cancellation': {
@@ -490,7 +502,7 @@ async function handleOutboxItem(env, item) {
       const at = berlinDateTime(new Date(m.cancel_requested_at || item.created_at));
       const html = emailShell(H(c.h(escapeHtml(prof.first_name || ''))) + P(c.p1(d)) + P(c.p2) + reasons + P(c.back)
         + BTN(c.btn, pageFor('classes', lang), true) + P(c.undo(d)) + P(SIGN[lang]), `${c.foot(at, d)} · ${CONTACT}`);
-      await sendEmail(env, prof.email, c.subject(d), html);
+      await sendEmail(env, prof.email, c.subject(d), localizeHtml(html, lang));
       return 'sent';
     }
     case 'email_renewal_offer': {
@@ -501,7 +513,7 @@ async function handleOutboxItem(env, item) {
       const lang = langOf(prof.lang), c = COPY.renewal[lang], d = dmy(lastDay(m.current_period_end));
       const html = emailShell(H(c.h(escapeHtml(prof.first_name || ''))) + P(c.p1(d)) + P(c.p2)
         + BTN(c.btn, ANNUAL_LINKS[m.plan] || ANNUAL_LINKS.standard) + P(c.p3) + P(SIGN[lang]), CONTACT);
-      await sendEmail(env, prof.email, c.subject(d), html);
+      await sendEmail(env, prof.email, c.subject(d), localizeHtml(html, lang));
       return 'sent';
     }
     case 'email_birthday': {
@@ -523,7 +535,7 @@ async function handleOutboxItem(env, item) {
       const html = emailShell(IMG('birthday') + H(c.h(name)) + P(c.p, true)
         + `<div style="border:1.5px dashed #C8A96E;border-radius:16px;padding:20px;text-align:center;margin:22px 0;"><div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A88B50;margin-bottom:8px;">${c.k}</div>${gift}</div>`
         + P(c.sign, true), `${c.why} <a href="${SITE}/email.html?a=optout&k=birthday&t=${prof.email_prefs_token}&lang=${lang}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`);
-      await sendEmail(env, prof.email, c.subject(name), html);
+      await sendEmail(env, prof.email, c.subject(name), localizeHtml(html, lang));
       await sbPatch(env, `birthday_gifts?id=eq.${g.id}`, { emailed_at: new Date().toISOString() });
       return 'sent';
     }
@@ -536,7 +548,7 @@ async function handleOutboxItem(env, item) {
         ${row(L.effective, c.eff(p.effective_on ? dmy(p.effective_on) : null))}${row(L.ref, escapeHtml(p.reference))}</table>`;
       const note = p.status === 'manual_review' ? P(c.review) : p.status === 'no_match' ? P(c.nomatch) : '';
       const html = emailShell(H(c.h) + `<div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#A88B50;">${c.t}</div>` + decl + note + P(c.keep) + P(SIGN[lang]), CONTACT);
-      await sendEmail(env, p.email, c.subject(p.reference), html);
+      await sendEmail(env, p.email, c.subject(p.reference), localizeHtml(html, lang));
       return 'sent';
     }
     case 'email_checkin_digest': {
@@ -569,7 +581,7 @@ async function handleOutboxItem(env, item) {
         + (badges ? P(`${c.badgesK}: ${badges}`) : '')
         + BTN(c.btn, `${SITE}/dashboard.html#today`) + P(c.privacy) + P(SIGN[lang]),
         `${c.why} <a href="${SITE}/email.html?a=optout&k=review&t=${prof.email_prefs_token}&lang=${lang}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`);
-      await sendEmail(env, prof.email, c.subject, html);
+      await sendEmail(env, prof.email, c.subject, localizeHtml(html, lang));
       return 'sent';
     }
     case 'email_admin_notice': {

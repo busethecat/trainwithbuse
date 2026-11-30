@@ -1,4 +1,4 @@
-// Booking Notification Worker — v7
+// Booking Notification Worker — v7.1 (email labels uppercased per language in the HTML, <html lang>)
 // Source of truth: workers/booking-notify/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
@@ -157,7 +157,7 @@ async function handleNewBooking({ userEmail, sessionType, slots, notes }, env) {
     to: ['hello@trainwithbuse.com', 'trainwithbuse@gmail.com'],
     reply_to: userEmail,
     subject: `New Booking — ${sessionLabel}`,
-    html,
+    html: localizeHtml(html, 'en'),
   });
 
   if (!result.ok) {
@@ -259,13 +259,25 @@ async function handleAdminEmail({ toEmail, type, data, lang }, env) {
     to: [toEmail],
     reply_to: 'hello@trainwithbuse.com',
     subject,
-    html,
+    // application emails are in the applicant's language; the session emails are English
+    html: localizeHtml(html, type === 'application_accepted' || type === 'application_waitlist' ? lang : 'en'),
   });
 
   if (!result.ok) {
     return new Response('Email failed: ' + result.error, { status: 500, headers: CORS });
   }
   return new Response('OK', { headers: CORS });
+}
+
+// Email clients (Gmail) apply CSS text-transform with the reader's locale, so "Confirm" became
+// "CONFİRM" for Turkish readers. Labels are therefore uppercased in the HTML itself, in the email's
+// language, and <html lang> is set. Entities (&amp; …) are left untouched. Safe to run twice.
+function localizeHtml(html, lang) {
+  const L = ['en', 'de', 'tr'].includes(lang) ? lang : 'en';
+  return String(html)
+    .replace(/<html>/, `<html lang="${L}">`)
+    .replace(/(<[a-z][a-z0-9]*\b[^>]*?style="[^"]*?)text-transform:\s*uppercase;?([^"]*"[^>]*>)([^<]*)/gi,
+      (m, open, rest, text) => open + rest + text.replace(/(&#?[a-z0-9]+;)|([^&]+)/gi, (t, ent, plain) => ent || plain.toLocaleUpperCase(L)));
 }
 
 // Shared frame for client emails (same look as the templates above)

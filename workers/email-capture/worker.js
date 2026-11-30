@@ -1,4 +1,4 @@
-// Email Capture Worker — v2
+// Email Capture Worker — v2.1 (email labels uppercased per language in the HTML, <html lang>)
 // Source of truth: workers/email-capture/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (paste-deploy; not part of the site build).
 //
@@ -124,6 +124,17 @@ async function sbInsert(env, table, rows, onConflict) {
 }
 
 // ── Emails ──────────────────────────────────────────────────────────────
+// Email clients (Gmail) apply CSS text-transform with the reader's locale, so "Confirm" became
+// "CONFİRM" for Turkish readers. Labels are therefore uppercased in the HTML itself, in the email's
+// language, and <html lang> is set. Entities (&amp; …) are left untouched. Safe to run twice.
+function localizeHtml(html, lang) {
+  const L = ['en', 'de', 'tr'].includes(lang) ? lang : 'en';
+  return String(html)
+    .replace(/<html>/, `<html lang="${L}">`)
+    .replace(/(<[a-z][a-z0-9]*\b[^>]*?style="[^"]*?)text-transform:\s*uppercase;?([^"]*"[^>]*>)([^<]*)/gi,
+      (m, open, rest, text) => open + rest + text.replace(/(&#?[a-z0-9]+;)|([^&]+)/gi, (t, ent, plain) => ent || plain.toLocaleUpperCase(L)));
+}
+
 function shell(inner, footer) {
   return `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#F5EBE0;padding:32px 16px;margin:0;">
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:20px;overflow:hidden;margin:0 auto;max-width:100%;">
@@ -184,13 +195,13 @@ async function sendEmail(env, to, subject, html, unsubscribeToken) {
 function confirmEmail(lang, source, token) {
   const c = COPY.confirm[lang];
   const link = `${SITE}/email.html?a=confirm&t=${token}&lang=${lang}`;
-  return { subject: c.subject, html: shell(H(c.h) + P(c.why[source] || c.why.homepage) + BTN(c.btn, link) + P(c.valid) + P(c.ignore), CONTACT) };
+  return { subject: c.subject, html: localizeHtml(shell(H(c.h) + P(c.why[source] || c.why.homepage) + BTN(c.btn, link) + P(c.valid) + P(c.ignore), CONTACT), lang) };
 }
 function resultEmail(lang, plan, unsubscribeToken) {
   const c = COPY.result[lang], title = PLAN_TITLES[plan][lang];
   const off = `${SITE}/email.html?a=unsub&t=${unsubscribeToken}&lang=${lang}`;
-  return { subject: c.subject, html: shell(H(c.h) + P(c.p(esc(title))) + P(c.p2) + BTN(c.btn, pageFor('plans', lang)),
-    `${c.why} <a href="${off}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`) };
+  return { subject: c.subject, html: localizeHtml(shell(H(c.h) + P(c.p(esc(title))) + P(c.p2) + BTN(c.btn, pageFor('plans', lang)),
+    `${c.why} <a href="${off}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`), lang) };
 }
 
 // ── Routes ──────────────────────────────────────────────────────────────

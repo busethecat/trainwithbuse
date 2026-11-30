@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="tokens.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }   /* .btn sets display, which would otherwise override the hidden attribute */
 body { font-family: var(--twb-font-body); font-weight: 300; background: var(--twb-cream); color: var(--twb-charcoal); min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .card { background: var(--twb-white); border-radius: var(--twb-radius-lg); box-shadow: var(--twb-shadow-card); padding: 36px 28px; max-width: 460px; width: 100%; text-align: center; }
 .logo { font-family: var(--twb-font-display); letter-spacing: 5px; font-size: 20px; font-weight: 600; margin-bottom: 22px; }
