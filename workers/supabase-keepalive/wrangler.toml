@@ -11,5 +11,5 @@ keep_vars = true
 [observability]
 enabled = true              # as live
 
-# NO cron trigger live (checked 2026-11-30), although the code is meant to run every 2 days.
-# Add [triggers] crons only after Buse decides the schedule.
+[triggers]
+crons = ["0 6 */2 * *"]   # every 2 days at 06:00 UTC (Buse, 2026-11-30); none was live before
