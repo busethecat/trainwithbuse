@@ -81,7 +81,7 @@ const HOME_T = {
     labSub: 'The Lab System', exploreClasses: 'Live Classes', exploreClassesSub: 'Haftada 4 kez Buse ile canlı antrenman',
     exploreCoaching: 'Birebir Online Koçluk', exploreCoachingSub: 'Buse ile kişisel seanslar',
     ciK: 'Haftalık check-in', energy: 'Enerji', soreness: 'Kas ağrısı', motivation: 'Motivasyon', ciPurpose: "Buse'nin antrenmanını sana göre ayarlamasına yardımcı olur. Sadece Buse görür.", ciNote: '10 saniye sürer', save: 'Kaydet', saved: 'Kaydedildi, teşekkürler!',
-    dobK: 'Doğum günün', dobQ: 'Doğum günün ne zaman?', dobNote: 'Buse seninle kutlayabilsin diye soruyoruz. Küçük bir hediye de var.', dobSave: 'Kaydet', dobLater: 'Şimdi değil',
+    dobK: 'Doğum günün', dobQ: 'Doğum günün ne zaman?', dobNote: 'Doğum gününü birlikte kutlayalım diye soruyoruz. Küçük bir hediyem de var.', dobSave: 'Kaydet', dobLater: 'Şimdi değil',
     dobErr: 'Lütfen geçerli bir tarih gir.', bdayK: 'Bugün', bdayH: n => `Doğum günün kutlu olsun, <em>${n}.</em>`,
     bdayP: 'Kendin için orada olduğun bir yıl daha. Seninle gurur duyuyorum. Günün tadını çıkar, dinlenmek istersen dinlen. O da sayılır.',
     giftK: 'Doğum günü hediyen', giftAuto: d => `Bir sonraki Live Classes ayında %20 indirim. ${d} tarihinde otomatik uygulanır. Hiçbir şey yapmana gerek yok.`,

@@ -1,4 +1,4 @@
-// Member API — v1.4.1 (copy only: Turkish tone edits, fewer em dashes in EN/DE emails)
+// Member API — v1.4.2 (Turkish tone edits, fewer em dashes in EN/DE emails, badge email subject with first name)
 // Source of truth: workers/member-api/worker.js in the site repo.
 // Deployed separately in the Cloudflare dashboard (not part of the site build).
 //
@@ -364,9 +364,9 @@ const COPY = {
           privacy: 'Gizliliğin için uyku, enerji ve stres değerlerin panelinde kalır, asla e-postayla gönderilmez.', why: 'Bu e-postayı her pazartesi alırsın.', off: 'Haftalık özet e-postalarını kapat', habit: habitLine('tr') },
   },
   badge: {
-    en: { subject: 'Congratulations, you earned a new badge!', lead: (n, b) => `Congratulations, ${n} — you earned a new badge: <b>${b}</b>.`, again: k => `That's the ${ordinal(k)} time. Consistency beats intensity.`, btn: 'See your badge →', why: 'You get this email when you earn a badge.', off: 'Turn off badge emails' },
-    de: { subject: 'Glückwunsch, du hast ein neues Abzeichen verdient!', lead: (n, b) => `Glückwunsch, ${n} — du hast ein neues Abzeichen verdient: <b>${b}</b>.`, again: k => `Schon zum ${k}. Mal. Beständigkeit schlägt Intensität.`, btn: 'Zu deinem Abzeichen →', why: 'Du bekommst diese E-Mail, wenn du ein Abzeichen verdienst.', off: 'Abzeichen-E-Mails abbestellen' },
-    tr: { subject: 'Yeni bir rozet kazandın!', lead: (n, b) => `Tebrikler ${n}, yeni bir rozet kazandın: <b>${b}</b>.`, again: k => `Bu ${k}. kez. Uzun vadede istikrar, yoğunluğu yener.`, btn: 'Rozetini gör →', why: 'Bu e-postayı bir rozet kazandığında alıyorsun.', off: 'Rozet e-postalarını kapat' },
+    en: { subject: n => (n ? `You earned a new badge, ${n}!` : 'You earned a new badge!'), lead: (n, b) => `Congratulations, ${n} — you earned a new badge: <b>${b}</b>.`, again: k => `That's the ${ordinal(k)} time. Consistency beats intensity.`, btn: 'See your badge →', why: 'You get this email when you earn a badge.', off: 'Turn off badge emails' },
+    de: { subject: n => (n ? `Du hast ein neues Abzeichen verdient, ${n}!` : 'Du hast ein neues Abzeichen verdient!'), lead: (n, b) => `Glückwunsch, ${n} — du hast ein neues Abzeichen verdient: <b>${b}</b>.`, again: k => `Schon zum ${k}. Mal. Beständigkeit schlägt Intensität.`, btn: 'Zu deinem Abzeichen →', why: 'Du bekommst diese E-Mail, wenn du ein Abzeichen verdienst.', off: 'Abzeichen-E-Mails abbestellen' },
+    tr: { subject: n => (n ? `Yeni bir rozet kazandın, ${n}!` : 'Yeni bir rozet kazandın!'), lead: (n, b) => `Tebrikler ${n}, yeni bir rozet kazandın: <b>${b}</b>.`, again: k => `Bu ${k}. kez. Uzun vadede istikrar, yoğunluğu yener.`, btn: 'Rozetini gör →', why: 'Bu e-postayı bir rozet kazandığında alıyorsun.', off: 'Rozet e-postalarını kapat' },
   },
   cancellation: {
     en: { subject: d => `Your membership ends on ${d}`, h: n => `We're sorry to see you go, ${n}.`,
@@ -472,7 +472,8 @@ async function handleOutboxItem(env, item) {
         + (p.earn_number > 1 ? P(c.again(p.earn_number), true) : P(escapeHtml(def?.description?.[lang] || ''), true))
         + BTN(c.btn, `${SITE}/dashboard.html#progress`) + P(SIGN[lang], true),
         `${c.why} <a href="${SITE}/email.html?a=optout&k=badge&t=${prof.email_prefs_token}&lang=${lang}" style="color:#9B6B6F">${c.off}</a> · ${CONTACT}`);
-      await sendEmail(env, prof.email, c.subject, html);
+      // Subject is plain text (not HTML): raw first name on one line; without a name the short version
+      await sendEmail(env, prof.email, c.subject(String(prof.first_name || '').replace(/\s+/g, ' ').trim().slice(0, 60)), html);
       return 'sent';
     }
     case 'email_cancellation': {
